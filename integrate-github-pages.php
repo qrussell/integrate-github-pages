@@ -1,0 +1,75 @@
+<?php
+/**
+ * Plugin Name:       Integrate GitHub Pages
+ * Plugin URI:        https://github.com/qrussell/integrate-github-pages
+ * Description:       Show GitHub Pages sites on WordPress pages, inline so they blend with your theme or in an iframe. Save a URL, copy the shortcode, and place it with any builder.
+ * Version:           0.1.0
+ * Requires at least: 6.4
+ * Requires PHP:      7.4
+ * Author:            Quentin Russell
+ * License:           GPL v2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       integrate-github-pages
+ *
+ * @package IntegrateGitHubPages
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'IGP_VERSION', '0.1.0' );
+define( 'IGP_FILE', __FILE__ );
+define( 'IGP_DIR', plugin_dir_path( __FILE__ ) );
+define( 'IGP_URL', plugin_dir_url( __FILE__ ) );
+
+require_once IGP_DIR . 'includes/class-igp-url.php';
+require_once IGP_DIR . 'includes/class-igp-css-scoper.php';
+require_once IGP_DIR . 'includes/class-igp-inline-renderer.php';
+require_once IGP_DIR . 'includes/class-igp-fetcher.php';
+require_once IGP_DIR . 'includes/class-igp-settings.php';
+require_once IGP_DIR . 'includes/class-igp-cache.php';
+require_once IGP_DIR . 'includes/class-igp-sources.php';
+require_once IGP_DIR . 'includes/class-igp-embed.php';
+require_once IGP_DIR . 'includes/class-igp-shortcode.php';
+
+require_once IGP_DIR . 'admin/class-igp-admin.php';
+
+add_action( 'init', array( 'IGP_Sources', 'register' ) );
+add_action( 'init', array( 'IGP_Shortcode', 'register' ) );
+add_action( 'wp_enqueue_scripts', array( 'IGP_Embed', 'register_assets' ) );
+
+if ( is_admin() ) {
+	IGP_Admin::init();
+} else {
+	// The admin's Preview button opens the saved page on the front end.
+	add_action( 'template_redirect', array( 'IGP_Admin', 'preview' ) );
+}
+
+/**
+ * Render a saved GitHub Pages page. For theme templates and custom code.
+ *
+ *     <?php echo igp_render( 3 ); ?>
+ *     <?php echo igp_render( 'wemo', array( 'mode' => 'iframe' ) ); ?>
+ *
+ * @param int|string $id   Saved page id or slug.
+ * @param array      $args Optional: 'mode' (inline|iframe), 'height' (px), 'class'.
+ * @return string HTML.
+ */
+function igp_render( $id, $args = array() ) {
+	return IGP_Embed::render( $id, is_array( $args ) ? $args : array() );
+}
+
+// GitHub update checker: installs the integrate-github-pages.zip asset of the
+// latest GitHub release (built by bin/build-zip.sh in .github/workflows/release.yml).
+if ( file_exists( IGP_DIR . 'plugin-update-checker/plugin-update-checker.php' ) ) {
+	require_once IGP_DIR . 'plugin-update-checker/plugin-update-checker.php';
+
+	$igp_update_checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
+		'https://github.com/qrussell/integrate-github-pages/',
+		__FILE__,
+		'integrate-github-pages'
+	);
+	$igp_update_checker->setBranch( 'main' );
+	$igp_update_checker->getVcsApi()->enableReleaseAssets( '/integrate-github-pages\.zip$/' );
+}

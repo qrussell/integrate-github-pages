@@ -1,0 +1,114 @@
+/* Integrate GitHub Pages: front-end styles. Kept small on purpose, so the
+   theme (Divi or any other) decides how embeds look. */
+
+.igp-embed {
+	max-width: 100%;
+}
+
+.igp-embed--inline img,
+.igp-embed--inline video {
+	max-width: 100%;
+	height: auto;
+}
+
+.igp-embed--inline iframe {
+	max-width: 100%;
+}
+
+.igp-embed--iframe .igp-frame {
+	display: block;
+	width: 100%;
+	border: 0;
+}
+
+/* Section menu ----------------------------------------------------------
+   "theme" style: plain links in a row; colours and fonts come from the theme.
+   Built-in styles use --igp-accent (Settings > Menu accent colour), falling
+   back to the theme's text colour. */
+
+.igp-subnav {
+	margin: 0 0 1.5em;
+}
+
+.igp-subnav--sticky {
+	position: sticky;
+	top: var(--igp-sticky-top, 0px);
+	z-index: 50;
+	background: var(--igp-menu-bg, #fff);
+}
+
+.admin-bar .igp-subnav--sticky {
+	--igp-sticky-top: 32px;
+}
+
+@media (max-width: 782px) {
+	.admin-bar .igp-subnav--sticky {
+		--igp-sticky-top: 46px;
+	}
+}
+
+.igp-subnav__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 1.25em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.igp-subnav__item {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.igp-subnav__link.is-active {
+	font-weight: 600;
+}
+
+/* Pills */
+.igp-subnav--pills .igp-subnav__list {
+	gap: 0.5em;
+	padding: 0.5em 0;
+}
+
+.igp-subnav--pills .igp-subnav__link {
+	display: inline-block;
+	padding: 0.35em 0.9em;
+	border: 1px solid var(--igp-accent, currentColor);
+	border-radius: 999px;
+	color: var(--igp-accent, inherit);
+	text-decoration: none;
+	line-height: 1.4;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.igp-subnav--pills .igp-subnav__link:hover,
+.igp-subnav--pills .igp-subnav__link:focus,
+.igp-subnav--pills .igp-subnav__link.is-active {
+	background: var(--igp-accent, #2ea3f2);
+	border-color: var(--igp-accent, #2ea3f2);
+	color: #fff;
+}
+
+/* Tabs */
+.igp-subnav--tabs .igp-subnav__list {
+	gap: 0 1.5em;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.igp-subnav--tabs .igp-subnav__link {
+	display: inline-block;
+	padding: 0.75em 0 0.6em;
+	border-bottom: 3px solid transparent;
+	margin-bottom: -1px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.igp-subnav--tabs .igp-subnav__link:hover,
+.igp-subnav--tabs .igp-subnav__link:focus,
+.igp-subnav--tabs .igp-subnav__link.is-active {
+	border-bottom-color: var(--igp-accent, #2ea3f2);
+	color: var(--igp-accent, inherit);
+}

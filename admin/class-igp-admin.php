@@ -1,0 +1,574 @@
+<?php
+/**
+ * Admin screens: the saved page editor, the list of saved pages, the settings
+ * page, cache clearing and the preview.
+ *
+ * @package IntegrateGitHubPages
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Admin.
+ */
+class IGP_Admin {
+
+	/**
+	 * Hook everything up.
+	 */
+	public static function init() {
+		add_action( 'add_meta_boxes_' . IGP_Sources::POST_TYPE, array( __CLASS__, 'meta_boxes' ) );
+		add_action( 'save_post_' . IGP_Sources::POST_TYPE, array( __CLASS__, 'save' ), 10, 2 );
+		add_filter( 'manage_' . IGP_Sources::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
+		add_action( 'manage_' . IGP_Sources::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
+		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
+		add_filter( 'enter_title_here', array( __CLASS__, 'title_placeholder' ), 10, 2 );
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
+		add_action( 'admin_post_igp_clear_cache', array( __CLASS__, 'clear_cache' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
+		add_action( 'admin_footer', array( __CLASS__, 'copy_script' ) );
+	}
+
+	/**
+	 * Placeholder for the title field.
+	 *
+	 * @param string  $text Placeholder.
+	 * @param WP_Post $post Post.
+	 * @return string
+	 */
+	public static function title_placeholder( $text, $post ) {
+		return IGP_Sources::POST_TYPE === $post->post_type ? __( 'Name, e.g. Wemo Ops Center', 'integrate-github-pages' ) : $text;
+	}
+
+	/**
+	 * Meta boxes on the editor.
+	 */
+	public static function meta_boxes() {
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_script( 'wp-color-picker' );
+		wp_add_inline_script( 'wp-color-picker', 'jQuery( function ( $ ) { $( ".igp-color" ).wpColorPicker(); } );' );
+		add_meta_box( 'igp_settings', __( 'Page settings', 'integrate-github-pages' ), array( __CLASS__, 'settings_box' ), IGP_Sources::POST_TYPE, 'normal', 'high' );
+		add_meta_box( 'igp_usage', __( 'Use it on a page', 'integrate-github-pages' ), array( __CLASS__, 'usage_box' ), IGP_Sources::POST_TYPE, 'side', 'high' );
+	}
+
+	/**
+	 * Current settings of the post being edited (saved or default).
+	 *
+	 * @param WP_Post $post Post.
+	 * @return array
+	 */
+	private static function current( $post ) {
+		$values = IGP_Sources::defaults();
+		foreach ( $values as $name => $default ) {
+			$stored = get_post_meta( $post->ID, '_igp_' . $name, true );
+			if ( '' !== $stored ) {
+				$values[ $name ] = IGP_Sources::cast( $name, $stored );
+			}
+		}
+		return $values;
+	}
+
+	/**
+	 * Settings meta box.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function settings_box( $post ) {
+		$v           = self::current( $post );
+		$can_scripts = current_user_can( 'unfiltered_html' );
+		wp_nonce_field( 'igp_save_' . $post->ID, 'igp_nonce' );
+		?>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><label for="igp_url"><?php esc_html_e( 'GitHub Pages URL', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<input type="url" class="large-text" id="igp_url" name="igp[url]" value="<?php echo esc_attr( $v['url'] ); ?>" placeholder="https://username.github.io/project/" required>
+					<p class="description"><?php esc_html_e( 'Any GitHub Pages address, including a custom domain.', 'integrate-github-pages' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Display mode', 'integrate-github-pages' ); ?></th>
+				<td>
+					<fieldset>
+						<label><input type="radio" name="igp[mode]" value="inline" <?php checked( 'inline', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Inline', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page content becomes part of the WordPress page and blends with your theme.', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[mode]" value="iframe" <?php checked( 'iframe', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Iframe', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page is shown exactly as on GitHub Pages, in a frame.', 'integrate-github-pages' ); ?></label>
+						<p class="description"><?php esc_html_e( 'If inline loading fails, the page is shown with the iframe method instead, and logged-in editors see a notice saying why.', 'integrate-github-pages' ); ?></p>
+					</fieldset>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Site menu', 'integrate-github-pages' ); ?></th>
+				<td>
+					<label><input type="checkbox" name="igp[hide_chrome]" value="1" <?php checked( $v['hide_chrome'] ); ?>> <?php esc_html_e( 'Hide the site\'s own header, menu and footer, so the page shows only your WordPress menu', 'integrate-github-pages' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Inline: removes the page-level <header>, <nav> and <footer> (a menu inside the main content stays). Iframe: needs the auto-height script below in the GitHub Pages site, which also hides them.', 'integrate-github-pages' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="igp_section_menu"><?php esc_html_e( 'Section menu', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<select id="igp_section_menu" name="igp[section_menu]">
+						<option value="off" <?php selected( 'off', $v['section_menu'] ); ?>><?php esc_html_e( 'Off', 'integrate-github-pages' ); ?></option>
+						<option value="auto" <?php selected( 'auto', $v['section_menu'] ); ?>><?php esc_html_e( 'Automatic: the site menu\'s section links, or the headings', 'integrate-github-pages' ); ?></option>
+						<option value="menu" <?php selected( 'menu', $v['section_menu'] ); ?>><?php esc_html_e( 'The site menu\'s section links only', 'integrate-github-pages' ); ?></option>
+						<option value="headings" <?php selected( 'headings', $v['section_menu'] ); ?>><?php esc_html_e( 'The page\'s main headings (h2)', 'integrate-github-pages' ); ?></option>
+					</select>
+					<p class="description"><?php esc_html_e( 'A menu above the embed whose links smoothly scroll to each section of the page. It needs at least two sections. Its look is set under GitHub Pages > Settings. In iframe mode it needs the script below in the GitHub Pages site.', 'integrate-github-pages' ); ?></p>
+					<p><label><input type="checkbox" name="igp[sticky_menu]" value="1" <?php checked( $v['sticky_menu'] ); ?>> <?php esc_html_e( 'Keep the menu visible while scrolling', 'integrate-github-pages' ); ?></label></p>
+					<p><label><?php esc_html_e( 'Extra space above a section when scrolling to it:', 'integrate-github-pages' ); ?> <input type="number" min="0" max="500" class="small-text" name="igp[scroll_offset]" value="<?php echo esc_attr( $v['scroll_offset'] ); ?>"> px</label></p>
+					<p class="description"><?php esc_html_e( 'Fixed headers (such as Divi\'s) and the admin bar are allowed for automatically.', 'integrate-github-pages' ); ?></p>
+					<p>
+						<label for="igp_menu_style"><?php esc_html_e( 'Menu style:', 'integrate-github-pages' ); ?></label>
+						<select id="igp_menu_style" name="igp[menu_style]">
+							<?php
+							$igp_default_style = IGP_Settings::menu_styles()[ IGP_Settings::get()['menu_style'] ];
+							?>
+							<option value="default" <?php selected( 'default', $v['menu_style'] ); ?>>
+								<?php
+								/* translators: %s: the style chosen on the Settings page. */
+								echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), strtok( $igp_default_style, ':' ) ) );
+								?>
+							</option>
+							<?php foreach ( IGP_Settings::menu_styles() as $key => $label ) : ?>
+								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $v['menu_style'] ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<p>
+						<label for="igp_menu_accent_page"><?php esc_html_e( 'Accent colour:', 'integrate-github-pages' ); ?></label>
+						<input type="text" class="igp-color" id="igp_menu_accent_page" name="igp[menu_accent]" value="<?php echo esc_attr( $v['menu_accent'] ); ?>">
+						<span class="description"><?php esc_html_e( 'Empty uses the default from Settings.', 'integrate-github-pages' ); ?></span>
+					</p>
+				</td>
+			</tr>
+		</table>
+
+		<h3><?php esc_html_e( 'Inline options', 'integrate-github-pages' ); ?></h3>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><label for="igp_selector"><?php esc_html_e( 'Content to show', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<input type="text" class="regular-text code" id="igp_selector" name="igp[selector]" value="<?php echo esc_attr( $v['selector'] ); ?>" placeholder="main">
+					<p class="description"><?php esc_html_e( 'A CSS selector such as main, #content or .page. Leave empty to use the page\'s <main> element, or the whole body if it has none.', 'integrate-github-pages' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="igp_exclude"><?php esc_html_e( 'Leave out', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<input type="text" class="regular-text code" id="igp_exclude" name="igp[exclude]" value="<?php echo esc_attr( $v['exclude'] ); ?>" placeholder=".banner, #cookie-notice">
+					<p class="description"><?php esc_html_e( 'Comma-separated selectors of anything else to remove.', 'integrate-github-pages' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Styling', 'integrate-github-pages' ); ?></th>
+				<td>
+					<fieldset>
+						<label><input type="radio" name="igp[styles]" value="scoped" <?php checked( 'scoped', $v['styles'] ); ?>> <?php esc_html_e( 'Keep the site\'s styles, limited to the embed so they can\'t change the rest of the page', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[styles]" value="none" <?php checked( 'none', $v['styles'] ); ?>> <?php esc_html_e( 'Use only the theme\'s styles', 'integrate-github-pages' ); ?></label><br><br>
+						<label><input type="checkbox" name="igp[theme_fonts]" value="1" <?php checked( $v['theme_fonts'] ); ?>> <?php esc_html_e( 'Use the theme\'s fonts', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="checkbox" name="igp[transparent]" value="1" <?php checked( $v['transparent'] ); ?>> <?php esc_html_e( 'Drop the site\'s page background, so the WordPress background shows through', 'integrate-github-pages' ); ?></label>
+					</fieldset>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Scripts', 'integrate-github-pages' ); ?></th>
+				<td>
+					<label><input type="checkbox" name="igp[scripts]" value="1" <?php checked( $v['scripts'] ); ?> <?php disabled( ! $can_scripts ); ?>> <?php esc_html_e( 'Run the site\'s JavaScript on the WordPress page', 'integrate-github-pages' ); ?></label>
+					<p class="description">
+						<?php esc_html_e( 'Needed for interactive pages. Only turn this on for sites you control: their scripts run with the same access as your own WordPress pages.', 'integrate-github-pages' ); ?>
+						<?php if ( ! $can_scripts ) : ?>
+							<br><?php esc_html_e( 'Your account can\'t publish unfiltered HTML, so it can\'t change this setting.', 'integrate-github-pages' ); ?>
+						<?php endif; ?>
+					</p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="igp_cache_hours"><?php esc_html_e( 'Cache', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<input type="number" min="0" max="720" class="small-text" id="igp_cache_hours" name="igp[cache_hours]" value="<?php echo esc_attr( $v['cache_hours'] ); ?>"> <?php esc_html_e( 'hours', 'integrate-github-pages' ); ?>
+					<p class="description"><?php esc_html_e( 'How long the fetched page is kept before it is loaded again. 0 turns caching off (not recommended on a live site). Saving this form clears the cache.', 'integrate-github-pages' ); ?></p>
+				</td>
+			</tr>
+		</table>
+
+		<h3><?php esc_html_e( 'Iframe options', 'integrate-github-pages' ); ?></h3>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><label for="igp_height"><?php esc_html_e( 'Height', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<input type="number" min="100" max="10000" class="small-text" id="igp_height" name="igp[height]" value="<?php echo esc_attr( $v['height'] ); ?>"> px
+					<p><label><input type="checkbox" name="igp[auto_height]" value="1" <?php checked( $v['auto_height'] ); ?>> <?php esc_html_e( 'Fit the frame to the page (auto-height)', 'integrate-github-pages' ); ?></label></p>
+					<p class="description">
+						<?php esc_html_e( 'Auto-height needs one line in the GitHub Pages site, because browsers don\'t let WordPress measure another site\'s page. Until it is added, the height above is used:', 'integrate-github-pages' ); ?><br>
+						<code>&lt;script src="<?php echo esc_html( IGP_URL . 'assets/js/igp-child.js' ); ?>" defer&gt;&lt;/script&gt;</code>
+					</p>
+				</td>
+			</tr>
+		</table>
+		<?php
+	}
+
+	/**
+	 * "Use it on a page" meta box: shortcode, preview, cache and status.
+	 *
+	 * @param WP_Post $post Post.
+	 */
+	public static function usage_box( $post ) {
+		if ( 'publish' !== $post->post_status ) {
+			echo '<p>' . esc_html__( 'Publish this saved page to get its shortcode.', 'integrate-github-pages' ) . '</p>';
+			return;
+		}
+		$shortcode = IGP_Shortcode::for_source( $post->ID );
+		?>
+		<p><strong><?php esc_html_e( 'Shortcode', 'integrate-github-pages' ); ?></strong></p>
+		<?php self::copy_field( $shortcode ); ?>
+		<p class="description"><?php esc_html_e( 'Paste it into a page, a Divi Text or Code module, or any builder\'s shortcode element.', 'integrate-github-pages' ); ?></p>
+
+		<p><strong><?php esc_html_e( 'PHP (theme templates)', 'integrate-github-pages' ); ?></strong></p>
+		<?php self::copy_field( '<?php echo igp_render( ' . (int) $post->ID . ' ); ?>' ); ?>
+
+		<p>
+			<a class="button" href="<?php echo esc_url( self::preview_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview', 'integrate-github-pages' ); ?></a>
+			<a class="button" href="<?php echo esc_url( self::clear_url( $post->ID ) ); ?>"><?php esc_html_e( 'Clear cache', 'integrate-github-pages' ); ?></a>
+		</p>
+		<?php
+		echo wp_kses_post( self::status_html( $post->ID ) );
+	}
+
+	/**
+	 * A read-only text field with a copy button.
+	 *
+	 * @param string $text Text.
+	 */
+	private static function copy_field( $text ) {
+		?>
+		<span class="igp-copy" style="display:flex;gap:4px;">
+			<input type="text" readonly class="code" style="flex:1;min-width:0;" value="<?php echo esc_attr( $text ); ?>" onfocus="this.select();">
+			<button type="button" class="button igp-copy-btn"><?php esc_html_e( 'Copy', 'integrate-github-pages' ); ?></button>
+		</span>
+		<?php
+	}
+
+	/**
+	 * Status text: last successful inline load and last error.
+	 *
+	 * @param int $post_id Post id.
+	 * @return string
+	 */
+	private static function status_html( $post_id ) {
+		$mode       = (string) get_post_meta( $post_id, '_igp_mode', true );
+		$success    = (int) get_post_meta( $post_id, '_igp_last_success', true );
+		$error      = (string) get_post_meta( $post_id, '_igp_last_error', true );
+		$error_time = (int) get_post_meta( $post_id, '_igp_last_error_time', true );
+		$format     = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+
+		if ( 'iframe' === $mode ) {
+			return '<p>' . esc_html__( 'Shown in an iframe.', 'integrate-github-pages' ) . '</p>';
+		}
+
+		$out = '';
+		if ( $error && $error_time >= $success ) {
+			$out .= '<p style="color:#b32d2e;"><strong>' . esc_html__( 'Inline loading is failing; visitors see the iframe instead.', 'integrate-github-pages' ) . '</strong></p>';
+		} elseif ( $success ) {
+			/* translators: %s: date and time. */
+			$out .= '<p style="color:#008a20;">' . esc_html( sprintf( __( 'Inline OK. Last loaded %s.', 'integrate-github-pages' ), wp_date( $format, $success ) ) ) . '</p>';
+		} else {
+			$out .= '<p>' . esc_html__( 'Not loaded yet. It loads the first time a page shows it, or when you preview it.', 'integrate-github-pages' ) . '</p>';
+		}
+		if ( $error ) {
+			/* translators: 1: error message, 2: date and time. */
+			$out .= '<p class="description">' . esc_html( sprintf( __( 'Last error: %1$s (%2$s)', 'integrate-github-pages' ), $error, wp_date( $format, $error_time ) ) ) . '</p>';
+		}
+		return $out;
+	}
+
+	/**
+	 * Save the settings meta box.
+	 *
+	 * @param int     $post_id Post id.
+	 * @param WP_Post $post    Post.
+	 */
+	public static function save( $post_id, $post ) {
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+		if ( ! isset( $_POST['igp_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['igp_nonce'] ) ), 'igp_save_' . $post_id ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized field by field in IGP_Sources::sanitize().
+		$input    = isset( $_POST['igp'] ) && is_array( $_POST['igp'] ) ? wp_unslash( $_POST['igp'] ) : array();
+		$settings = IGP_Sources::sanitize( $input );
+
+		// Only users who may publish unfiltered HTML can turn scripts on or off.
+		if ( ! current_user_can( 'unfiltered_html' ) ) {
+			$settings['scripts'] = (bool) (int) get_post_meta( $post_id, '_igp_scripts', true );
+		}
+
+		IGP_Sources::save( $post_id, $settings );
+	}
+
+	/**
+	 * List table columns.
+	 *
+	 * @param array $columns Columns.
+	 * @return array
+	 */
+	public static function columns( $columns ) {
+		$out = array();
+		foreach ( $columns as $key => $label ) {
+			$out[ $key ] = $label;
+			if ( 'title' === $key ) {
+				$out['igp_shortcode'] = __( 'Shortcode', 'integrate-github-pages' );
+				$out['igp_url']       = __( 'URL', 'integrate-github-pages' );
+				$out['igp_mode']      = __( 'Mode', 'integrate-github-pages' );
+				$out['igp_status']    = __( 'Status', 'integrate-github-pages' );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * List table cells.
+	 *
+	 * @param string $column  Column.
+	 * @param int    $post_id Post id.
+	 */
+	public static function column( $column, $post_id ) {
+		switch ( $column ) {
+			case 'igp_shortcode':
+				if ( 'publish' === get_post_status( $post_id ) ) {
+					self::copy_field( IGP_Shortcode::for_source( $post_id ) );
+				}
+				break;
+			case 'igp_url':
+				$url = (string) get_post_meta( $post_id, '_igp_url', true );
+				if ( $url ) {
+					echo '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $url ) . '</a>';
+				}
+				break;
+			case 'igp_mode':
+				echo 'iframe' === get_post_meta( $post_id, '_igp_mode', true ) ? esc_html__( 'Iframe', 'integrate-github-pages' ) : esc_html__( 'Inline', 'integrate-github-pages' );
+				break;
+			case 'igp_status':
+				echo wp_kses_post( self::status_html( $post_id ) );
+				break;
+		}
+	}
+
+	/**
+	 * Preview and Clear cache links in the list.
+	 *
+	 * @param array   $actions Actions.
+	 * @param WP_Post $post    Post.
+	 * @return array
+	 */
+	public static function row_actions( $actions, $post ) {
+		if ( IGP_Sources::POST_TYPE !== $post->post_type || 'publish' !== $post->post_status ) {
+			return $actions;
+		}
+		unset( $actions['inline hide-if-no-js'] );
+		$actions['igp_preview'] = '<a href="' . esc_url( self::preview_url( $post->ID ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview', 'integrate-github-pages' ) . '</a>';
+		$actions['igp_clear']   = '<a href="' . esc_url( self::clear_url( $post->ID ) ) . '">' . esc_html__( 'Clear cache', 'integrate-github-pages' ) . '</a>';
+		return $actions;
+	}
+
+	/**
+	 * URL that clears a saved page's cache (0 = all).
+	 *
+	 * @param int $post_id Post id.
+	 * @return string
+	 */
+	private static function clear_url( $post_id ) {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=igp_clear_cache&id=' . (int) $post_id ), 'igp_clear_cache' );
+	}
+
+	/**
+	 * URL of the front-end preview of a saved page.
+	 *
+	 * @param int $post_id Post id.
+	 * @return string
+	 */
+	private static function preview_url( $post_id ) {
+		return wp_nonce_url( add_query_arg( 'igp_preview', (int) $post_id, home_url( '/' ) ), 'igp_preview' );
+	}
+
+	/**
+	 * Clear cache handler.
+	 */
+	public static function clear_cache() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'integrate-github-pages' ), 403 );
+		}
+		check_admin_referer( 'igp_clear_cache' );
+		$id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		IGP_Cache::clear( $id );
+
+		$back = wp_get_referer();
+		if ( ! $back ) {
+			$back = admin_url( 'edit.php?post_type=' . IGP_Sources::POST_TYPE );
+		}
+		wp_safe_redirect( add_query_arg( 'igp_cleared', $id ? 1 : 'all', $back ) );
+		exit;
+	}
+
+	/**
+	 * "Cache cleared" notice.
+	 */
+	public static function notices() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		if ( isset( $_GET['igp_cleared'] ) ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Cache cleared. The page will be loaded fresh the next time it is shown.', 'integrate-github-pages' ) . '</p></div>';
+		}
+	}
+
+	/**
+	 * Settings submenu.
+	 */
+	public static function menu() {
+		add_submenu_page(
+			'edit.php?post_type=' . IGP_Sources::POST_TYPE,
+			__( 'GitHub Pages settings', 'integrate-github-pages' ),
+			__( 'Settings', 'integrate-github-pages' ),
+			'manage_options',
+			'igp-settings',
+			array( __CLASS__, 'settings_page' )
+		);
+	}
+
+	/**
+	 * Register the settings option.
+	 */
+	public static function register_settings() {
+		register_setting(
+			'igp_settings',
+			IGP_Settings::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( 'IGP_Settings', 'sanitize' ),
+			)
+		);
+	}
+
+	/**
+	 * Settings page.
+	 */
+	public static function settings_page() {
+		$s = IGP_Settings::get();
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_script( 'wp-color-picker' );
+		wp_add_inline_script( 'wp-color-picker', 'jQuery( function ( $ ) { $( ".igp-color" ).wpColorPicker(); } );' );
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'GitHub Pages settings', 'integrate-github-pages' ); ?></h1>
+			<form method="post" action="options.php">
+				<?php settings_fields( 'igp_settings' ); ?>
+				<p><?php esc_html_e( 'Defaults for new saved pages. Each saved page can change them.', 'integrate-github-pages' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="igp_cache_hours"><?php esc_html_e( 'Cache', 'integrate-github-pages' ); ?></label></th>
+						<td><input type="number" min="0" max="720" class="small-text" id="igp_cache_hours" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[cache_hours]" value="<?php echo esc_attr( $s['cache_hours'] ); ?>"> <?php esc_html_e( 'hours', 'integrate-github-pages' ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="igp_iframe_height"><?php esc_html_e( 'Iframe height', 'integrate-github-pages' ); ?></label></th>
+						<td><input type="number" min="100" max="10000" class="small-text" id="igp_iframe_height" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[iframe_height]" value="<?php echo esc_attr( $s['iframe_height'] ); ?>"> px</td>
+					</tr>
+				</table>
+				<h2><?php esc_html_e( 'Default section menu style', 'integrate-github-pages' ); ?></h2>
+				<p><?php esc_html_e( 'Used by every saved page set to "Default". Each saved page can choose a different style.', 'integrate-github-pages' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Style', 'integrate-github-pages' ); ?></th>
+						<td>
+							<fieldset>
+								<?php foreach ( IGP_Settings::menu_styles() as $key => $label ) : ?>
+									<label><input type="radio" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[menu_style]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $key, $s['menu_style'] ); ?>> <?php echo esc_html( $label ); ?></label><br>
+								<?php endforeach; ?>
+							</fieldset>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="igp_menu_accent"><?php esc_html_e( 'Accent colour', 'integrate-github-pages' ); ?></label></th>
+						<td>
+							<input type="text" class="igp-color" id="igp_menu_accent" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[menu_accent]" value="<?php echo esc_attr( $s['menu_accent'] ); ?>" placeholder="#2ea3f2">
+							<p class="description"><?php esc_html_e( 'For the Pills and Tabs styles. Leave empty to use the theme\'s text colour.', 'integrate-github-pages' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="igp_menu_bg"><?php esc_html_e( 'Background colour', 'integrate-github-pages' ); ?></label></th>
+						<td>
+							<input type="text" class="igp-color" id="igp_menu_bg" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[menu_bg]" value="<?php echo esc_attr( $s['menu_bg'] ); ?>" placeholder="#ffffff">
+							<p class="description"><?php esc_html_e( 'Behind a menu that stays visible while scrolling. Default white.', 'integrate-github-pages' ); ?></p>
+						</td>
+					</tr>
+				</table>
+				<?php submit_button(); ?>
+			</form>
+
+			<h2><?php esc_html_e( 'Cache', 'integrate-github-pages' ); ?></h2>
+			<p><a class="button" href="<?php echo esc_url( self::clear_url( 0 ) ); ?>"><?php esc_html_e( 'Clear the cache of all saved pages', 'integrate-github-pages' ); ?></a></p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Copy buttons.
+	 */
+	public static function copy_script() {
+		$screen = get_current_screen();
+		if ( ! $screen || IGP_Sources::POST_TYPE !== $screen->post_type ) {
+			return;
+		}
+		?>
+		<script>
+		document.addEventListener( 'click', function ( e ) {
+			var btn = e.target.closest( '.igp-copy-btn' );
+			if ( ! btn ) { return; }
+			var input = btn.parentNode.querySelector( 'input' );
+			var done = function () {
+				var label = btn.textContent;
+				btn.textContent = <?php echo wp_json_encode( __( 'Copied', 'integrate-github-pages' ) ); ?>;
+				setTimeout( function () { btn.textContent = label; }, 1500 );
+			};
+			if ( navigator.clipboard ) {
+				navigator.clipboard.writeText( input.value ).then( done );
+			} else {
+				input.select();
+				document.execCommand( 'copy' );
+				done();
+			}
+		} );
+		</script>
+		<?php
+	}
+
+	/**
+	 * Front-end preview: the saved page inside the theme's header and footer.
+	 */
+	public static function preview() {
+		if ( ! isset( $_GET['igp_preview'] ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'igp_preview' ) ) {
+			wp_die( esc_html__( 'The preview link has expired. Open it again from the admin.', 'integrate-github-pages' ), 403 );
+		}
+
+		$id = absint( $_GET['igp_preview'] );
+		status_header( 200 );
+		nocache_headers();
+		// Render first, so the embed's styles and scripts are enqueued before the header prints.
+		$html = IGP_Embed::render( $id );
+		get_header();
+		echo '<div id="main-content"><div class="container" style="padding:40px 0;">';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- embed markup built and escaped in IGP_Embed.
+		echo $html;
+		echo '</div></div>';
+		get_footer();
+		exit;
+	}
+}
