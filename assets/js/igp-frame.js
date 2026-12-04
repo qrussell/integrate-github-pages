@@ -159,6 +159,10 @@
 		var navs = document.querySelectorAll( '.igp-subnav' );
 		for ( var n = 0; n < navs.length; n++ ) {
 			( function ( nav ) {
+				if ( nav.getAttribute( 'data-igp-watched' ) ) {
+					return;
+				}
+				nav.setAttribute( 'data-igp-watched', '1' );
 				var embed = embedFor( nav );
 				if ( ! embed || embed.querySelector( 'iframe.igp-frame' ) ) {
 					return;
@@ -210,6 +214,13 @@
 	} else {
 		window.addEventListener( 'load', ping );
 	}
+	// Called after embeds are added to the page later (snippet loader, builders).
+	window.igpRefresh = function () {
+		placeSticky();
+		watchSections();
+		ping();
+	};
+
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
 			placeSticky();

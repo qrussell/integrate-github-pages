@@ -226,6 +226,12 @@ class IGP_Admin {
 		<?php self::copy_field( $shortcode ); ?>
 		<p class="description"><?php esc_html_e( 'Paste it into a page, a Divi Text or Code module, or any builder\'s shortcode element.', 'integrate-github-pages' ); ?></p>
 
+		<p><strong><?php esc_html_e( 'HTML (any builder, no shortcode needed)', 'integrate-github-pages' ); ?></strong></p>
+		<?php self::copy_field( IGP_Snippet::for_source( $post->ID ) ); ?>
+		<p class="description"><?php esc_html_e( 'For a builder\'s HTML or code element. Optional: data-mode="iframe", data-menu="headings".', 'integrate-github-pages' ); ?></p>
+
+		<p class="description"><?php esc_html_e( 'Or add it with the "GitHub Page" module in Divi 4 and Divi 5, the "GitHub Page" block in the block editor, the Elementor widget, or the "GitHub Page" widget in a sidebar.', 'integrate-github-pages' ); ?></p>
+
 		<p><strong><?php esc_html_e( 'PHP (theme templates)', 'integrate-github-pages' ); ?></strong></p>
 		<?php self::copy_field( '<?php echo igp_render( ' . (int) $post->ID . ' ); ?>' ); ?>
 

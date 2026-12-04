@@ -32,12 +32,50 @@ require_once IGP_DIR . 'includes/class-igp-cache.php';
 require_once IGP_DIR . 'includes/class-igp-sources.php';
 require_once IGP_DIR . 'includes/class-igp-embed.php';
 require_once IGP_DIR . 'includes/class-igp-shortcode.php';
+require_once IGP_DIR . 'includes/class-igp-rest.php';
+require_once IGP_DIR . 'includes/class-igp-snippet.php';
+require_once IGP_DIR . 'includes/integrations/class-igp-block.php';
+require_once IGP_DIR . 'includes/divi/class-igp-divi5.php';
 
 require_once IGP_DIR . 'admin/class-igp-admin.php';
 
 add_action( 'init', array( 'IGP_Sources', 'register' ) );
 add_action( 'init', array( 'IGP_Shortcode', 'register' ) );
 add_action( 'wp_enqueue_scripts', array( 'IGP_Embed', 'register_assets' ) );
+add_action( 'rest_api_init', array( 'IGP_Rest', 'register' ) );
+add_action( 'init', array( 'IGP_Block', 'register' ) );
+IGP_Snippet::init();
+
+// Classic widget (sidebars, Divi widget areas).
+add_action(
+	'widgets_init',
+	function () {
+		require_once IGP_DIR . 'includes/integrations/class-igp-widget.php';
+		register_widget( 'IGP_Widget' );
+	}
+);
+
+// Elementor widget.
+add_action(
+	'elementor/widgets/register',
+	function ( $widgets_manager ) {
+		require_once IGP_DIR . 'includes/integrations/class-igp-elementor-widget.php';
+		$widgets_manager->register( new IGP_Elementor_Widget() );
+	}
+);
+
+// Divi 4 module (also what Divi 5 converts from).
+add_action(
+	'et_builder_ready',
+	function () {
+		if ( class_exists( 'ET_Builder_Module' ) ) {
+			require_once IGP_DIR . 'includes/divi/class-igp-divi4-module.php';
+		}
+	}
+);
+
+// Divi 5 native module.
+IGP_Divi5::init();
 
 if ( is_admin() ) {
 	IGP_Admin::init();

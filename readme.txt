@@ -24,9 +24,12 @@ Save a GitHub Pages URL, copy its shortcode and place it on any page.
 
 1. Go to GitHub Pages > Add page, enter a name and the URL, choose Inline or Iframe, and publish.
 2. Copy the shortcode, for example [ghpages id="3"], into a page or any builder's shortcode or text element.
-3. In theme templates use: <?php echo igp_render( 3 ); ?>
+3. Or use the "GitHub Page" module (Divi 4 and Divi 5), block (block editor), Elementor widget or sidebar widget.
+4. In a builder without shortcodes, paste the HTML snippet: <div data-ghpages="3"></div>
+5. In theme templates use: <?php echo igp_render( 3 ); ?>
 
-Shortcode options: mode="inline|iframe", height="900" (fixed iframe height), class="my-class".
+Shortcode options: mode="inline|iframe", height="900" (fixed iframe height), menu="off|auto|menu|headings", class="my-class".
+Section menu on its own: [ghpages_menu id="3"]
 
 == Changelog ==
 
