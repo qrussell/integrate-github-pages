@@ -195,7 +195,12 @@ class IGP_Embed {
 			$out .= '<style class="igp-style">' . str_ireplace( '</style', '<\/style', $css ) . "</style>\n";
 		}
 
-		$classes = trim( 'igp-embed igp-embed--inline igp-embed-' . (int) $source['id'] . ' ' . $extra_class );
+		if ( ! empty( $data['tailwind'] ) ) {
+			$css .= self::tailwind_reset( $scope );
+		}
+
+		$body_class = isset( $data['body_class'] ) ? $data['body_class'] : '';
+		$classes    = trim( 'igp-embed igp-embed--inline igp-embed-' . (int) $source['id'] . ' ' . $body_class . ' ' . $extra_class );
 		$out    .= '<div class="' . esc_attr( $classes ) . '" data-igp-source="' . (int) $source['id'] . '">' . "\n";
 		$out    .= $data['html'] . "\n";
 		$out    .= "</div>\n";
@@ -209,7 +214,35 @@ class IGP_Embed {
 			}
 		}
 
+		if ( ! empty( $data['tailwind'] ) ) {
+			// The Tailwind CDN script styles the whole document. Limit its utilities to
+			// the embed and turn off its global reset (a scoped reset is in the CSS).
+			$out .= '<script>(function(){if(!window.tailwind){return;}var c=window.tailwind.config||{};var p=Object.assign({},c.corePlugins||{},{preflight:false});window.tailwind.config=Object.assign({},c,{important:' . wp_json_encode( $scope ) . ',corePlugins:p});})();</script>' . "\n";
+		}
+
 		return $out;
+	}
+
+	/**
+	 * The parts of Tailwind's reset (preflight) that its utilities rely on,
+	 * limited to the embed.
+	 *
+	 * @param string $s Wrapper selector.
+	 * @return string
+	 */
+	private static function tailwind_reset( $s ) {
+		return $s . ' *,' . $s . ' ::before,' . $s . ' ::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:currentColor}'
+			. $s . ' h1,' . $s . ' h2,' . $s . ' h3,' . $s . ' h4,' . $s . ' h5,' . $s . ' h6{font-size:inherit;font-weight:inherit;margin:0;padding:0;line-height:inherit;color:inherit}'
+			. $s . ' p,' . $s . ' blockquote,' . $s . ' figure,' . $s . ' dl,' . $s . ' dd,' . $s . ' pre,' . $s . ' hr{margin:0;padding:0}'
+			. $s . ' ol,' . $s . ' ul,' . $s . ' menu{list-style:none;margin:0;padding:0}'
+			. $s . ' li{margin:0;padding:0}'
+			. $s . ' img,' . $s . ' svg,' . $s . ' video,' . $s . ' canvas,' . $s . ' iframe{display:block;vertical-align:middle}'
+			. $s . ' img,' . $s . ' video{max-width:100%;height:auto}'
+			. $s . ' a{color:inherit;text-decoration:inherit}'
+			. $s . ' button,' . $s . ' input,' . $s . ' select,' . $s . ' textarea{font:inherit;color:inherit;margin:0;padding:0;background-color:transparent;background-image:none;line-height:inherit;letter-spacing:inherit}'
+			. $s . ' button{cursor:pointer;text-transform:none}'
+			. $s . ' table{border-collapse:collapse;border-color:inherit}'
+			. "\n";
 	}
 
 	/**

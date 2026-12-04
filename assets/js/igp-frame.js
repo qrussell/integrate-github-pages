@@ -108,6 +108,8 @@
 			return;
 		}
 		e.preventDefault();
+		// Keep theme smooth-scroll handlers (Divi has one) from scrolling as well.
+		e.stopPropagation();
 
 		var frame = embed.querySelector( 'iframe.igp-frame' );
 		if ( frame ) {
@@ -124,7 +126,7 @@
 			}
 			setActive( nav, id );
 		}
-	} );
+	}, true );
 
 	function setActive( nav, id ) {
 		var links = nav.querySelectorAll( 'a' );
