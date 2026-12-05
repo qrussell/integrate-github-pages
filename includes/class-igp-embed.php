@@ -221,8 +221,11 @@ class IGP_Embed {
 			IGP_Sync::queue( $source['id'] );
 			$error = (string) get_post_meta( $source['id'], '_igp_mirror_error', true );
 			$why   = '' !== $error
-				/* translators: %s: reason. */
-				? sprintf( __( 'Copying the site failed: %s', 'integrate-github-pages' ), $error )
+				? sprintf(
+					/* translators: %s: reason. */
+					__( 'Copying the site failed: %s', 'integrate-github-pages' ),
+					$error
+				)
 				: __( 'The site hasn\'t been copied yet; it is copied in the background.', 'integrate-github-pages' );
 		}
 		return self::notice( $why . ' ' . __( 'It is shown from GitHub Pages in an iframe meanwhile.', 'integrate-github-pages' ), $source )

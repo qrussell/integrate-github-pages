@@ -1,0 +1,41 @@
+# Checks the plugin on every push to main (the GitLab mirror pushes each merge)
+# and before every release (release.yml calls this workflow).
+#
+# The PHP versions must match the php-syntax and test matrices in .gitlab-ci.yml,
+# so both sites test the same versions and a failure shows up on GitLab before
+# a release is tagged, not only here after tagging.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.3", "8.5"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Tests and PHPCS
+        run: |
+          composer install --no-interaction --no-progress
+          composer test
+          composer lint

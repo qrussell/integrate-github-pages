@@ -33,6 +33,19 @@ To try the plugin, copy or symlink the folder into a WordPress site's
 **GitHub Pages → Add page** with any public site, for example
 `https://example.github.io/my-app/`, and place its shortcode on a page.
 
+## Translations
+
+Wrap every string people see in `__()`, `esc_html__()` or a sibling with the
+`integrate-github-pages` text domain, and add a `/* translators: */` comment above any
+string with a placeholder. After changing strings, regenerate the template with
+[WP-CLI](https://wp-cli.org/):
+
+```sh
+wp i18n make-pot . languages/integrate-github-pages.pot \
+  --exclude=plugin-update-checker,vendor,tests,docs,bin,dist \
+  --headers='{"Report-Msgid-Bugs-To":"https://github.com/qrussell/integrate-github-pages/issues"}'
+```
+
 ## Guidelines
 
 - Keep the plugin dependency-free at runtime: plain PHP and vanilla JavaScript, no build step.

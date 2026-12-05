@@ -12,6 +12,13 @@
 - **Spacing in *Use it on a page*.** When the Preview, Compare side by side and Sync now buttons wrap onto more than one line, the lines no longer touch.
 - **Original really is original in Blended inline.** The theme's plain heading, paragraph and link styles (for example Divi's heading colour and font) no longer reach text that the site doesn't style itself.
 
+### Under the hood
+
+- **Ready for translation.** The plugin now ships a translation template, `languages/integrate-github-pages.pot`.
+- **Clearer readme.** `readme.txt` now lists the outside connections the plugin makes (the sites you embed and GitHub for updates), what it stores, and an upgrade notice for each version.
+- **The plugin header names its update source** (`Update URI`), so WordPress never offers an unrelated plugin from WordPress.org with a similar name as an update.
+- Checks run on PHP 7.4, 8.3 and 8.5 on both GitLab and GitHub, and GitHub now checks every change to `main`, not only releases.
+
 ## 0.2.6 (2026-12-05)
 
 First release on GitHub, so WordPress sites can update to it. The plugin is the same as 0.2.5, which was only released on GitLab. For everything the plugin does, see 0.2.5 in the [changelog](https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md).
