@@ -26,7 +26,8 @@ class IGP_Sources {
 		$global = IGP_Settings::get();
 		return array(
 			'url'           => '',
-			'mode'          => 'inline',  // inline | iframe.
+			'mode'          => 'auto',    // auto | shadow | inline | iframe.
+			'blend'         => 'default', // default (the Settings page's choice) | original | balanced | theme.
 			'selector'      => '',        // Content selector; '' = automatic.
 			'exclude'       => '',        // Selectors to remove, e.g. ".banner".
 			'hide_chrome'   => true,      // Remove the site's own header, menu and footer.
@@ -36,9 +37,7 @@ class IGP_Sources {
 			'menu_style'    => 'default', // default (the Settings page's choice) | theme | pills | tabs.
 			'menu_accent'   => '',      // '' = the Settings page's colour.
 			'styles'        => 'scoped',  // scoped | none.
-			'theme_fonts'   => true,      // Use the theme's fonts in inline mode.
-			'transparent'   => true,      // Drop the site's page background.
-			'scripts'       => false,     // Keep the site's scripts in inline mode.
+			'scripts'       => false,     // Run the site's scripts in Blended inline mode.
 			'cache_hours'   => (int) $global['cache_hours'],
 			'height'        => (int) $global['iframe_height'],
 			'auto_height'   => true,
@@ -159,7 +158,8 @@ class IGP_Sources {
 	public static function cast( $name, $value ) {
 		$defaults = array(
 			'url'           => '',
-			'mode'          => 'inline',
+			'mode'          => 'auto',
+			'blend'         => 'default',
 			'selector'      => '',
 			'exclude'       => '',
 			'hide_chrome'   => true,
@@ -169,8 +169,6 @@ class IGP_Sources {
 			'menu_style'    => 'default',
 			'menu_accent'   => '',
 			'styles'        => 'scoped',
-			'theme_fonts'   => true,
-			'transparent'   => true,
 			'scripts'       => false,
 			'cache_hours'   => 0,
 			'height'        => 0,
@@ -199,7 +197,10 @@ class IGP_Sources {
 		$out = array();
 
 		$out['url']           = esc_url_raw( trim( (string) ( isset( $input['url'] ) ? $input['url'] : '' ) ), array( 'http', 'https' ) );
-		$out['mode']          = isset( $input['mode'] ) && 'iframe' === $input['mode'] ? 'iframe' : 'inline';
+		$mode                 = isset( $input['mode'] ) ? (string) $input['mode'] : 'auto';
+		$out['mode']          = in_array( $mode, IGP_Embed::MODES, true ) ? $mode : 'auto';
+		$blend                = isset( $input['blend'] ) ? (string) $input['blend'] : 'default';
+		$out['blend']         = in_array( $blend, IGP_Theme_Bridge::LEVELS, true ) ? $blend : 'default';
 		$out['selector']      = self::sanitize_selector_list( isset( $input['selector'] ) ? $input['selector'] : '' );
 		$out['exclude']       = self::sanitize_selector_list( isset( $input['exclude'] ) ? $input['exclude'] : '' );
 		$out['hide_chrome']   = ! empty( $input['hide_chrome'] );
@@ -211,8 +212,6 @@ class IGP_Sources {
 		$out['menu_accent']   = isset( $input['menu_accent'] ) ? (string) sanitize_hex_color( $input['menu_accent'] ) : '';
 		$out['scroll_offset'] = max( 0, min( 500, (int) ( isset( $input['scroll_offset'] ) ? $input['scroll_offset'] : 0 ) ) );
 		$out['styles']        = isset( $input['styles'] ) && 'none' === $input['styles'] ? 'none' : 'scoped';
-		$out['theme_fonts']   = ! empty( $input['theme_fonts'] );
-		$out['transparent']   = ! empty( $input['transparent'] );
 		$out['scripts']       = ! empty( $input['scripts'] );
 		$out['cache_hours']   = max( 0, min( 720, (int) ( isset( $input['cache_hours'] ) ? $input['cache_hours'] : 12 ) ) );
 		$out['height']        = max( 100, min( 10000, (int) ( isset( $input['height'] ) ? $input['height'] : 800 ) ) );

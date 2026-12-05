@@ -22,8 +22,10 @@
 	);
 	var modeOptions = [
 		{ value: '', label: __( 'As saved', 'integrate-github-pages' ) },
-		{ value: 'inline', label: __( 'Inline', 'integrate-github-pages' ) },
-		{ value: 'iframe', label: __( 'Iframe', 'integrate-github-pages' ) }
+		{ value: 'auto', label: __( 'Auto', 'integrate-github-pages' ) },
+		{ value: 'shadow', label: __( 'Isolated', 'integrate-github-pages' ) },
+		{ value: 'inline', label: __( 'Blended inline', 'integrate-github-pages' ) },
+		{ value: 'iframe', label: __( 'Seamless iframe', 'integrate-github-pages' ) }
 	];
 	var menuOptions = [
 		{ value: '', label: __( 'As saved', 'integrate-github-pages' ) },

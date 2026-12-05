@@ -3,7 +3,7 @@
  * Plugin Name:       Integrate GitHub Pages
  * Plugin URI:        https://github.com/qrussell/integrate-github-pages
  * Description:       Show GitHub Pages sites on WordPress pages, inline so they blend with your theme or in an iframe. Save a URL, copy the shortcode, and place it with any builder.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Quentin Russell
@@ -18,13 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IGP_VERSION', '0.1.0' );
+define( 'IGP_VERSION', '0.2.0' );
 define( 'IGP_FILE', __FILE__ );
 define( 'IGP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'IGP_URL', plugin_dir_url( __FILE__ ) );
 
 require_once IGP_DIR . 'includes/class-igp-url.php';
 require_once IGP_DIR . 'includes/class-igp-css-scoper.php';
+require_once IGP_DIR . 'includes/class-igp-theme-bridge.php';
 require_once IGP_DIR . 'includes/class-igp-inline-renderer.php';
 require_once IGP_DIR . 'includes/class-igp-fetcher.php';
 require_once IGP_DIR . 'includes/class-igp-settings.php';
@@ -34,6 +35,7 @@ require_once IGP_DIR . 'includes/class-igp-embed.php';
 require_once IGP_DIR . 'includes/class-igp-shortcode.php';
 require_once IGP_DIR . 'includes/class-igp-rest.php';
 require_once IGP_DIR . 'includes/class-igp-snippet.php';
+require_once IGP_DIR . 'includes/class-igp-page.php';
 require_once IGP_DIR . 'includes/integrations/class-igp-block.php';
 require_once IGP_DIR . 'includes/divi/class-igp-divi5.php';
 
@@ -45,6 +47,7 @@ add_action( 'wp_enqueue_scripts', array( 'IGP_Embed', 'register_assets' ) );
 add_action( 'rest_api_init', array( 'IGP_Rest', 'register' ) );
 add_action( 'init', array( 'IGP_Block', 'register' ) );
 IGP_Snippet::init();
+IGP_Page::init();
 
 // Classic widget (sidebars, Divi widget areas).
 add_action(

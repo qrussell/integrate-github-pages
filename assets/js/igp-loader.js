@@ -17,7 +17,7 @@
 		el.setAttribute( 'data-igp-loading', '1' );
 
 		var params = [];
-		[ 'mode', 'menu' ].forEach( function ( name ) {
+		[ 'mode', 'blend', 'menu' ].forEach( function ( name ) {
 			var value = el.getAttribute( 'data-' + name );
 			if ( value ) {
 				params.push( name + '=' + encodeURIComponent( value ) );

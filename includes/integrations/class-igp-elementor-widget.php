@@ -65,8 +65,10 @@ class IGP_Elementor_Widget extends \Elementor\Widget_Base {
 				'type'    => \Elementor\Controls_Manager::SELECT,
 				'options' => array(
 					''       => __( 'As saved', 'integrate-github-pages' ),
-					'inline' => __( 'Inline', 'integrate-github-pages' ),
-					'iframe' => __( 'Iframe', 'integrate-github-pages' ),
+					'auto'   => __( 'Auto', 'integrate-github-pages' ),
+					'shadow' => __( 'Isolated', 'integrate-github-pages' ),
+					'inline' => __( 'Blended inline', 'integrate-github-pages' ),
+					'iframe' => __( 'Seamless iframe', 'integrate-github-pages' ),
 				),
 				'default' => '',
 			)

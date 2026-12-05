@@ -1,5 +1,12 @@
 /**
- * Integrate GitHub Pages: auto-height for iframe embeds, and the section menu.
+ * Integrate GitHub Pages: auto-height for iframe embeds, the section menu, the
+ * theme bridge and Isolated (Shadow DOM) embeds.
+ *
+ * Theme bridge: the theme's body font, heading font, text, heading and link
+ * colours are read from the page around each embed and set on it as CSS
+ * variables (--igp-font, --igp-heading-font, --igp-text, --igp-heading,
+ * --igp-link). Values fixed under Settings are already on the wrapper and are
+ * kept. Iframe embeds get the same values by postMessage (igp-child.js).
  *
  * An embedded page that includes igp-child.js reports its height with
  * postMessage; this script sets the matching iframe's height. Messages are only
@@ -22,6 +29,10 @@
 				return;
 			}
 		}
+		if ( data && data.type === 'igp:ready' ) {
+			sendTheme( event.source );
+			return;
+		}
 		if ( data && data.type === 'igp:anchor' ) {
 			onAnchor( event.source, data );
 			return;
@@ -37,9 +48,110 @@
 		for ( var i = 0; i < list.length; i++ ) {
 			if ( list[ i ].contentWindow === event.source ) {
 				list[ i ].style.height = height + 'px';
+				if ( ! list[ i ].getAttribute( 'data-igp-themed' ) ) {
+					sendTheme( event.source );
+				}
 			}
 		}
 	} );
+
+	/* Isolated embeds ---------------------------------------------------- */
+
+	// Browsers attach declarative shadow roots only while parsing the page. Embeds
+	// added later (snippet loader, builders' previews) are attached here.
+	function attachShadows() {
+		var list = document.querySelectorAll( '.igp-embed--shadow > template[shadowrootmode]' );
+		for ( var i = 0; i < list.length; i++ ) {
+			var host = list[ i ].parentNode;
+			if ( ! host.shadowRoot && host.attachShadow ) {
+				host.attachShadow( { mode: 'open' } ).appendChild( list[ i ].content.cloneNode( true ) );
+			}
+			host.removeChild( list[ i ] );
+		}
+	}
+
+	/* Theme bridge ------------------------------------------------------- */
+
+	var VARS = {
+		'--igp-font': [ 'p', 'fontFamily' ],
+		'--igp-heading-font': [ 'h2', 'fontFamily' ],
+		'--igp-text': [ 'p', 'color' ],
+		'--igp-heading': [ 'h2', 'color' ],
+		'--igp-link': [ 'a', 'color' ]
+	};
+
+	// The theme's values where the embed sits: a hidden paragraph, heading and
+	// link next to it pick up the theme's styles for that spot.
+	function readTheme( embed ) {
+		var parent = embed.parentNode || document.body;
+		var probe = document.createElement( 'div' );
+		probe.setAttribute( 'aria-hidden', 'true' );
+		probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:200px;height:0;overflow:hidden;visibility:hidden;pointer-events:none;';
+		probe.innerHTML = '<p>x</p><h2>x</h2><p><a href="#">x</a></p>';
+		parent.insertBefore( probe, embed );
+		var out = {};
+		Object.keys( VARS ).forEach( function ( name ) {
+			var el = probe.querySelector( VARS[ name ][ 0 ] );
+			out[ name ] = el ? window.getComputedStyle( el )[ VARS[ name ][ 1 ] ] : '';
+		} );
+		parent.removeChild( probe );
+		return out;
+	}
+
+	function applyTheme() {
+		var list = document.querySelectorAll( '.igp-embed' );
+		for ( var i = 0; i < list.length; i++ ) {
+			var embed = list[ i ];
+			if ( embed.getAttribute( 'data-igp-bridged' ) ) {
+				continue;
+			}
+			embed.setAttribute( 'data-igp-bridged', '1' );
+			var theme = readTheme( embed );
+			Object.keys( theme ).forEach( function ( name ) {
+				// A value fixed under Settings is already set on the wrapper.
+				if ( theme[ name ] && ! embed.style.getPropertyValue( name ) ) {
+					embed.style.setProperty( name, theme[ name ] );
+				}
+			} );
+		}
+	}
+
+	// Web font stylesheets the theme loads, for the iframe to load too.
+	function fontLinks() {
+		var out = [];
+		var links = document.querySelectorAll( 'link[rel="stylesheet"][href]' );
+		for ( var i = 0; i < links.length; i++ ) {
+			if ( /fonts\.googleapis\.com|fonts\.bunny\.net|use\.typekit\.net|fonts\.adobe\.com/i.test( links[ i ].href ) ) {
+				out.push( links[ i ].href );
+			}
+		}
+		return out;
+	}
+
+	function sendTheme( source ) {
+		var list = document.querySelectorAll( 'iframe.igp-frame' );
+		for ( var i = 0; i < list.length; i++ ) {
+			if ( list[ i ].contentWindow !== source ) {
+				continue;
+			}
+			var embed = list[ i ].closest( '.igp-embed' );
+			if ( ! embed ) {
+				continue;
+			}
+			applyTheme();
+			var vars = {};
+			Object.keys( VARS ).forEach( function ( name ) {
+				vars[ name ] = embed.style.getPropertyValue( name );
+			} );
+			list[ i ].setAttribute( 'data-igp-themed', '1' );
+			source.postMessage( {
+				type: 'igp:theme',
+				blend: embed.getAttribute( 'data-igp-blend' ) || 'balanced',
+				vars: vars,
+				fonts: fontLinks()
+			}, '*' );
+		}
+	}
 
 	/* Section menu ------------------------------------------------------ */
 
@@ -96,6 +208,15 @@
 		return document.querySelector( '.igp-embed[data-igp-source="' + nav.getAttribute( 'data-igp-for' ) + '"]' );
 	}
 
+	// A section of an inline or Isolated embed.
+	function targetIn( embed, id ) {
+		if ( embed.shadowRoot ) {
+			return embed.shadowRoot.getElementById( id );
+		}
+		var t = document.getElementById( id );
+		return t && embed.contains( t ) ? t : null;
+	}
+
 	document.addEventListener( 'click', function ( e ) {
 		var link = e.target.closest ? e.target.closest( '.igp-subnav a[href^="#"]' ) : null;
 		if ( ! link ) {
@@ -118,8 +239,8 @@
 			return;
 		}
 
-		var target = document.getElementById( id );
-		if ( target && embed.contains( target ) ) {
+		var target = targetIn( embed, id );
+		if ( target ) {
 			scrollToY( target.getBoundingClientRect().top + window.pageYOffset - topOffset( nav ) );
 			if ( window.history && window.history.replaceState ) {
 				window.history.replaceState( null, '', '#' + id );
@@ -172,7 +293,7 @@
 				var links = nav.querySelectorAll( 'a[href^="#"]' );
 				var targets = [];
 				for ( var i = 0; i < links.length; i++ ) {
-					var t = document.getElementById( decodeURIComponent( links[ i ].getAttribute( 'href' ).slice( 1 ) ) );
+					var t = targetIn( embed, decodeURIComponent( links[ i ].getAttribute( 'href' ).slice( 1 ) ) );
 					if ( t ) {
 						targets.push( t );
 					}
@@ -218,17 +339,38 @@
 	}
 	// Called after embeds are added to the page later (snippet loader, builders).
 	window.igpRefresh = function () {
+		attachShadows();
+		applyTheme();
 		placeSticky();
 		watchSections();
 		ping();
 	};
 
+	// Builders' previews insert embeds without calling igpRefresh.
+	if ( 'MutationObserver' in window ) {
+		var queued = false;
+		new MutationObserver( function () {
+			if ( queued || ! document.querySelector( '.igp-embed--shadow > template, .igp-embed:not([data-igp-bridged])' ) ) {
+				return;
+			}
+			queued = true;
+			window.requestAnimationFrame( function () {
+				queued = false;
+				window.igpRefresh();
+			} );
+		} ).observe( document.documentElement, { childList: true, subtree: true } );
+	}
+
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
+			attachShadows();
+			applyTheme();
 			placeSticky();
 			watchSections();
 		} );
 	} else {
+		attachShadows();
+		applyTheme();
 		placeSticky();
 		watchSections();
 	}

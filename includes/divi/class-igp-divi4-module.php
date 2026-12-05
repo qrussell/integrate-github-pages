@@ -92,8 +92,10 @@ class IGP_Divi4_Module extends ET_Builder_Module {
 				'type'        => 'select',
 				'options'     => array(
 					''       => esc_html__( 'As saved', 'integrate-github-pages' ),
-					'inline' => esc_html__( 'Inline', 'integrate-github-pages' ),
-					'iframe' => esc_html__( 'Iframe', 'integrate-github-pages' ),
+					'auto'   => esc_html__( 'Auto', 'integrate-github-pages' ),
+					'shadow' => esc_html__( 'Isolated', 'integrate-github-pages' ),
+					'inline' => esc_html__( 'Blended inline', 'integrate-github-pages' ),
+					'iframe' => esc_html__( 'Seamless iframe', 'integrate-github-pages' ),
 				),
 				'default'     => '',
 				'toggle_slug' => 'main_content',

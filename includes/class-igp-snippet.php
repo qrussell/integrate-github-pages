@@ -50,6 +50,7 @@ class IGP_Snippet {
 					$m[3],
 					array(
 						'mode'  => self::attr( $attrs, 'data-mode' ),
+						'blend' => self::attr( $attrs, 'data-blend' ),
 						'menu'  => self::attr( $attrs, 'data-menu' ),
 						'class' => self::attr( $attrs, 'class' ),
 					)

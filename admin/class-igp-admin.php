@@ -72,6 +72,20 @@ class IGP_Admin {
 	}
 
 	/**
+	 * Engine names.
+	 *
+	 * @return array Mode => label.
+	 */
+	public static function engine_labels() {
+		return array(
+			'auto'   => __( 'Auto', 'integrate-github-pages' ),
+			'shadow' => __( 'Isolated', 'integrate-github-pages' ),
+			'inline' => __( 'Blended inline', 'integrate-github-pages' ),
+			'iframe' => __( 'Seamless iframe', 'integrate-github-pages' ),
+		);
+	}
+
+	/**
 	 * Settings meta box.
 	 *
 	 * @param WP_Post $post Post.
@@ -90,13 +104,36 @@ class IGP_Admin {
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'Display mode', 'integrate-github-pages' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'Engine', 'integrate-github-pages' ); ?></th>
 				<td>
 					<fieldset>
-						<label><input type="radio" name="igp[mode]" value="inline" <?php checked( 'inline', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Inline', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page content becomes part of the WordPress page and blends with your theme.', 'integrate-github-pages' ); ?></label><br>
-						<label><input type="radio" name="igp[mode]" value="iframe" <?php checked( 'iframe', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Iframe', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page is shown exactly as on GitHub Pages, in a frame.', 'integrate-github-pages' ); ?></label>
-						<p class="description"><?php esc_html_e( 'If inline loading fails, the page is shown with the iframe method instead, and logged-in editors see a notice saying why.', 'integrate-github-pages' ); ?></p>
+						<label><input type="radio" name="igp[mode]" value="auto" <?php checked( 'auto', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Auto (recommended)', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'Seamless iframe for pages with scripts, Isolated for the rest.', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[mode]" value="shadow" <?php checked( 'shadow', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Isolated', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page becomes part of the WordPress page, sealed off so neither its styles nor the theme\'s can change the other. Scripts don\'t run.', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[mode]" value="inline" <?php checked( 'inline', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Blended inline', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page becomes part of the WordPress page with its styles limited to the embed; the theme\'s styles can reach it. Can run the site\'s scripts.', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[mode]" value="iframe" <?php checked( 'iframe', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Seamless iframe', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page runs as it does on GitHub Pages, in a frame that sizes itself and takes on the theme (with the script below in the site).', 'integrate-github-pages' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Isolated and Blended inline content counts as part of the WordPress page for search engines; iframe content does not. If loading fails, the page is shown with the iframe method instead, and logged-in editors see a notice saying why.', 'integrate-github-pages' ); ?></p>
 					</fieldset>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="igp_blend"><?php esc_html_e( 'Blend with the theme', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<select id="igp_blend" name="igp[blend]">
+						<?php
+						$igp_levels = IGP_Settings::blend_levels();
+						$igp_global = IGP_Settings::get()['default_blend'];
+						?>
+						<option value="default" <?php selected( 'default', $v['blend'] ); ?>>
+							<?php
+							/* translators: %s: the blend level chosen on the Settings page. */
+							echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), strtok( $igp_levels[ $igp_global ], ':' ) ) );
+							?>
+						</option>
+						<?php foreach ( $igp_levels as $key => $label ) : ?>
+							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $v['blend'] ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'How much of your theme the page takes on. The site\'s layout, colours and features are always kept below Theme. Use the side-by-side preview to compare.', 'integrate-github-pages' ); ?></p>
 				</td>
 			</tr>
 			<tr>
@@ -145,7 +182,7 @@ class IGP_Admin {
 			</tr>
 		</table>
 
-		<h3><?php esc_html_e( 'Inline options', 'integrate-github-pages' ); ?></h3>
+		<h3><?php esc_html_e( 'Isolated and inline options', 'integrate-github-pages' ); ?></h3>
 		<table class="form-table" role="presentation">
 			<tr>
 				<th scope="row"><label for="igp_selector"><?php esc_html_e( 'Content to show', 'integrate-github-pages' ); ?></label></th>
@@ -166,16 +203,14 @@ class IGP_Admin {
 				<td>
 					<fieldset>
 						<label><input type="radio" name="igp[styles]" value="scoped" <?php checked( 'scoped', $v['styles'] ); ?>> <?php esc_html_e( 'Keep the site\'s styles, limited to the embed so they can\'t change the rest of the page', 'integrate-github-pages' ); ?></label><br>
-						<label><input type="radio" name="igp[styles]" value="none" <?php checked( 'none', $v['styles'] ); ?>> <?php esc_html_e( 'Use only the theme\'s styles', 'integrate-github-pages' ); ?></label><br><br>
-						<label><input type="checkbox" name="igp[theme_fonts]" value="1" <?php checked( $v['theme_fonts'] ); ?>> <?php esc_html_e( 'Use the theme\'s fonts', 'integrate-github-pages' ); ?></label><br>
-						<label><input type="checkbox" name="igp[transparent]" value="1" <?php checked( $v['transparent'] ); ?>> <?php esc_html_e( 'Drop the site\'s page background, so the WordPress background shows through', 'integrate-github-pages' ); ?></label>
+						<label><input type="radio" name="igp[styles]" value="none" <?php checked( 'none', $v['styles'] ); ?>> <?php esc_html_e( 'Use only the theme\'s styles', 'integrate-github-pages' ); ?></label>
 					</fieldset>
 				</td>
 			</tr>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Scripts', 'integrate-github-pages' ); ?></th>
 				<td>
-					<label><input type="checkbox" name="igp[scripts]" value="1" <?php checked( $v['scripts'] ); ?> <?php disabled( ! $can_scripts ); ?>> <?php esc_html_e( 'Run the site\'s JavaScript on the WordPress page', 'integrate-github-pages' ); ?></label>
+					<label><input type="checkbox" name="igp[scripts]" value="1" <?php checked( $v['scripts'] ); ?> <?php disabled( ! $can_scripts ); ?>> <?php esc_html_e( 'Run the site\'s JavaScript on the WordPress page (Blended inline only)', 'integrate-github-pages' ); ?></label>
 					<p class="description">
 						<?php esc_html_e( 'Needed for interactive pages. Only turn this on for sites you control: their scripts run with the same access as your own WordPress pages.', 'integrate-github-pages' ); ?>
 						<?php if ( ! $can_scripts ) : ?>
@@ -235,8 +270,24 @@ class IGP_Admin {
 		<p><strong><?php esc_html_e( 'PHP (theme templates)', 'integrate-github-pages' ); ?></strong></p>
 		<?php self::copy_field( '<?php echo igp_render( ' . (int) $post->ID . ' ); ?>' ); ?>
 
+		<p><strong><?php esc_html_e( 'Full-width page (no builder)', 'integrate-github-pages' ); ?></strong></p>
+		<p class="description"><?php esc_html_e( 'Creates a draft WordPress page that shows this site across the whole browser width, between your theme\'s header and footer, as it looks on GitHub Pages.', 'integrate-github-pages' ); ?></p>
+		<p><a class="button" href="<?php echo esc_url( IGP_Page::create_url( $post->ID ) ); ?>"><?php esc_html_e( 'Create page', 'integrate-github-pages' ); ?></a></p>
+		<?php
+		$igp_pages = IGP_Page::pages_for( $post->ID );
+		if ( $igp_pages ) {
+			echo '<ul>';
+			foreach ( $igp_pages as $igp_page ) {
+				$igp_state = 'publish' === $igp_page->post_status ? '' : ' (' . get_post_status_object( $igp_page->post_status )->label . ')';
+				echo '<li><a href="' . esc_url( get_edit_post_link( $igp_page->ID, 'raw' ) ) . '">' . esc_html( get_the_title( $igp_page ) . $igp_state ) . '</a> &middot; <a href="' . esc_url( get_permalink( $igp_page ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'View', 'integrate-github-pages' ) . '</a></li>';
+			}
+			echo '</ul>';
+		}
+		?>
+
 		<p>
 			<a class="button" href="<?php echo esc_url( self::preview_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview', 'integrate-github-pages' ); ?></a>
+			<a class="button" href="<?php echo esc_url( add_query_arg( 'igp_compare', '1', self::preview_url( $post->ID ) ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Compare side by side', 'integrate-github-pages' ); ?></a>
 			<a class="button" href="<?php echo esc_url( self::clear_url( $post->ID ) ); ?>"><?php esc_html_e( 'Clear cache', 'integrate-github-pages' ); ?></a>
 		</p>
 		<?php
@@ -271,15 +322,15 @@ class IGP_Admin {
 		$format     = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 
 		if ( 'iframe' === $mode ) {
-			return '<p>' . esc_html__( 'Shown in an iframe.', 'integrate-github-pages' ) . '</p>';
+			return '<p>' . esc_html__( 'Shown in a seamless iframe.', 'integrate-github-pages' ) . '</p>';
 		}
 
 		$out = '';
 		if ( $error && $error_time >= $success ) {
-			$out .= '<p style="color:#b32d2e;"><strong>' . esc_html__( 'Inline loading is failing; visitors see the iframe instead.', 'integrate-github-pages' ) . '</strong></p>';
+			$out .= '<p style="color:#b32d2e;"><strong>' . esc_html__( 'Loading is failing; visitors see the iframe instead.', 'integrate-github-pages' ) . '</strong></p>';
 		} elseif ( $success ) {
 			/* translators: %s: date and time. */
-			$out .= '<p style="color:#008a20;">' . esc_html( sprintf( __( 'Inline OK. Last loaded %s.', 'integrate-github-pages' ), wp_date( $format, $success ) ) ) . '</p>';
+			$out .= '<p style="color:#008a20;">' . esc_html( sprintf( __( 'Loads OK. Last loaded %s.', 'integrate-github-pages' ), wp_date( $format, $success ) ) ) . '</p>';
 		} else {
 			$out .= '<p>' . esc_html__( 'Not loaded yet. It loads the first time a page shows it, or when you preview it.', 'integrate-github-pages' ) . '</p>';
 		}
@@ -359,7 +410,9 @@ class IGP_Admin {
 				}
 				break;
 			case 'igp_mode':
-				echo 'iframe' === get_post_meta( $post_id, '_igp_mode', true ) ? esc_html__( 'Iframe', 'integrate-github-pages' ) : esc_html__( 'Inline', 'integrate-github-pages' );
+				$mode   = (string) get_post_meta( $post_id, '_igp_mode', true );
+				$labels = self::engine_labels();
+				echo esc_html( isset( $labels[ $mode ] ) ? $labels[ $mode ] : $labels['auto'] );
 				break;
 			case 'igp_status':
 				echo wp_kses_post( self::status_html( $post_id ) );
@@ -485,6 +538,40 @@ class IGP_Admin {
 						<td><input type="number" min="100" max="10000" class="small-text" id="igp_iframe_height" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[iframe_height]" value="<?php echo esc_attr( $s['iframe_height'] ); ?>"> px</td>
 					</tr>
 				</table>
+				<h2><?php esc_html_e( 'Blend with the theme', 'integrate-github-pages' ); ?></h2>
+				<p><?php esc_html_e( 'How much of your theme the embedded pages take on, for every saved page set to "Default". Each saved page can choose a different level.', 'integrate-github-pages' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Default level', 'integrate-github-pages' ); ?></th>
+						<td>
+							<fieldset>
+								<?php foreach ( IGP_Settings::blend_levels() as $key => $label ) : ?>
+									<label><input type="radio" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[default_blend]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $key, $s['default_blend'] ); ?>> <?php echo esc_html( $label ); ?></label><br>
+								<?php endforeach; ?>
+							</fieldset>
+						</td>
+					</tr>
+					<?php
+					$igp_bridge_labels = array(
+						'font'         => array( __( 'Body font', 'integrate-github-pages' ), '"Open Sans", Arial, sans-serif' ),
+						'heading_font' => array( __( 'Heading font', 'integrate-github-pages' ), '"Open Sans", Arial, sans-serif' ),
+						'text'         => array( __( 'Text colour', 'integrate-github-pages' ), '#666666' ),
+						'heading'      => array( __( 'Heading colour', 'integrate-github-pages' ), '#333333' ),
+						'link'         => array( __( 'Link colour', 'integrate-github-pages' ), '#2ea3f2' ),
+					);
+					foreach ( IGP_Settings::bridge_fields() as $key => $var ) :
+						$is_font = in_array( $key, array( 'font', 'heading_font' ), true );
+						?>
+						<tr>
+							<th scope="row"><label for="igp_bridge_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $igp_bridge_labels[ $key ][0] ); ?></label></th>
+							<td>
+								<input type="text" class="<?php echo $is_font ? 'regular-text' : 'igp-color'; ?>" id="igp_bridge_<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[bridge_<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[ 'bridge_' . $key ] ); ?>" placeholder="<?php echo esc_attr( $igp_bridge_labels[ $key ][1] ); ?>">
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</table>
+				<p class="description"><?php esc_html_e( 'Leave these empty to use the values your theme shows on the page (read automatically). Fill one in to fix it, for example when the theme\'s own value doesn\'t suit the embedded pages.', 'integrate-github-pages' ); ?></p>
+
 				<h2><?php esc_html_e( 'Default section menu style', 'integrate-github-pages' ); ?></h2>
 				<p><?php esc_html_e( 'Used by every saved page set to "Default". Each saved page can choose a different style.', 'integrate-github-pages' ); ?></p>
 				<table class="form-table" role="presentation">
@@ -564,15 +651,55 @@ class IGP_Admin {
 			wp_die( esc_html__( 'The preview link has expired. Open it again from the admin.', 'integrate-github-pages' ), 403 );
 		}
 
-		$id = absint( $_GET['igp_preview'] );
+		$id      = absint( $_GET['igp_preview'] );
+		$compare = ! empty( $_GET['igp_compare'] );
+		$blend   = isset( $_GET['igp_blend'] ) ? sanitize_key( wp_unslash( $_GET['igp_blend'] ) ) : '';
+		$mode    = isset( $_GET['igp_mode'] ) ? sanitize_key( wp_unslash( $_GET['igp_mode'] ) ) : '';
+		$source  = IGP_Sources::get( $id );
 		status_header( 200 );
 		nocache_headers();
 		// Render first, so the embed's styles and scripts are enqueued before the header prints.
-		$html = IGP_Embed::render( $id );
+		$html = IGP_Embed::render(
+			$id,
+			array(
+				'blend' => $blend,
+				'mode'  => $mode,
+			)
+		);
 		get_header();
 		echo '<div id="main-content"><div class="container" style="padding:40px 0;">';
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- embed markup built and escaped in IGP_Embed.
-		echo $html;
+		if ( $compare && $source ) {
+			$current_blend = in_array( $blend, IGP_Theme_Bridge::LEVELS, true ) ? $blend : IGP_Embed::blend( $source );
+			$current_mode  = in_array( $mode, IGP_Embed::MODES, true ) ? $mode : $source['mode'];
+			$base          = add_query_arg( 'igp_compare', '1', self::preview_url( $id ) );
+			$links         = array();
+			foreach ( IGP_Settings::blend_levels() as $key => $label ) {
+				$text    = strtok( $label, ':' );
+				$links[] = $key === $current_blend
+					? '<strong>' . esc_html( $text ) . '</strong>'
+					: '<a href="' . esc_url( add_query_arg( array( 'igp_blend' => $key, 'igp_mode' => $mode ), $base ) ) . '">' . esc_html( $text ) . '</a>';
+			}
+			$engines = array();
+			foreach ( self::engine_labels() as $key => $text ) {
+				$engines[] = $key === $current_mode
+					? '<strong>' . esc_html( $text ) . '</strong>'
+					: '<a href="' . esc_url( add_query_arg( array( 'igp_mode' => $key, 'igp_blend' => $blend ), $base ) ) . '">' . esc_html( $text ) . '</a>';
+			}
+			echo '<div class="igp-compare-bar" style="margin:0 0 16px;padding:10px 14px;border:1px solid #c3c4c7;background:#f6f7f7;color:#1d2327;font:14px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;">';
+			echo '<strong>' . esc_html__( 'Blend:', 'integrate-github-pages' ) . '</strong> ' . implode( ' &middot; ', $links ) . '<br>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			echo '<strong>' . esc_html__( 'Engine:', 'integrate-github-pages' ) . '</strong> ' . implode( ' &middot; ', $engines ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			echo ' <em>' . esc_html__( 'This only changes the preview. Save a choice on the saved page.', 'integrate-github-pages' ) . '</em></div>';
+			echo '<div class="igp-compare" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px;align-items:start;">';
+			echo '<section><h3 style="margin:0 0 8px;font-size:15px;">' . esc_html__( 'On your WordPress page', 'integrate-github-pages' ) . '</h3>';
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- embed markup built and escaped in IGP_Embed.
+			echo $html;
+			echo '</section><section style="position:sticky;top:40px;"><h3 style="margin:0 0 8px;font-size:15px;">' . esc_html__( 'Original on GitHub Pages', 'integrate-github-pages' ) . '</h3>';
+			echo '<iframe src="' . esc_url( $source['url'] ) . '" title="' . esc_attr__( 'Original', 'integrate-github-pages' ) . '" style="display:block;width:100%;height:80vh;border:1px solid #c3c4c7;" loading="lazy"></iframe></section>';
+			echo '</div>';
+		} else {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- embed markup built and escaped in IGP_Embed.
+			echo $html;
+		}
 		echo '</div></div>';
 		get_footer();
 		exit;

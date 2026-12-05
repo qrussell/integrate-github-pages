@@ -1,11 +1,24 @@
 <?php
 /**
- * Renders a saved page, inline or in an iframe. Every way of placing an embed
- * (shortcode, builder modules, blocks, template tag) ends up here.
+ * Renders a saved page. Every way of placing an embed (shortcode, builder
+ * modules, blocks, template tag) ends up here.
  *
- * Inline loading never shows visitors an error: if the page can't be fetched
- * or read, the embed falls back to the iframe method, and logged-in editors
- * see a short notice saying why.
+ * Engines:
+ * - shadow:  the page's own HTML and CSS in a Shadow DOM, so its styles and the
+ *            theme's can't reach each other. Scripts don't run.
+ * - inline:  the page's HTML on the WordPress page with its CSS scoped to a
+ *            wrapper (and its scripts, if allowed).
+ * - iframe:  the page in a frame; igp-child.js on the site applies the theme.
+ * - auto:    iframe for pages with scripts, shadow for the rest.
+ *
+ * A blend level (original, balanced, theme) decides how much of the WordPress
+ * theme (fonts, colours) the page takes on. Values come from CSS variables
+ * (--igp-font, --igp-heading-font, --igp-text, --igp-heading, --igp-link) that
+ * igp-frame.js reads from the theme, or that are fixed under Settings.
+ *
+ * Loading never shows visitors an error: if the page can't be fetched or read,
+ * the embed falls back to the iframe method, and logged-in editors see a short
+ * notice saying why.
  *
  * @package IntegrateGitHubPages
  */
@@ -19,11 +32,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class IGP_Embed {
 
+	const MODES = array( 'auto', 'shadow', 'inline', 'iframe' );
+
 	/**
 	 * Render a saved page.
 	 *
 	 * @param int|string $key       Saved page id or slug.
-	 * @param array      $overrides Optional: 'mode' (inline|iframe), 'height' (px), 'class',
+	 * @param array      $overrides Optional: 'mode' (auto|shadow|inline|iframe), 'blend'
+	 *                              (original|balanced|theme), 'height' (px), 'class',
 	 *                              'menu' (off|auto|menu|headings: the section menu).
 	 * @return string HTML.
 	 */
@@ -39,8 +55,11 @@ class IGP_Embed {
 			return self::notice( __( 'This saved page has no URL yet.', 'integrate-github-pages' ), $source );
 		}
 
-		if ( isset( $overrides['mode'] ) && in_array( $overrides['mode'], array( 'inline', 'iframe' ), true ) ) {
+		if ( isset( $overrides['mode'] ) && in_array( $overrides['mode'], self::MODES, true ) ) {
 			$source['mode'] = $overrides['mode'];
+		}
+		if ( isset( $overrides['blend'] ) && in_array( $overrides['blend'], IGP_Theme_Bridge::LEVELS, true ) ) {
+			$source['blend'] = $overrides['blend'];
 		}
 		if ( ! empty( $overrides['height'] ) ) {
 			$source['height']      = max( 100, min( 10000, (int) $overrides['height'] ) );
@@ -49,7 +68,8 @@ class IGP_Embed {
 		if ( isset( $overrides['menu'] ) && in_array( $overrides['menu'], array( 'off', 'auto', 'menu', 'headings' ), true ) ) {
 			$source['section_menu'] = $overrides['menu'];
 		}
-		$extra_class = isset( $overrides['class'] ) ? sanitize_html_class( $overrides['class'] ) : '';
+		$source['blend'] = self::blend( $source );
+		$extra_class     = isset( $overrides['class'] ) ? sanitize_html_class( $overrides['class'] ) : '';
 
 		self::enqueue_assets();
 
@@ -61,26 +81,59 @@ class IGP_Embed {
 		if ( '' !== $data['error'] ) {
 			$message = sprintf(
 				/* translators: 1: saved page title, 2: reason. */
-				__( 'Inline loading of "%1$s" failed: %2$s It is shown with the iframe method instead.', 'integrate-github-pages' ),
+				__( 'Loading "%1$s" into the page failed: %2$s It is shown with the iframe method instead.', 'integrate-github-pages' ),
 				$source['title'],
 				rtrim( $data['error'], '.' ) . '.'
 			);
 			return self::notice( $message, $source ) . self::iframe( $source, $extra_class );
 		}
 
+		$has_scripts = ! empty( $data['has_scripts'] );
+		if ( 'auto' === $source['mode'] ) {
+			if ( $has_scripts ) {
+				return self::menu( $source, $data['menu'] ) . self::iframe( $source, $extra_class );
+			}
+			return self::shadow( $source, $data, $extra_class );
+		}
+
+		if ( 'shadow' === $source['mode'] ) {
+			$out = '';
+			if ( $has_scripts ) {
+				$out .= self::notice( __( 'This page has scripts, which don\'t run in the Isolated engine. If something is missing or doesn\'t respond, choose Auto or Seamless iframe.', 'integrate-github-pages' ), $source );
+			}
+			return $out . self::shadow( $source, $data, $extra_class );
+		}
+
 		return self::inline( $source, $data, $extra_class );
 	}
 
 	/**
-	 * Inline content for a saved page, from the cache or freshly fetched.
+	 * The blend level of a saved page ('default' resolves to the site-wide one).
 	 *
 	 * @param array $source Saved page settings.
-	 * @return array Renderer result ('html', 'css', 'imports', 'scripts', 'error').
+	 * @return string original|balanced|theme
+	 */
+	public static function blend( array $source ) {
+		$blend = isset( $source['blend'] ) ? $source['blend'] : 'default';
+		if ( ! in_array( $blend, IGP_Theme_Bridge::LEVELS, true ) ) {
+			$settings = IGP_Settings::get();
+			$blend    = $settings['default_blend'];
+		}
+		return in_array( $blend, IGP_Theme_Bridge::LEVELS, true ) ? $blend : 'balanced';
+	}
+
+	/**
+	 * Inline content for a saved page, from the cache or freshly fetched. Its CSS
+	 * is scoped to IGP_Inline_Renderer::SCOPE, swapped at output time.
+	 *
+	 * @param array $source Saved page settings.
+	 * @return array Renderer result ('html', 'css', 'imports', 'scripts', 'menu', 'has_scripts', 'error'…).
 	 */
 	public static function inline_data( array $source ) {
 		$key    = IGP_Cache::key( $source );
 		$cached = IGP_Cache::get( $key );
-		if ( is_array( $cached ) && isset( $cached['error'] ) ) {
+		// Entries cached by 0.1.0 (scoped to the wrapper, no has_scripts) are rebuilt.
+		if ( is_array( $cached ) && isset( $cached['error'], $cached['has_scripts'] ) ) {
 			return $cached;
 		}
 
@@ -101,12 +154,15 @@ class IGP_Embed {
 	 */
 	private static function build_inline( array $source ) {
 		$empty = array(
-			'html'    => '',
-			'css'     => '',
-			'imports' => array(),
-			'scripts' => array(),
-			'menu'    => array(),
-			'error'   => '',
+			'html'        => '',
+			'css'         => '',
+			'imports'     => array(),
+			'scripts'     => array(),
+			'menu'        => array(),
+			'body_class'  => '',
+			'tailwind'    => false,
+			'has_scripts' => false,
+			'error'       => '',
 		);
 
 		if ( ! class_exists( 'DOMDocument' ) ) {
@@ -123,7 +179,7 @@ class IGP_Embed {
 		$ttl      = max( HOUR_IN_SECONDS, (int) $source['cache_hours'] * HOUR_IN_SECONDS );
 		$renderer = new IGP_Inline_Renderer(
 			array(
-				'scope'        => self::scope( $source ),
+				'scope'        => IGP_Inline_Renderer::SCOPE,
 				'selector'     => $source['selector'],
 				'exclude'      => $source['exclude'],
 				'styles'       => $source['styles'],
@@ -151,14 +207,14 @@ class IGP_Embed {
 		/**
 		 * Filters the rendered inline data of a saved page before it is cached.
 		 *
-		 * @param array $data   'html', 'css', 'imports', 'scripts', 'error'.
+		 * @param array $data   'html', 'css', 'imports', 'scripts', 'menu', 'has_scripts', 'error'.
 		 * @param array $source Saved page settings.
 		 */
 		return apply_filters( 'igp_inline_data', $data, $source );
 	}
 
 	/**
-	 * The wrapper selector that scopes a saved page's CSS.
+	 * The wrapper selector of a saved page's inline embed.
 	 *
 	 * @param array $source Saved page settings.
 	 * @return string
@@ -168,7 +224,80 @@ class IGP_Embed {
 	}
 
 	/**
-	 * Inline markup.
+	 * Fixed theme values from Settings, as CSS variables for the wrapper's style.
+	 *
+	 * @return string
+	 */
+	private static function bridge_style() {
+		$settings = IGP_Settings::get();
+		$style    = '';
+		foreach ( IGP_Settings::bridge_fields() as $key => $var ) {
+			$value = isset( $settings[ 'bridge_' . $key ] ) ? trim( (string) $settings[ 'bridge_' . $key ] ) : '';
+			if ( '' !== $value ) {
+				$style .= $var . ':' . $value . ';';
+			}
+		}
+		return $style;
+	}
+
+	/**
+	 * Wrapper attributes shared by every engine.
+	 *
+	 * @param array  $source  Saved page settings.
+	 * @param string $classes Classes.
+	 * @return string
+	 */
+	private static function wrapper_attrs( array $source, $classes ) {
+		$style = self::bridge_style();
+		return 'class="' . esc_attr( trim( preg_replace( '/\s+/', ' ', $classes ) ) ) . '"'
+			. ' data-igp-source="' . (int) $source['id'] . '"'
+			. ' data-igp-blend="' . esc_attr( $source['blend'] ) . '"'
+			. ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' );
+	}
+
+	/**
+	 * Apply the blend level to scoped CSS.
+	 *
+	 * @param string $css   CSS scoped to $root.
+	 * @param string $root  Root selector.
+	 * @param string $blend Blend level.
+	 * @return string
+	 */
+	private static function blend_css( $css, $root, $blend ) {
+		if ( 'original' === $blend ) {
+			return $css;
+		}
+		$fonts = IGP_Theme_Bridge::detect_fonts( $css, $root );
+		return IGP_Theme_Bridge::swap_fonts( $css, $fonts ) . IGP_Theme_Bridge::level_css( $root, $blend, $fonts );
+	}
+
+	/**
+	 * Web font stylesheet links.
+	 *
+	 * @param array $data Renderer result.
+	 * @return string
+	 */
+	private static function font_links( array $data ) {
+		$out = '';
+		foreach ( $data['imports'] as $href ) {
+			$out .= '<link rel="stylesheet" class="igp-font-link" href="' . esc_url( $href ) . '">' . "\n";
+		}
+		return $out;
+	}
+
+	/**
+	 * CSS made safe to print in a <style> element.
+	 *
+	 * @param string $css CSS.
+	 * @return string
+	 */
+	private static function safe_css( $css ) {
+		return str_ireplace( '</style', '<\/style', $css );
+	}
+
+	/**
+	 * Blended inline markup: the page's HTML on the WordPress page, its CSS scoped
+	 * to a wrapper, and its scripts when allowed.
 	 *
 	 * @param array  $source      Saved page settings.
 	 * @param array  $data        Renderer result.
@@ -177,33 +306,21 @@ class IGP_Embed {
 	 */
 	private static function inline( array $source, array $data, $extra_class ) {
 		$scope = self::scope( $source );
-		$css   = $data['css'];
-
-		if ( $source['transparent'] ) {
-			$css .= $scope . "{background:transparent !important;min-height:0 !important;height:auto !important;margin:0 !important;}\n";
-		}
-		if ( $source['theme_fonts'] ) {
-			$css .= $scope . ', ' . $scope . ' :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,blockquote,figcaption,a,span,strong,em,b,small,label,button,input,select,textarea,td,th,caption,div,section,article,header,footer,nav,main,aside):not([class*="icon"]):not([class^="fa"]):not([class*=" fa"]){font-family:inherit !important;}' . "\n";
-		}
-
-		$out = self::menu( $source, isset( $data['menu'] ) ? $data['menu'] : array() );
-		foreach ( $data['imports'] as $href ) {
-			$out .= '<link rel="stylesheet" href="' . esc_url( $href ) . '">' . "\n";
-		}
-		if ( '' !== trim( $css ) ) {
-			// Stop a stylesheet from closing the <style> element early.
-			$out .= '<style class="igp-style">' . str_ireplace( '</style', '<\/style', $css ) . "</style>\n";
-		}
-
+		$css   = str_replace( IGP_Inline_Renderer::SCOPE, $scope, $data['css'] );
+		$css   = self::blend_css( $css, $scope, $source['blend'] );
 		if ( ! empty( $data['tailwind'] ) ) {
 			$css .= self::tailwind_reset( $scope );
 		}
 
+		$out  = self::menu( $source, isset( $data['menu'] ) ? $data['menu'] : array() );
+		$out .= self::font_links( $data );
+		if ( '' !== trim( $css ) ) {
+			$out .= '<style class="igp-style">' . self::safe_css( $css ) . "</style>\n";
+		}
+
 		$body_class = isset( $data['body_class'] ) ? $data['body_class'] : '';
-		$classes    = trim( 'igp-embed igp-embed--inline igp-embed-' . (int) $source['id'] . ' ' . $body_class . ' ' . $extra_class );
-		$out    .= '<div class="' . esc_attr( $classes ) . '" data-igp-source="' . (int) $source['id'] . '">' . "\n";
-		$out    .= $data['html'] . "\n";
-		$out    .= "</div>\n";
+		$classes    = 'igp-embed igp-embed--inline igp-embed-' . (int) $source['id'] . ' ' . $body_class . ' ' . $extra_class;
+		$out       .= '<div ' . self::wrapper_attrs( $source, $classes ) . ">\n" . $data['html'] . "\n</div>\n";
 
 		foreach ( $data['scripts'] as $script ) {
 			$type = ! empty( $script['module'] ) ? ' type="module"' : '';
@@ -217,8 +334,49 @@ class IGP_Embed {
 		if ( ! empty( $data['tailwind'] ) ) {
 			// The Tailwind CDN script styles the whole document. Limit its utilities to
 			// the embed and turn off its global reset (a scoped reset is in the CSS).
-			$out .= '<script>(function(){if(!window.tailwind){return;}var c=window.tailwind.config||{};var p=Object.assign({},c.corePlugins||{},{preflight:false});window.tailwind.config=Object.assign({},c,{important:' . wp_json_encode( $scope ) . ',corePlugins:p});})();</script>' . "\n";
+			// Above Original, its default sans font becomes the theme's.
+			$fonts = 'original' === $source['blend'] ? '' : 'var t=c.theme||{};var e=Object.assign({},t.extend||{});e.fontFamily=Object.assign({},e.fontFamily||{},{sans:["var(--igp-font)","ui-sans-serif","system-ui","sans-serif"]});c=Object.assign({},c,{theme:Object.assign({},t,{extend:e})});';
+			$out  .= '<script>(function(){if(!window.tailwind){return;}var c=window.tailwind.config||{};' . $fonts . 'var p=Object.assign({},c.corePlugins||{},{preflight:false});window.tailwind.config=Object.assign({},c,{important:' . wp_json_encode( $scope ) . ',corePlugins:p});})();</script>' . "\n";
 		}
+
+		return $out;
+	}
+
+	/**
+	 * Isolated markup: the page's HTML and CSS in a declarative Shadow DOM, so the
+	 * theme's styles can't change it and its styles can't leak out. The theme's
+	 * values still reach it through inherited CSS variables. Fonts are declared
+	 * outside the shadow root, where browsers load them.
+	 *
+	 * @param array  $source      Saved page settings.
+	 * @param array  $data        Renderer result.
+	 * @param string $extra_class Extra wrapper class.
+	 * @return string
+	 */
+	private static function shadow( array $source, array $data, $extra_class ) {
+		$root = '.igp-root';
+		$css  = str_replace( IGP_Inline_Renderer::SCOPE, $root, $data['css'] );
+		$css  = self::blend_css( $css, $root, $source['blend'] );
+
+		$font_faces = '';
+		if ( preg_match_all( '/@font-face\s*\{[^{}]*\}/i', $css, $m ) ) {
+			$font_faces = implode( "\n", $m[0] );
+			$css        = str_replace( $m[0], '', $css );
+		}
+
+		$out  = self::menu( $source, isset( $data['menu'] ) ? $data['menu'] : array() );
+		$out .= self::font_links( $data );
+		if ( '' !== $font_faces ) {
+			$out .= '<style class="igp-fonts">' . self::safe_css( $font_faces ) . "</style>\n";
+		}
+
+		$body_class = isset( $data['body_class'] ) ? $data['body_class'] : '';
+		$classes    = 'igp-embed igp-embed--shadow igp-embed-' . (int) $source['id'] . ' ' . $extra_class;
+		$out       .= '<div ' . self::wrapper_attrs( $source, $classes ) . '>'
+			. '<template shadowrootmode="open">'
+			. '<style>:host{display:block}' . $root . '{display:block}' . "\n" . self::safe_css( $css ) . '</style>'
+			. '<div class="' . esc_attr( trim( 'igp-root ' . $body_class ) ) . '">' . "\n" . $data['html'] . "\n</div>"
+			. "</template></div>\n";
 
 		return $out;
 	}
@@ -331,13 +489,15 @@ class IGP_Embed {
 		// header, menu and footer (browsers don't let WordPress change another site's page).
 		$src = $source['hide_chrome'] ? add_query_arg( 'igp_hide_chrome', '1', $source['url'] ) : $source['url'];
 
-		$classes = trim( 'igp-embed igp-embed--iframe igp-embed-' . (int) $source['id'] . ' ' . $extra_class );
-		$style   = 'display:block;width:100%;border:0;height:' . (int) $source['height'] . 'px;' . ( $source['transparent'] ? 'background:transparent;' : '' );
+		if ( ! isset( $source['blend'] ) || ! in_array( $source['blend'], IGP_Theme_Bridge::LEVELS, true ) ) {
+			$source['blend'] = self::blend( $source );
+		}
+		$classes = 'igp-embed igp-embed--iframe igp-embed-' . (int) $source['id'] . ' ' . $extra_class;
+		$style   = 'display:block;width:100%;border:0;background:transparent;height:' . (int) $source['height'] . 'px;';
 
 		return sprintf(
-			'<div class="%1$s" data-igp-source="%2$d"><iframe class="igp-frame" src="%3$s" title="%4$s" style="%5$s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; clipboard-write" data-igp-auto="%6$s"></iframe></div>',
-			esc_attr( $classes ),
-			(int) $source['id'],
+			'<div %1$s><iframe class="igp-frame" src="%2$s" title="%3$s" style="%4$s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; clipboard-write" data-igp-auto="%5$s"></iframe></div>',
+			self::wrapper_attrs( $source, $classes ),
 			esc_url( $src ),
 			esc_attr( $source['title'] ),
 			esc_attr( $style ),

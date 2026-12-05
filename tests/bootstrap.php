@@ -11,3 +11,4 @@ define( 'ABSPATH', __DIR__ . '/' );
 require_once dirname( __DIR__ ) . '/includes/class-igp-url.php';
 require_once dirname( __DIR__ ) . '/includes/class-igp-css-scoper.php';
 require_once dirname( __DIR__ ) . '/includes/class-igp-inline-renderer.php';
+require_once dirname( __DIR__ ) . '/includes/class-igp-theme-bridge.php';

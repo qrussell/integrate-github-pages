@@ -120,11 +120,17 @@
                   "": {
                     "label": "As saved"
                   },
+                  "auto": {
+                    "label": "Auto"
+                  },
+                  "shadow": {
+                    "label": "Isolated"
+                  },
                   "inline": {
-                    "label": "Inline"
+                    "label": "Blended inline"
                   },
                   "iframe": {
-                    "label": "Iframe"
+                    "label": "Seamless iframe"
                   }
                 }
               }

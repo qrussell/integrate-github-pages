@@ -46,6 +46,7 @@ class IGP_Shortcode {
 				'id'     => '',
 				'slug'   => '',
 				'mode'   => '',
+				'blend'  => '',
 				'height' => '',
 				'class'  => '',
 				'menu'   => '',
@@ -64,6 +65,7 @@ class IGP_Shortcode {
 			$key,
 			array(
 				'mode'   => $atts['mode'],
+				'blend'  => $atts['blend'],
 				'height' => $atts['height'],
 				'class'  => $atts['class'],
 				'menu'   => $atts['menu'],

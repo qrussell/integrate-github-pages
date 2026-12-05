@@ -7,10 +7,13 @@ First version, in development.
 ### New
 
 - **Saved pages.** Add a GitHub Pages URL under *GitHub Pages* in the WordPress admin and copy its shortcode, `[ghpages id="3"]`.
-- **Inline or iframe, per page.** Inline mode puts the page's content into the WordPress page so it blends with your theme; iframe mode shows it exactly as on GitHub Pages.
+- **Four engines, per page.** *Isolated* puts the page into the WordPress page inside a Shadow DOM, so the site's styles and the theme's can't affect each other. *Blended inline* puts it in with its CSS limited to the embed, and can run its scripts. *Seamless iframe* runs the site as it is, in a frame that sizes itself and takes on the theme. *Auto* (the default) uses the iframe for pages with scripts and Isolated for the rest.
+- **Blend with the theme: Original, Balanced or Theme.** Original keeps the site exactly as on GitHub Pages. Balanced swaps only its main body and heading fonts for the theme's. Theme also takes on the theme's text, heading and link colours and drops the site's background. There is a site-wide default, and each page can choose its own. The theme's values are read from the page automatically, or can be fixed under Settings.
+- **Side-by-side preview.** Compare the embed with the original site, and switch blend levels and engines in the preview.
+- **Full-width pages without a builder.** *Create page* makes a draft WordPress page with the "GitHub Page: full width" template: your theme's header and footer, and the site across the whole browser width between them. Works with Divi 4 and 5, other classic themes and block themes.
 - **No double menus.** The site's own header, menu and footer are hidden by default, in both modes.
 - **Never an error for visitors.** If inline loading fails, the page is shown in an iframe instead, and logged-in editors see a notice saying why. The admin list shows the last error.
-- **Blends with the theme.** The site's CSS is limited to the embed, with options to use the theme's fonts, drop the site's background, or use only the theme's styles.
+- **Or only the theme's styles.** The site's own CSS can be left out entirely.
 - **Caching** with a cache time per page and *Clear cache* buttons.
 - **Auto-height iframes** when the GitHub Pages site includes `igp-child.js`.
 - **Section menu.** An optional menu above the embed, built from the site menu's section links or the page's headings, that smoothly scrolls to each section. It can stay visible while scrolling and clears Divi's fixed header. Its style (theme, pills or tabs) has a site-wide default and can be changed per page. `[ghpages_menu id="3"]` places it on its own.

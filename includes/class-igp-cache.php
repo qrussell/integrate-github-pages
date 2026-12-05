@@ -32,7 +32,9 @@ class IGP_Cache {
 	public static function key( array $source ) {
 		$version = (int) get_post_meta( $source['id'], '_igp_cache_version', true );
 		$global  = (int) get_option( self::GLOBAL_VERSION, 0 );
-		return 'igp_r_' . md5( wp_json_encode( array( $source, $version, $global, IGP_VERSION ) ) );
+		// Only the settings that change what is fetched and how it is read.
+		$parts = array_intersect_key( $source, array_flip( array( 'id', 'url', 'selector', 'exclude', 'styles', 'scripts', 'hide_chrome', 'section_menu', 'cache_hours' ) ) );
+		return 'igp_r_' . md5( wp_json_encode( array( $parts, $version, $global, IGP_VERSION ) ) );
 	}
 
 	/**

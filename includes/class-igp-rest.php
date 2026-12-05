@@ -34,7 +34,11 @@ class IGP_Rest {
 				'args'                => array(
 					'mode' => array(
 						'type' => 'string',
-						'enum' => array( '', 'inline', 'iframe' ),
+						'enum' => array( '', 'auto', 'shadow', 'inline', 'iframe' ),
+					),
+					'blend' => array(
+						'type' => 'string',
+						'enum' => array( '', 'original', 'balanced', 'theme' ),
 					),
 					'menu' => array(
 						'type' => 'string',
@@ -67,8 +71,9 @@ class IGP_Rest {
 		$html = IGP_Embed::render(
 			(string) $request['key'],
 			array(
-				'mode' => (string) $request->get_param( 'mode' ),
-				'menu' => (string) $request->get_param( 'menu' ),
+				'mode'  => (string) $request->get_param( 'mode' ),
+				'blend' => (string) $request->get_param( 'blend' ),
+				'menu'  => (string) $request->get_param( 'menu' ),
 			)
 		);
 		return rest_ensure_response( array( 'html' => $html ) );

@@ -81,8 +81,10 @@ class IGP_Widget extends WP_Widget {
 			<label for="<?php echo esc_attr( $this->get_field_id( 'mode' ) ); ?>"><?php esc_html_e( 'Display mode:', 'integrate-github-pages' ); ?></label>
 			<select class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'mode' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'mode' ) ); ?>">
 				<option value="" <?php selected( $mode, '' ); ?>><?php esc_html_e( 'As saved', 'integrate-github-pages' ); ?></option>
-				<option value="inline" <?php selected( $mode, 'inline' ); ?>><?php esc_html_e( 'Inline', 'integrate-github-pages' ); ?></option>
-				<option value="iframe" <?php selected( $mode, 'iframe' ); ?>><?php esc_html_e( 'Iframe', 'integrate-github-pages' ); ?></option>
+				<option value="auto" <?php selected( $mode, 'auto' ); ?>><?php esc_html_e( 'Auto', 'integrate-github-pages' ); ?></option>
+				<option value="shadow" <?php selected( $mode, 'shadow' ); ?>><?php esc_html_e( 'Isolated', 'integrate-github-pages' ); ?></option>
+				<option value="inline" <?php selected( $mode, 'inline' ); ?>><?php esc_html_e( 'Blended inline', 'integrate-github-pages' ); ?></option>
+				<option value="iframe" <?php selected( $mode, 'iframe' ); ?>><?php esc_html_e( 'Seamless iframe', 'integrate-github-pages' ); ?></option>
 			</select>
 		</p>
 		<p>
@@ -111,7 +113,7 @@ class IGP_Widget extends WP_Widget {
 		return array(
 			'title'  => sanitize_text_field( isset( $new_instance['title'] ) ? $new_instance['title'] : '' ),
 			'source' => absint( isset( $new_instance['source'] ) ? $new_instance['source'] : 0 ),
-			'mode'   => in_array( $mode, array( '', 'inline', 'iframe' ), true ) ? $mode : '',
+			'mode'   => in_array( $mode, array( '', 'auto', 'shadow', 'inline', 'iframe' ), true ) ? $mode : '',
 			'menu'   => in_array( $menu, array( '', 'off', 'auto', 'menu', 'headings' ), true ) ? $menu : '',
 		);
 	}

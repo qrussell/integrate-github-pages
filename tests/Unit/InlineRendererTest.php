@@ -43,7 +43,10 @@ HTML;
 	public function test_default_picks_main_and_cleans_it() {
 		$r = $this->renderer(
 			array(),
-			array( 'https://wemo.cielocloud.org/css/site.css' => '@import "fonts.css"; .card{background:url(../img/c.png)}' )
+			array(
+				'https://wemo.cielocloud.org/css/site.css'  => '@import "base.css"; @import url("https://fonts.googleapis.com/css2?family=Inter"); .card{background:url(../img/c.png)}',
+				'https://wemo.cielocloud.org/css/base.css' => '.base{color:red} @import "deeper.css";',
+			)
 		)->render( $this->page, 'https://wemo.cielocloud.org/' );
 
 		$this->assertSame( '', $r['error'] );
@@ -73,7 +76,12 @@ HTML;
 		$this->assertStringContainsString( '.igp-embed-1 {background:#000;color:#fff}', $r['css'] );
 		$this->assertStringContainsString( '.igp-embed-1 .inside {color:red}', $r['css'] );
 		$this->assertLessThan( strpos( $r['css'], '.hero' ), strpos( $r['css'], '.card' ) );
-		$this->assertSame( array( 'https://wemo.cielocloud.org/css/fonts.css' ), $r['imports'] );
+		// Imported stylesheets are fetched and scoped (before the importing sheet);
+		// web font services stay links.
+		$this->assertStringContainsString( '.igp-embed-1 .base {color:red}', $r['css'] );
+		$this->assertLessThan( strpos( $r['css'], '.card' ), strpos( $r['css'], '.base' ) );
+		$this->assertSame( array( 'https://fonts.googleapis.com/css2?family=Inter' ), $r['imports'] );
+		$this->assertTrue( $r['has_scripts'] );
 	}
 
 	public function test_selector_and_exclude() {

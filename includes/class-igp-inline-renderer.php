@@ -22,6 +22,12 @@ class IGP_Inline_Renderer {
 	/** Most external stylesheets read from one page. */
 	const MAX_STYLESHEETS = 12;
 
+	/**
+	 * Placeholder selector the cached CSS is scoped to. The embed swaps it for
+	 * the real wrapper (inline) or the shadow root's element (isolated).
+	 */
+	const SCOPE = '.__igp_scope__';
+
 	/** Attributes holding a single URL. */
 	const URL_ATTRIBUTES = array( 'href', 'src', 'poster', 'action', 'data-src', 'data-href', 'cite', 'background' );
 
@@ -38,6 +44,13 @@ class IGP_Inline_Renderer {
 	 * @var callable|null
 	 */
 	private $fetch_css;
+
+	/**
+	 * Web font stylesheet URLs found while collecting CSS.
+	 *
+	 * @var string[]
+	 */
+	private $font_links = array();
 
 	/**
 	 * Constructor.
@@ -81,6 +94,11 @@ class IGP_Inline_Renderer {
 	 *     @type string[] $imports Stylesheet URLs to load as <link> tags (from @import).
 	 *     @type array[]  $scripts Scripts to append: each ['src' => url] or ['code' => js].
 	 *     @type array[]  $menu    Section menu: each ['id' => element id, 'label' => text].
+	 *     @type string   $body_class Classes of the page's <html> and <body>, to put on the
+	 *                               wrapper (utility-class sites set colours there).
+	 *     @type bool     $tailwind   The page uses the Tailwind CDN script.
+	 *     @type bool     $has_scripts The page has scripts (whether or not they are kept).
+	 *     @type string[] $imports  Web font stylesheets (Google Fonts and the like) to load as links.
 	 *     @type string   $error   Error message, '' on success.
 	 * }
 	 */
@@ -90,8 +108,11 @@ class IGP_Inline_Renderer {
 			'css'     => '',
 			'imports' => array(),
 			'scripts' => array(),
-			'menu'    => array(),
-			'error'   => '',
+			'menu'       => array(),
+			'body_class' => '',
+			'tailwind'   => false,
+			'has_scripts' => false,
+			'error'      => '',
 		);
 
 		$doc = $this->load( $html );
@@ -108,6 +129,15 @@ class IGP_Inline_Renderer {
 			$base = IGP_Url::resolve( $base_el->getAttribute( 'href' ), $page_url );
 		}
 
+		$classes = array();
+		foreach ( array( '//html', '//body' ) as $q ) {
+			$node = $xpath->query( $q )->item( 0 );
+			if ( $node instanceof DOMElement ) {
+				$classes[] = $node->getAttribute( 'class' );
+			}
+		}
+		$result['body_class'] = trim( preg_replace( '/\s+/', ' ', preg_replace( '/[^\w\s:\/.\[\]#%()-]/', '', implode( ' ', $classes ) ) ) );
+
 		// 1. Pick the content element.
 		$content = $this->find_content( $xpath );
 		if ( ! $content ) {
@@ -121,12 +151,17 @@ class IGP_Inline_Renderer {
 		if ( 'scoped' === $this->opts['styles'] ) {
 			$scoper        = new IGP_Css_Scoper( $this->opts['scope'] );
 			$result['css'] = $this->collect_css( $xpath, $base, $scoper );
-			foreach ( $scoper->imports as $import ) {
-				$result['imports'][] = $import;
-			}
+			$result['imports'] = $this->font_links;
 		}
+		$all_scripts           = $this->collect_scripts( $xpath, $base );
+		$result['has_scripts'] = count( $all_scripts ) > 0;
 		if ( $this->opts['scripts'] ) {
-			$result['scripts'] = $this->collect_scripts( $xpath, $base );
+			$result['scripts'] = $all_scripts;
+			foreach ( $result['scripts'] as $script ) {
+				if ( isset( $script['src'] ) && preg_match( '#//cdn\.tailwindcss\.com#i', $script['src'] ) ) {
+					$result['tailwind'] = true;
+				}
+			}
 		}
 
 		// The site menu's same-page links, read before the menu is removed.
@@ -234,46 +269,104 @@ class IGP_Inline_Renderer {
 			$media = trim( $node->getAttribute( 'media' ) );
 
 			if ( 'style' === strtolower( $node->nodeName ) ) {
-				$text = IGP_Url::resolve_css_urls( $node->textContent, $base );
-			} else {
-				$rel = strtolower( ' ' . $node->getAttribute( 'rel' ) . ' ' );
-				if ( false === strpos( $rel, ' stylesheet ' ) || false !== strpos( $rel, ' alternate ' ) ) {
-					continue;
-				}
-				if ( ! $this->fetch_css || $fetched >= self::MAX_STYLESHEETS ) {
-					continue;
-				}
-				$url = IGP_Url::resolve( $node->getAttribute( 'href' ), $base );
-				if ( ! IGP_Url::is_http( $url ) ) {
-					continue;
-				}
-				++$fetched;
-				$sheet = call_user_func( $this->fetch_css, $url );
-				if ( ! is_array( $sheet ) || ! isset( $sheet['body'] ) ) {
-					continue;
-				}
-				$sheet_url = isset( $sheet['url'] ) ? $sheet['url'] : $url;
-				$text      = IGP_Url::resolve_css_urls( $sheet['body'], $sheet_url );
-
-				// @import URLs are relative to the stylesheet, not the page.
-				$before = count( $scoper->imports );
-				$scoped = $scoper->scope( $text );
-				for ( $i = $before; $i < count( $scoper->imports ); $i++ ) {
-					$scoper->imports[ $i ] = IGP_Url::resolve( $scoper->imports[ $i ], $sheet_url );
-				}
-				$css .= $this->wrap_media( $scoped, $media );
+				$css .= $this->wrap_media( $this->scope_sheet( $node->textContent, $base, $scoper, $fetched, 0 ), $media );
 				continue;
 			}
 
-			$before = count( $scoper->imports );
-			$scoped = $scoper->scope( $text );
-			for ( $i = $before; $i < count( $scoper->imports ); $i++ ) {
-				$scoper->imports[ $i ] = IGP_Url::resolve( $scoper->imports[ $i ], $base );
+			$rel = strtolower( ' ' . $node->getAttribute( 'rel' ) . ' ' );
+			if ( false === strpos( $rel, ' stylesheet ' ) || false !== strpos( $rel, ' alternate ' ) ) {
+				continue;
 			}
-			$css .= $this->wrap_media( $scoped, $media );
+			$url = IGP_Url::resolve( $node->getAttribute( 'href' ), $base );
+			if ( ! IGP_Url::is_http( $url ) ) {
+				continue;
+			}
+			if ( self::is_font_css( $url ) ) {
+				// Web font services: load as they are (only @font-face rules).
+				$this->font_links[] = $url;
+				continue;
+			}
+			$sheet = $this->fetch_sheet( $url, $fetched );
+			if ( null === $sheet ) {
+				continue;
+			}
+			$css .= $this->wrap_media( $this->scope_sheet( $sheet['body'], $sheet['url'], $scoper, $fetched, 0 ), $media );
 		}
 
 		return $css;
+	}
+
+	/**
+	 * Scope one stylesheet. Its @import rules are loaded too: web font services
+	 * as links, other stylesheets fetched and scoped (one level deep).
+	 *
+	 * @param string         $text    CSS.
+	 * @param string         $url     URL of the stylesheet (or page, for <style>).
+	 * @param IGP_Css_Scoper $scoper  Scoper.
+	 * @param int            $fetched Stylesheets fetched so far (updated).
+	 * @param int            $depth   Import depth.
+	 * @return string
+	 */
+	private function scope_sheet( $text, $url, IGP_Css_Scoper $scoper, &$fetched, $depth ) {
+		$before = count( $scoper->imports );
+		$scoped = $scoper->scope( IGP_Url::resolve_css_urls( $text, $url ) );
+		$new    = array_slice( $scoper->imports, $before );
+		array_splice( $scoper->imports, $before );
+
+		$imported = '';
+		foreach ( $new as $import ) {
+			$import = IGP_Url::resolve( $import, $url );
+			if ( ! IGP_Url::is_http( $import ) ) {
+				continue;
+			}
+			if ( self::is_font_css( $import ) ) {
+				$this->font_links[] = $import;
+				continue;
+			}
+			if ( $depth > 0 ) {
+				continue;
+			}
+			$sheet = $this->fetch_sheet( $import, $fetched );
+			if ( null !== $sheet ) {
+				$imported .= $this->scope_sheet( $sheet['body'], $sheet['url'], $scoper, $fetched, $depth + 1 );
+			}
+		}
+
+		// Imported rules come first, as they would in the browser.
+		return $imported . $scoped;
+	}
+
+	/**
+	 * Fetch a stylesheet through the fetcher, within the per-page limit.
+	 *
+	 * @param string $url     URL.
+	 * @param int    $fetched Count so far (updated).
+	 * @return array|null ['body' => css, 'url' => final URL]
+	 */
+	private function fetch_sheet( $url, &$fetched ) {
+		if ( ! $this->fetch_css || $fetched >= self::MAX_STYLESHEETS ) {
+			return null;
+		}
+		++$fetched;
+		$sheet = call_user_func( $this->fetch_css, $url );
+		if ( ! is_array( $sheet ) || ! isset( $sheet['body'] ) ) {
+			return null;
+		}
+		return array(
+			'body' => $sheet['body'],
+			'url'  => isset( $sheet['url'] ) ? $sheet['url'] : $url,
+		);
+	}
+
+	/**
+	 * Whether a stylesheet URL belongs to a web font service.
+	 *
+	 * @param string $url URL.
+	 * @return bool
+	 */
+	public static function is_font_css( $url ) {
+		$host = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
+		return in_array( $host, array( 'fonts.googleapis.com', 'fonts.bunny.net', 'use.typekit.net', 'p.typekit.net', 'fonts.cdnfonts.com', 'api.fontshare.com' ), true );
 	}
 
 	/**

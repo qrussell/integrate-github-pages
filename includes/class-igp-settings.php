@@ -30,6 +30,12 @@ class IGP_Settings {
 				'menu_style'    => 'theme',
 				'menu_accent'   => '',
 				'menu_bg'       => '',
+				'default_blend' => 'balanced',
+				'bridge_font'         => '',
+				'bridge_heading_font' => '',
+				'bridge_text'         => '',
+				'bridge_heading'      => '',
+				'bridge_link'         => '',
 			),
 			is_array( $saved ) ? $saved : array()
 		);
@@ -43,12 +49,53 @@ class IGP_Settings {
 	 */
 	public static function sanitize( $input ) {
 		$input = is_array( $input ) ? $input : array();
-		return array(
+		$out = array(
 			'cache_hours'   => max( 0, min( 720, (int) ( isset( $input['cache_hours'] ) ? $input['cache_hours'] : 12 ) ) ),
 			'iframe_height' => max( 100, min( 10000, (int) ( isset( $input['iframe_height'] ) ? $input['iframe_height'] : 800 ) ) ),
 			'menu_style'    => isset( $input['menu_style'] ) && in_array( $input['menu_style'], array_keys( self::menu_styles() ), true ) ? $input['menu_style'] : 'theme',
 			'menu_accent'   => isset( $input['menu_accent'] ) ? (string) sanitize_hex_color( $input['menu_accent'] ) : '',
 			'menu_bg'       => isset( $input['menu_bg'] ) ? (string) sanitize_hex_color( $input['menu_bg'] ) : '',
+			'default_blend' => isset( $input['default_blend'] ) && in_array( $input['default_blend'], IGP_Theme_Bridge::LEVELS, true ) ? $input['default_blend'] : 'balanced',
+		);
+		foreach ( self::bridge_fields() as $key => $var ) {
+			$value = isset( $input[ 'bridge_' . $key ] ) ? trim( (string) $input[ 'bridge_' . $key ] ) : '';
+			if ( in_array( $key, array( 'font', 'heading_font' ), true ) ) {
+				// A font-family list: names, quotes, commas, spaces and hyphens only.
+				$value = trim( preg_replace( '/[^\w\s,\'"-]/u', '', $value ) );
+			} else {
+				$value = (string) sanitize_hex_color( $value );
+			}
+			$out[ 'bridge_' . $key ] = $value;
+		}
+		return $out;
+	}
+
+	/**
+	 * Theme values the embeds take on, as Settings keys (after "bridge_") and the
+	 * CSS variables they set. Left empty, igp-frame.js reads them from the theme.
+	 *
+	 * @return array Key => CSS variable.
+	 */
+	public static function bridge_fields() {
+		return array(
+			'font'         => '--igp-font',
+			'heading_font' => '--igp-heading-font',
+			'text'         => '--igp-text',
+			'heading'      => '--igp-heading',
+			'link'         => '--igp-link',
+		);
+	}
+
+	/**
+	 * Blend levels.
+	 *
+	 * @return array Level => label.
+	 */
+	public static function blend_levels() {
+		return array(
+			'original' => __( 'Original: the site looks exactly as on GitHub Pages', 'integrate-github-pages' ),
+			'balanced' => __( 'Balanced: the site\'s layout and colours, with your theme\'s fonts', 'integrate-github-pages' ),
+			'theme'    => __( 'Theme: your theme\'s fonts, text, heading and link colours, and background', 'integrate-github-pages' ),
 		);
 	}
 
