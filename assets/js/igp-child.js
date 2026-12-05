@@ -332,6 +332,10 @@
 		window.parent.postMessage( { type: 'igp:anchor', id: id, top: top, navHeight: navH }, '*' );
 	}
 
+	// The mirror's folder when this is a Mirrored app, else ''.
+	var mirrorMatch = window.location.pathname.match( /^.*?\/ghpages\/\d+\/[^\/]+\// );
+	var mirrorBase = mirrorMatch ? mirrorMatch[ 0 ] : '';
+
 	// Same-page links in the site (its menu bar and anywhere else).
 	document.addEventListener( 'click', function ( e ) {
 		var link = e.target.closest ? e.target.closest( 'a[href]' ) : null;
@@ -346,7 +350,11 @@
 		}
 		// Links to other sites can't open inside the frame (most refuse to be framed):
 		// open them in the whole window, unless the site chose a target itself.
-		if ( url.origin !== window.location.origin && /^https?:$/.test( url.protocol ) && ! link.getAttribute( 'target' ) ) {
+		// A Mirrored app runs from the WordPress site's own address, so a link to
+		// the WordPress site is same-origin too: anything outside the mirror's
+		// folder (uploads/ghpages/<id>/<version>/) leaves the app as well.
+		var leaves = url.origin !== window.location.origin || ( mirrorBase && url.pathname.indexOf( mirrorBase ) !== 0 );
+		if ( leaves && /^https?:$/.test( url.protocol ) && ! link.getAttribute( 'target' ) ) {
 			e.preventDefault();
 			window.open( url.href, '_top' );
 			return;
