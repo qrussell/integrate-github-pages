@@ -186,6 +186,8 @@
 
 	function markScheme( el, scheme ) {
 		el.setAttribute( 'data-igp-scheme', scheme );
+		el.setAttribute( 'data-theme', scheme );
+		el.setAttribute( 'data-color-scheme', scheme );
 		el.classList.toggle( 'dark', scheme === 'dark' );
 		el.classList.toggle( 'light', scheme === 'light' );
 		el.style.colorScheme = scheme;
@@ -224,6 +226,21 @@
 			schemeQuery.addListener( applySchemes );
 		}
 	}
+
+	// A cross-origin frame without igp-child.js never says igp:ready, so tell it
+	// the scheme each time it loads (load does not bubble, so listen in capture).
+	document.addEventListener( 'load', function ( e ) {
+		var frame = e.target;
+		if ( ! frame || frame.tagName !== 'IFRAME' || ! frame.classList.contains( 'igp-frame' ) ) {
+			return;
+		}
+		var embed = frame.closest( '.igp-embed[data-igp-scheme-mode]' );
+		if ( embed && frame.contentWindow ) {
+			try {
+				frame.contentWindow.postMessage( { type: 'igp:scheme', scheme: schemeFor( embed.getAttribute( 'data-igp-scheme-mode' ) ) }, '*' );
+			} catch ( err ) {}
+		}
+	}, true );
 
 	document.addEventListener( 'click', function ( e ) {
 		var button = e.target.closest ? e.target.closest( '.igp-scheme-toggle' ) : null;

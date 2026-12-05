@@ -162,10 +162,11 @@ class IGP_Css_Scoper {
 
 		if ( preg_match( '/^(?:html|:root)' . $quals . '/i', $rest, $m ) ) {
 			$rest  = substr( $rest, strlen( $m[0] ) );
+			$extra = $m[1]; // Keeps "html.light" or "html[data-theme=dark]" tied to the wrapper's scheme.
 			$found = true;
 			if ( preg_match( '/^\s*>?\s*body' . $quals . '/i', $rest, $m2 ) ) {
-				$rest  = substr( $rest, strlen( $m2[0] ) );
-				$extra = $m2[1];
+				$rest   = substr( $rest, strlen( $m2[0] ) );
+				$extra .= $m2[1];
 			}
 		} elseif ( preg_match( '/^body' . $quals . '/i', $rest, $m ) ) {
 			$rest  = substr( $rest, strlen( $m[0] ) );
