@@ -96,6 +96,7 @@ class IGP_Divi4_Module extends ET_Builder_Module {
 					'shadow' => esc_html__( 'Isolated', 'integrate-github-pages' ),
 					'inline' => esc_html__( 'Blended inline', 'integrate-github-pages' ),
 					'iframe' => esc_html__( 'Seamless iframe', 'integrate-github-pages' ),
+					'mirror' => esc_html__( 'Mirrored app', 'integrate-github-pages' ),
 				),
 				'default'     => '',
 				'toggle_slug' => 'main_content',

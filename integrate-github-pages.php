@@ -36,6 +36,9 @@ require_once IGP_DIR . 'includes/class-igp-shortcode.php';
 require_once IGP_DIR . 'includes/class-igp-rest.php';
 require_once IGP_DIR . 'includes/class-igp-snippet.php';
 require_once IGP_DIR . 'includes/class-igp-page.php';
+require_once IGP_DIR . 'includes/class-igp-mirror-rewriter.php';
+require_once IGP_DIR . 'includes/class-igp-mirror.php';
+require_once IGP_DIR . 'includes/class-igp-sync.php';
 require_once IGP_DIR . 'includes/integrations/class-igp-block.php';
 require_once IGP_DIR . 'includes/divi/class-igp-divi5.php';
 
@@ -48,6 +51,8 @@ add_action( 'rest_api_init', array( 'IGP_Rest', 'register' ) );
 add_action( 'init', array( 'IGP_Block', 'register' ) );
 IGP_Snippet::init();
 IGP_Page::init();
+IGP_Sync::init();
+register_deactivation_hook( __FILE__, array( 'IGP_Sync', 'unschedule' ) );
 
 // Classic widget (sidebars, Divi widget areas).
 add_action(

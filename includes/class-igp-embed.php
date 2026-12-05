@@ -9,7 +9,13 @@
  * - inline:  the page's HTML on the WordPress page with its CSS scoped to a
  *            wrapper (and its scripts, if allowed).
  * - iframe:  the page in a frame; igp-child.js on the site applies the theme.
- * - auto:    iframe for pages with scripts, shadow for the rest.
+ * - mirror:  a copy of the site in uploads, in a frame from the WordPress
+ *            site's own address (IGP_Mirror); scripts run unchanged.
+ * - auto:    for pages with scripts, the mirror (when the site's scripts are
+ *            trusted) or the iframe; Isolated for the rest.
+ *
+ * Content comes from stored copies that refresh in the background (IGP_Sync),
+ * so visitors never wait on GitHub and a failed refresh keeps the last copy.
  *
  * A blend level (original, balanced, theme) decides how much of the WordPress
  * theme (fonts, colours) the page takes on. Values come from CSS variables
@@ -32,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class IGP_Embed {
 
-	const MODES = array( 'auto', 'shadow', 'inline', 'iframe' );
+	const MODES = array( 'auto', 'shadow', 'inline', 'iframe', 'mirror' );
 
 	/**
 	 * Render a saved page.
@@ -77,6 +83,12 @@ class IGP_Embed {
 			return self::iframe_menu( $source ) . self::iframe( $source, $extra_class );
 		}
 
+		if ( 'mirror' === $source['mode'] ) {
+			$data = self::inline_data( $source );
+			$menu = '' === $data['error'] ? self::menu( $source, $data['menu'] ) : '';
+			return $menu . self::mirror_or_iframe( $source, $extra_class );
+		}
+
 		$data = self::inline_data( $source );
 		if ( '' !== $data['error'] ) {
 			$message = sprintf(
@@ -91,7 +103,11 @@ class IGP_Embed {
 		$has_scripts = ! empty( $data['has_scripts'] );
 		if ( 'auto' === $source['mode'] ) {
 			if ( $has_scripts ) {
-				return self::menu( $source, $data['menu'] ) . self::iframe( $source, $extra_class );
+				$menu = self::menu( $source, $data['menu'] );
+				if ( ! empty( $source['scripts'] ) ) {
+					return $menu . self::mirror_or_iframe( $source, $extra_class );
+				}
+				return $menu . self::iframe( $source, $extra_class );
 			}
 			return self::shadow( $source, $data, $extra_class );
 		}
@@ -123,36 +139,95 @@ class IGP_Embed {
 	}
 
 	/**
-	 * Inline content for a saved page, from the cache or freshly fetched. Its CSS
-	 * is scoped to IGP_Inline_Renderer::SCOPE, swapped at output time.
+	 * The mirror of a saved page in a seamless iframe; the site itself in an
+	 * iframe while there is no copy yet (with a notice for editors).
+	 *
+	 * @param array  $source      Saved page settings.
+	 * @param string $extra_class Extra wrapper class.
+	 * @return string
+	 */
+	private static function mirror_or_iframe( array $source, $extra_class ) {
+		$url = IGP_Mirror::url( $source );
+		if ( '' !== $url ) {
+			return self::iframe( $source, $extra_class, $url );
+		}
+		if ( empty( $source['scripts'] ) ) {
+			$why = __( 'A copy on this site needs "Trust this site\'s scripts" in the saved page\'s settings.', 'integrate-github-pages' );
+		} else {
+			IGP_Sync::queue( $source['id'] );
+			$error = (string) get_post_meta( $source['id'], '_igp_mirror_error', true );
+			$why   = '' !== $error
+				/* translators: %s: reason. */
+				? sprintf( __( 'Copying the site failed: %s', 'integrate-github-pages' ), $error )
+				: __( 'The site hasn\'t been copied yet; it is copied in the background.', 'integrate-github-pages' );
+		}
+		return self::notice( $why . ' ' . __( 'It is shown from GitHub Pages in an iframe meanwhile.', 'integrate-github-pages' ), $source )
+			. self::iframe( $source, $extra_class );
+	}
+
+	/**
+	 * Content of a saved page, from its stored snapshot. Visitors never trigger a
+	 * fetch: without a snapshot the page is synced in the background (and the
+	 * embed falls back to the iframe meanwhile). Administrators viewing a page
+	 * with no snapshot get it fetched right away. Its CSS is scoped to
+	 * IGP_Inline_Renderer::SCOPE, swapped at output time.
 	 *
 	 * @param array $source Saved page settings.
 	 * @return array Renderer result ('html', 'css', 'imports', 'scripts', 'menu', 'has_scripts', 'error'…).
 	 */
 	public static function inline_data( array $source ) {
-		$key    = IGP_Cache::key( $source );
-		$cached = IGP_Cache::get( $key );
-		// Entries cached by 0.1.0 (scoped to the wrapper, no has_scripts) are rebuilt.
-		if ( is_array( $cached ) && isset( $cached['error'], $cached['has_scripts'] ) ) {
-			return $cached;
+		$data = IGP_Sync::snapshot( $source['id'] );
+		if ( $data ) {
+			if ( IGP_Sync::is_due( $source ) ) {
+				IGP_Sync::queue( $source['id'] );
+			}
+			return array_merge(
+				array(
+					'imports'     => array(),
+					'scripts'     => array(),
+					'menu'        => array(),
+					'body_class'  => '',
+					'tailwind'    => false,
+					'has_scripts' => false,
+				),
+				$data,
+				array( 'error' => '' )
+			);
 		}
 
-		$data = self::build_inline( $source );
+		if ( current_user_can( 'manage_options' ) ) {
+			IGP_Sync::sync( $source['id'], false );
+			$data = IGP_Sync::snapshot( $source['id'] );
+			if ( $data ) {
+				IGP_Sync::queue( $source['id'] ); // The mirror, if any, in the background.
+				return array_merge( array( 'error' => '' ), $data );
+			}
+			$error = (string) get_post_meta( $source['id'], IGP_Sync::ERROR, true );
+		} else {
+			IGP_Sync::queue( $source['id'] );
+			$error = __( 'The page hasn\'t been loaded yet; it loads in the background.', 'integrate-github-pages' );
+		}
 
-		$ttl = '' === $data['error'] ? (int) $source['cache_hours'] * HOUR_IN_SECONDS : IGP_Cache::FAILURE_TTL;
-		IGP_Cache::set( $key, $data, $ttl );
-		IGP_Sources::record_status( $source['id'], $data['error'] );
-
-		return $data;
+		return array(
+			'html'        => '',
+			'css'         => '',
+			'imports'     => array(),
+			'scripts'     => array(),
+			'menu'        => array(),
+			'body_class'  => '',
+			'tailwind'    => false,
+			'has_scripts' => false,
+			'error'       => '' !== $error ? $error : __( 'The page could not be loaded.', 'integrate-github-pages' ),
+		);
 	}
 
 	/**
-	 * Fetch and render a page for inline display.
+	 * Fetch and render a page for inline display (used by the background sync).
 	 *
 	 * @param array $source Saved page settings.
 	 * @return array
 	 */
-	private static function build_inline( array $source ) {
+	public static function build_inline( array $source ) {
 		$empty = array(
 			'html'        => '',
 			'css'         => '',
@@ -176,7 +251,7 @@ class IGP_Embed {
 			return $empty;
 		}
 
-		$ttl      = max( HOUR_IN_SECONDS, (int) $source['cache_hours'] * HOUR_IN_SECONDS );
+		$failed   = '';
 		$renderer = new IGP_Inline_Renderer(
 			array(
 				'scope'        => IGP_Inline_Renderer::SCOPE,
@@ -187,22 +262,27 @@ class IGP_Embed {
 				'hide_chrome'  => (bool) $source['hide_chrome'],
 				'section_menu' => $source['section_menu'],
 			),
-			function ( $url ) use ( $ttl ) {
-				$key    = IGP_Cache::css_key( $url );
-				$cached = IGP_Cache::get( $key );
-				if ( is_array( $cached ) ) {
-					return $cached;
-				}
+			function ( $url ) use ( &$failed ) {
 				$sheet = IGP_Fetcher::get( $url, 'css' );
 				if ( is_wp_error( $sheet ) ) {
+					// A stylesheet the site itself lacks (4xx) is skipped; a network error or
+					// server error fails the refresh, so a half-styled copy never replaces a good one.
+					$data   = $sheet->get_error_data();
+					$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
+					if ( $status < 400 || $status >= 500 ) {
+						$failed = $url;
+					}
 					return null;
 				}
-				IGP_Cache::set( $key, $sheet, $ttl );
 				return $sheet;
 			}
 		);
 
 		$data = $renderer->render( $page['body'], $page['url'] );
+		if ( '' === $data['error'] && '' !== $failed ) {
+			/* translators: %s: stylesheet URL. */
+			$data['error'] = sprintf( __( 'The stylesheet %s could not be loaded.', 'integrate-github-pages' ), $failed );
+		}
 
 		/**
 		 * Filters the rendered inline data of a saved page before it is cached.
@@ -482,17 +562,20 @@ class IGP_Embed {
 	 *
 	 * @param array  $source      Saved page settings.
 	 * @param string $extra_class Extra wrapper class.
+	 * @param string $url         Address to show: the site's (default) or its mirror's.
 	 * @return string
 	 */
-	public static function iframe( array $source, $extra_class = '' ) {
+	public static function iframe( array $source, $extra_class = '', $url = '' ) {
+		$mirrored = '' !== $url;
+		$url      = $mirrored ? $url : $source['url'];
 		// igp-child.js in the embedded page reads this flag and hides the site's own
 		// header, menu and footer (browsers don't let WordPress change another site's page).
-		$src = $source['hide_chrome'] ? add_query_arg( 'igp_hide_chrome', '1', $source['url'] ) : $source['url'];
+		$src = $source['hide_chrome'] ? add_query_arg( 'igp_hide_chrome', '1', $url ) : $url;
 
 		if ( ! isset( $source['blend'] ) || ! in_array( $source['blend'], IGP_Theme_Bridge::LEVELS, true ) ) {
 			$source['blend'] = self::blend( $source );
 		}
-		$classes = 'igp-embed igp-embed--iframe igp-embed-' . (int) $source['id'] . ' ' . $extra_class;
+		$classes = 'igp-embed igp-embed--iframe ' . ( $mirrored ? 'igp-embed--mirror ' : '' ) . 'igp-embed-' . (int) $source['id'] . ' ' . $extra_class;
 		$style   = 'display:block;width:100%;border:0;background:transparent;height:' . (int) $source['height'] . 'px;';
 
 		return sprintf(

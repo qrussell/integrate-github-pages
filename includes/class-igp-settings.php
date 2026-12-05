@@ -50,7 +50,7 @@ class IGP_Settings {
 	public static function sanitize( $input ) {
 		$input = is_array( $input ) ? $input : array();
 		$out = array(
-			'cache_hours'   => max( 0, min( 720, (int) ( isset( $input['cache_hours'] ) ? $input['cache_hours'] : 12 ) ) ),
+			'cache_hours'   => max( 1, min( 720, (int) ( isset( $input['cache_hours'] ) ? $input['cache_hours'] : 12 ) ) ),
 			'iframe_height' => max( 100, min( 10000, (int) ( isset( $input['iframe_height'] ) ? $input['iframe_height'] : 800 ) ) ),
 			'menu_style'    => isset( $input['menu_style'] ) && in_array( $input['menu_style'], array_keys( self::menu_styles() ), true ) ? $input['menu_style'] : 'theme',
 			'menu_accent'   => isset( $input['menu_accent'] ) ? (string) sanitize_hex_color( $input['menu_accent'] ) : '',

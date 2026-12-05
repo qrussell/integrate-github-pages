@@ -29,7 +29,16 @@
 			}
 		}
 	}
-	if ( /[?&]igp_hide_chrome=1(&|$)/.test( window.location.search ) ) {
+	// Remembered for the frame's later pages (links inside the embedded site).
+	var hide = /[?&]igp_hide_chrome=1(&|$)/.test( window.location.search );
+	try {
+		if ( hide ) {
+			window.sessionStorage.setItem( 'igp_hide_chrome', '1' );
+		} else {
+			hide = window.sessionStorage.getItem( 'igp_hide_chrome' ) === '1';
+		}
+	} catch ( e ) {}
+	if ( hide ) {
 		if ( document.readyState === 'loading' ) {
 			document.addEventListener( 'DOMContentLoaded', hideChrome );
 		} else {

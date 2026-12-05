@@ -82,6 +82,7 @@ class IGP_Admin {
 			'shadow' => __( 'Isolated', 'integrate-github-pages' ),
 			'inline' => __( 'Blended inline', 'integrate-github-pages' ),
 			'iframe' => __( 'Seamless iframe', 'integrate-github-pages' ),
+			'mirror' => __( 'Mirrored app', 'integrate-github-pages' ),
 		);
 	}
 
@@ -107,10 +108,11 @@ class IGP_Admin {
 				<th scope="row"><?php esc_html_e( 'Engine', 'integrate-github-pages' ); ?></th>
 				<td>
 					<fieldset>
-						<label><input type="radio" name="igp[mode]" value="auto" <?php checked( 'auto', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Auto (recommended)', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'Seamless iframe for pages with scripts, Isolated for the rest.', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[mode]" value="auto" <?php checked( 'auto', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Auto (recommended)', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'pages with scripts become a Mirrored app (if you trust the site\'s scripts) or a Seamless iframe; the rest are Isolated.', 'integrate-github-pages' ); ?></label><br>
 						<label><input type="radio" name="igp[mode]" value="shadow" <?php checked( 'shadow', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Isolated', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page becomes part of the WordPress page, sealed off so neither its styles nor the theme\'s can change the other. Scripts don\'t run.', 'integrate-github-pages' ); ?></label><br>
 						<label><input type="radio" name="igp[mode]" value="inline" <?php checked( 'inline', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Blended inline', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page becomes part of the WordPress page with its styles limited to the embed; the theme\'s styles can reach it. Can run the site\'s scripts.', 'integrate-github-pages' ); ?></label><br>
-						<label><input type="radio" name="igp[mode]" value="iframe" <?php checked( 'iframe', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Seamless iframe', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page runs as it does on GitHub Pages, in a frame that sizes itself and takes on the theme (with the script below in the site).', 'integrate-github-pages' ); ?></label>
+						<label><input type="radio" name="igp[mode]" value="iframe" <?php checked( 'iframe', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Seamless iframe', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page runs as it does on GitHub Pages, in a frame that sizes itself and takes on the theme (with the script below in the site).', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[mode]" value="mirror" <?php checked( 'mirror', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Mirrored app', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'a copy of the site is kept on this WordPress site and runs unchanged in a seamless frame, with no script needed in the GitHub Pages site. Needs "Trust this site\'s scripts" below.', 'integrate-github-pages' ); ?></label>
 						<p class="description"><?php esc_html_e( 'Isolated and Blended inline content counts as part of the WordPress page for search engines; iframe content does not. If loading fails, the page is shown with the iframe method instead, and logged-in editors see a notice saying why.', 'integrate-github-pages' ); ?></p>
 					</fieldset>
 				</td>
@@ -210,7 +212,7 @@ class IGP_Admin {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Scripts', 'integrate-github-pages' ); ?></th>
 				<td>
-					<label><input type="checkbox" name="igp[scripts]" value="1" <?php checked( $v['scripts'] ); ?> <?php disabled( ! $can_scripts ); ?>> <?php esc_html_e( 'Run the site\'s JavaScript on the WordPress page (Blended inline only)', 'integrate-github-pages' ); ?></label>
+					<label><input type="checkbox" name="igp[scripts]" value="1" <?php checked( $v['scripts'] ); ?> <?php disabled( ! $can_scripts ); ?>> <?php esc_html_e( 'Trust this site\'s scripts: run them on your WordPress site\'s address (Blended inline and Mirrored app)', 'integrate-github-pages' ); ?></label>
 					<p class="description">
 						<?php esc_html_e( 'Needed for interactive pages. Only turn this on for sites you control: their scripts run with the same access as your own WordPress pages.', 'integrate-github-pages' ); ?>
 						<?php if ( ! $can_scripts ) : ?>
@@ -220,10 +222,10 @@ class IGP_Admin {
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><label for="igp_cache_hours"><?php esc_html_e( 'Cache', 'integrate-github-pages' ); ?></label></th>
+				<th scope="row"><label for="igp_cache_hours"><?php esc_html_e( 'Refresh', 'integrate-github-pages' ); ?></label></th>
 				<td>
-					<input type="number" min="0" max="720" class="small-text" id="igp_cache_hours" name="igp[cache_hours]" value="<?php echo esc_attr( $v['cache_hours'] ); ?>"> <?php esc_html_e( 'hours', 'integrate-github-pages' ); ?>
-					<p class="description"><?php esc_html_e( 'How long the fetched page is kept before it is loaded again. 0 turns caching off (not recommended on a live site). Saving this form clears the cache.', 'integrate-github-pages' ); ?></p>
+					<?php esc_html_e( 'Every', 'integrate-github-pages' ); ?> <input type="number" min="1" max="720" class="small-text" id="igp_cache_hours" name="igp[cache_hours]" value="<?php echo esc_attr( max( 1, (int) $v['cache_hours'] ) ); ?>"> <?php esc_html_e( 'hours', 'integrate-github-pages' ); ?>
+					<p class="description"><?php esc_html_e( 'Visitors always get the stored copy, so pages load fast and stay up if GitHub Pages is down. A background job refreshes it this often (a few pages per hourly run); a failed refresh keeps the last good copy. Saving this form refreshes it now.', 'integrate-github-pages' ); ?></p>
 				</td>
 			</tr>
 		</table>
@@ -288,7 +290,7 @@ class IGP_Admin {
 		<p>
 			<a class="button" href="<?php echo esc_url( self::preview_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview', 'integrate-github-pages' ); ?></a>
 			<a class="button" href="<?php echo esc_url( add_query_arg( 'igp_compare', '1', self::preview_url( $post->ID ) ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Compare side by side', 'integrate-github-pages' ); ?></a>
-			<a class="button" href="<?php echo esc_url( self::clear_url( $post->ID ) ); ?>"><?php esc_html_e( 'Clear cache', 'integrate-github-pages' ); ?></a>
+			<a class="button" href="<?php echo esc_url( self::clear_url( $post->ID ) ); ?>"><?php esc_html_e( 'Sync now', 'integrate-github-pages' ); ?></a>
 		</p>
 		<?php
 		echo wp_kses_post( self::status_html( $post->ID ) );
@@ -315,31 +317,55 @@ class IGP_Admin {
 	 * @return string
 	 */
 	private static function status_html( $post_id ) {
-		$mode       = (string) get_post_meta( $post_id, '_igp_mode', true );
-		$success    = (int) get_post_meta( $post_id, '_igp_last_success', true );
-		$error      = (string) get_post_meta( $post_id, '_igp_last_error', true );
-		$error_time = (int) get_post_meta( $post_id, '_igp_last_error_time', true );
-		$format     = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+		$format  = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+		$synced  = (int) get_post_meta( $post_id, IGP_Sync::SYNCED, true );
+		$error   = (string) get_post_meta( $post_id, IGP_Sync::ERROR, true );
+		$err_at  = (int) get_post_meta( $post_id, IGP_Sync::ERROR_AT, true );
+		$has     = (bool) IGP_Sync::snapshot( $post_id );
+		$out     = '';
 
-		if ( 'iframe' === $mode ) {
-			return '<p>' . esc_html__( 'Shown in a seamless iframe.', 'integrate-github-pages' ) . '</p>';
-		}
-
-		$out = '';
-		if ( $error && $error_time >= $success ) {
-			$out .= '<p style="color:#b32d2e;"><strong>' . esc_html__( 'Loading is failing; visitors see the iframe instead.', 'integrate-github-pages' ) . '</strong></p>';
-		} elseif ( $success ) {
+		if ( $error && $err_at >= $synced ) {
+			$out .= '<p style="color:#b32d2e;"><strong>' . esc_html(
+				$has
+					? __( 'The last refresh failed; visitors get the last good copy.', 'integrate-github-pages' )
+					: __( 'The page can\'t be loaded; visitors see it from GitHub Pages in an iframe.', 'integrate-github-pages' )
+			) . '</strong></p>';
+		} elseif ( $synced ) {
 			/* translators: %s: date and time. */
-			$out .= '<p style="color:#008a20;">' . esc_html( sprintf( __( 'Loads OK. Last loaded %s.', 'integrate-github-pages' ), wp_date( $format, $success ) ) ) . '</p>';
+			$out .= '<p style="color:#008a20;">' . esc_html( sprintf( __( 'Stored copy OK. Checked %s.', 'integrate-github-pages' ), wp_date( $format, $synced ) ) ) . '</p>';
 		} else {
-			$out .= '<p>' . esc_html__( 'Not loaded yet. It loads the first time a page shows it, or when you preview it.', 'integrate-github-pages' ) . '</p>';
+			$out .= '<p>' . esc_html__( 'Not loaded yet. It loads in the background, when you save, or with Sync now.', 'integrate-github-pages' ) . '</p>';
 		}
 		if ( $error ) {
 			/* translators: 1: error message, 2: date and time. */
-			$out .= '<p class="description">' . esc_html( sprintf( __( 'Last error: %1$s (%2$s)', 'integrate-github-pages' ), $error, wp_date( $format, $error_time ) ) ) . '</p>';
+			$out .= '<p class="description">' . esc_html( sprintf( __( 'Last error: %1$s (%2$s)', 'integrate-github-pages' ), $error, wp_date( $format, $err_at ) ) ) . '</p>';
+		}
+
+		$mirror = IGP_Mirror::current( $post_id );
+		$m_err  = (string) get_post_meta( $post_id, '_igp_mirror_error', true );
+		$m_at   = (int) get_post_meta( $post_id, '_igp_mirror_error_time', true );
+		if ( $mirror ) {
+			$out .= '<p>' . esc_html(
+				sprintf(
+					/* translators: 1: number of files, 2: size, 3: date and time. */
+					__( 'Mirror: %1$d files, %2$s, checked %3$s.', 'integrate-github-pages' ),
+					(int) $mirror['files'],
+					size_format( (int) $mirror['bytes'] ),
+					wp_date( $format, (int) $mirror['time'] )
+				)
+			) . '</p>';
+			if ( ! empty( $mirror['skipped'] ) ) {
+				/* translators: %d: number of files. */
+				$out .= '<p class="description">' . esc_html( sprintf( __( '%d files were not copied (missing or over the limits); they load from GitHub Pages.', 'integrate-github-pages' ), (int) $mirror['skipped'] ) ) . '</p>';
+			}
+		}
+		if ( $m_err && ( ! $mirror || $m_at >= (int) $mirror['time'] ) ) {
+			/* translators: 1: error message, 2: date and time. */
+			$out .= '<p class="description" style="color:#b32d2e;">' . esc_html( sprintf( __( 'Mirror error: %1$s (%2$s)', 'integrate-github-pages' ), $m_err, wp_date( $format, $m_at ) ) ) . '</p>';
 		}
 		return $out;
 	}
+
 
 	/**
 	 * Save the settings meta box.
@@ -368,6 +394,12 @@ class IGP_Admin {
 		}
 
 		IGP_Sources::save( $post_id, $settings );
+
+		// Refresh the stored copy with the new settings now; a mirror copies in the background.
+		if ( 'publish' === $post->post_status && '' !== $settings['url'] ) {
+			IGP_Sync::sync( $post_id, false );
+			IGP_Sync::queue( $post_id );
+		}
 	}
 
 	/**
@@ -433,7 +465,7 @@ class IGP_Admin {
 		}
 		unset( $actions['inline hide-if-no-js'] );
 		$actions['igp_preview'] = '<a href="' . esc_url( self::preview_url( $post->ID ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview', 'integrate-github-pages' ) . '</a>';
-		$actions['igp_clear']   = '<a href="' . esc_url( self::clear_url( $post->ID ) ) . '">' . esc_html__( 'Clear cache', 'integrate-github-pages' ) . '</a>';
+		$actions['igp_clear']   = '<a href="' . esc_url( self::clear_url( $post->ID ) ) . '">' . esc_html__( 'Sync now', 'integrate-github-pages' ) . '</a>';
 		return $actions;
 	}
 
@@ -465,14 +497,26 @@ class IGP_Admin {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'integrate-github-pages' ), 403 );
 		}
 		check_admin_referer( 'igp_clear_cache' );
-		$id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		$id    = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		$state = 'all';
 		IGP_Cache::clear( $id );
+		if ( $id ) {
+			$result = IGP_Sync::sync( $id );
+			$failed = is_wp_error( $result['snapshot'] ) || is_wp_error( $result['mirror'] );
+			$state  = $failed ? 'failed' : 'ok';
+		} else {
+			// Every saved page becomes due; the background job takes a few per run.
+			foreach ( get_posts( array( 'post_type' => IGP_Sources::POST_TYPE, 'post_status' => 'publish', 'posts_per_page' => 500, 'fields' => 'ids' ) ) as $source_id ) {
+				delete_post_meta( $source_id, IGP_Sync::SYNCED );
+			}
+			spawn_cron();
+		}
 
 		$back = wp_get_referer();
 		if ( ! $back ) {
 			$back = admin_url( 'edit.php?post_type=' . IGP_Sources::POST_TYPE );
 		}
-		wp_safe_redirect( add_query_arg( 'igp_cleared', $id ? 1 : 'all', $back ) );
+		wp_safe_redirect( add_query_arg( 'igp_cleared', $state, $back ) );
 		exit;
 	}
 
@@ -481,8 +525,13 @@ class IGP_Admin {
 	 */
 	public static function notices() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
-		if ( isset( $_GET['igp_cleared'] ) ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Cache cleared. The page will be loaded fresh the next time it is shown.', 'integrate-github-pages' ) . '</p></div>';
+		$state = isset( $_GET['igp_cleared'] ) ? sanitize_key( wp_unslash( $_GET['igp_cleared'] ) ) : '';
+		if ( 'ok' === $state ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Synced. Visitors now get the fresh copy.', 'integrate-github-pages' ) . '</p></div>';
+		} elseif ( 'failed' === $state ) {
+			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'The sync failed, so visitors keep getting the last good copy. The reason is under "Use it on a page".', 'integrate-github-pages' ) . '</p></div>';
+		} elseif ( 'all' === $state ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'All saved pages will be refreshed in the background, a few at a time.', 'integrate-github-pages' ) . '</p></div>';
 		}
 	}
 
@@ -530,8 +579,8 @@ class IGP_Admin {
 				<p><?php esc_html_e( 'Defaults for new saved pages. Each saved page can change them.', 'integrate-github-pages' ); ?></p>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="igp_cache_hours"><?php esc_html_e( 'Cache', 'integrate-github-pages' ); ?></label></th>
-						<td><input type="number" min="0" max="720" class="small-text" id="igp_cache_hours" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[cache_hours]" value="<?php echo esc_attr( $s['cache_hours'] ); ?>"> <?php esc_html_e( 'hours', 'integrate-github-pages' ); ?></td>
+						<th scope="row"><label for="igp_cache_hours"><?php esc_html_e( 'Refresh every', 'integrate-github-pages' ); ?></label></th>
+						<td><input type="number" min="1" max="720" class="small-text" id="igp_cache_hours" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[cache_hours]" value="<?php echo esc_attr( $s['cache_hours'] ); ?>"> <?php esc_html_e( 'hours', 'integrate-github-pages' ); ?></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="igp_iframe_height"><?php esc_html_e( 'Iframe height', 'integrate-github-pages' ); ?></label></th>
@@ -603,8 +652,8 @@ class IGP_Admin {
 				<?php submit_button(); ?>
 			</form>
 
-			<h2><?php esc_html_e( 'Cache', 'integrate-github-pages' ); ?></h2>
-			<p><a class="button" href="<?php echo esc_url( self::clear_url( 0 ) ); ?>"><?php esc_html_e( 'Clear the cache of all saved pages', 'integrate-github-pages' ); ?></a></p>
+			<h2><?php esc_html_e( 'Refresh', 'integrate-github-pages' ); ?></h2>
+			<p><a class="button" href="<?php echo esc_url( self::clear_url( 0 ) ); ?>"><?php esc_html_e( 'Refresh all saved pages in the background', 'integrate-github-pages' ); ?></a></p>
 		</div>
 		<?php
 	}

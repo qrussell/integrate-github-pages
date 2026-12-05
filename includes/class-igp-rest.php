@@ -34,7 +34,7 @@ class IGP_Rest {
 				'args'                => array(
 					'mode' => array(
 						'type' => 'string',
-						'enum' => array( '', 'auto', 'shadow', 'inline', 'iframe' ),
+						'enum' => array( '', 'auto', 'shadow', 'inline', 'iframe', 'mirror' ),
 					),
 					'blend' => array(
 						'type' => 'string',

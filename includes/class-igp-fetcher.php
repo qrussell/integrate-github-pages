@@ -56,7 +56,8 @@ class IGP_Fetcher {
 			return new WP_Error(
 				'igp_status',
 				/* translators: %d: HTTP status code. */
-				sprintf( __( 'The site answered with HTTP status %d.', 'integrate-github-pages' ), $code )
+				sprintf( __( 'The site answered with HTTP status %d.', 'integrate-github-pages' ), $code ),
+				array( 'status' => $code )
 			);
 		}
 

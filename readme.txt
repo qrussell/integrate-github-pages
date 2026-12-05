@@ -18,10 +18,11 @@ Save a GitHub Pages URL, copy its shortcode and place it on any page.
 * Blend levels: Original, Balanced (the theme's fonts) or Theme (fonts, colours, background), with a site-wide default and a per-page choice.
 * Full-width pages without a builder: the theme's header and footer, and the site across the whole width.
 * Side-by-side preview against the original site.
+* Stored copies refreshed in the background: visitors never wait on GitHub, and a failed refresh keeps the last good copy.
+* Mirrored app engine: interactive sites copied to your uploads folder and run from your own address.
 * Iframe mode: the page is shown exactly as on GitHub Pages, with optional auto-height.
 * The site's own header, menu and footer are hidden by default.
 * If inline loading fails, the page is shown in an iframe instead; logged-in editors see why.
-* Caching per page, with Clear cache buttons.
 
 == Usage ==
 

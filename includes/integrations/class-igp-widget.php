@@ -85,6 +85,7 @@ class IGP_Widget extends WP_Widget {
 				<option value="shadow" <?php selected( $mode, 'shadow' ); ?>><?php esc_html_e( 'Isolated', 'integrate-github-pages' ); ?></option>
 				<option value="inline" <?php selected( $mode, 'inline' ); ?>><?php esc_html_e( 'Blended inline', 'integrate-github-pages' ); ?></option>
 				<option value="iframe" <?php selected( $mode, 'iframe' ); ?>><?php esc_html_e( 'Seamless iframe', 'integrate-github-pages' ); ?></option>
+				<option value="mirror" <?php selected( $mode, 'mirror' ); ?>><?php esc_html_e( 'Mirrored app', 'integrate-github-pages' ); ?></option>
 			</select>
 		</p>
 		<p>
@@ -113,7 +114,7 @@ class IGP_Widget extends WP_Widget {
 		return array(
 			'title'  => sanitize_text_field( isset( $new_instance['title'] ) ? $new_instance['title'] : '' ),
 			'source' => absint( isset( $new_instance['source'] ) ? $new_instance['source'] : 0 ),
-			'mode'   => in_array( $mode, array( '', 'auto', 'shadow', 'inline', 'iframe' ), true ) ? $mode : '',
+			'mode'   => in_array( $mode, array( '', 'auto', 'shadow', 'inline', 'iframe', 'mirror' ), true ) ? $mode : '',
 			'menu'   => in_array( $menu, array( '', 'off', 'auto', 'menu', 'headings' ), true ) ? $menu : '',
 		);
 	}

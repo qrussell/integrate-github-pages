@@ -26,7 +26,7 @@ class IGP_Sources {
 		$global = IGP_Settings::get();
 		return array(
 			'url'           => '',
-			'mode'          => 'auto',    // auto | shadow | inline | iframe.
+			'mode'          => 'auto',    // auto | shadow | inline | iframe | mirror.
 			'blend'         => 'default', // default (the Settings page's choice) | original | balanced | theme.
 			'selector'      => '',        // Content selector; '' = automatic.
 			'exclude'       => '',        // Selectors to remove, e.g. ".banner".
@@ -37,7 +37,7 @@ class IGP_Sources {
 			'menu_style'    => 'default', // default (the Settings page's choice) | theme | pills | tabs.
 			'menu_accent'   => '',      // '' = the Settings page's colour.
 			'styles'        => 'scoped',  // scoped | none.
-			'scripts'       => false,     // Run the site's scripts in Blended inline mode.
+			'scripts'       => false,     // Trust the site's scripts (Blended inline, Mirrored app).
 			'cache_hours'   => (int) $global['cache_hours'],
 			'height'        => (int) $global['iframe_height'],
 			'auto_height'   => true,
@@ -213,7 +213,7 @@ class IGP_Sources {
 		$out['scroll_offset'] = max( 0, min( 500, (int) ( isset( $input['scroll_offset'] ) ? $input['scroll_offset'] : 0 ) ) );
 		$out['styles']        = isset( $input['styles'] ) && 'none' === $input['styles'] ? 'none' : 'scoped';
 		$out['scripts']       = ! empty( $input['scripts'] );
-		$out['cache_hours']   = max( 0, min( 720, (int) ( isset( $input['cache_hours'] ) ? $input['cache_hours'] : 12 ) ) );
+		$out['cache_hours']   = max( 1, min( 720, (int) ( isset( $input['cache_hours'] ) ? $input['cache_hours'] : 12 ) ) );
 		$out['height']        = max( 100, min( 10000, (int) ( isset( $input['height'] ) ? $input['height'] : 800 ) ) );
 		$out['auto_height']   = ! empty( $input['auto_height'] );
 

@@ -69,6 +69,7 @@ class IGP_Elementor_Widget extends \Elementor\Widget_Base {
 					'shadow' => __( 'Isolated', 'integrate-github-pages' ),
 					'inline' => __( 'Blended inline', 'integrate-github-pages' ),
 					'iframe' => __( 'Seamless iframe', 'integrate-github-pages' ),
+					'mirror' => __( 'Mirrored app', 'integrate-github-pages' ),
 				),
 				'default' => '',
 			)

@@ -25,7 +25,8 @@
 		{ value: 'auto', label: __( 'Auto', 'integrate-github-pages' ) },
 		{ value: 'shadow', label: __( 'Isolated', 'integrate-github-pages' ) },
 		{ value: 'inline', label: __( 'Blended inline', 'integrate-github-pages' ) },
-		{ value: 'iframe', label: __( 'Seamless iframe', 'integrate-github-pages' ) }
+		{ value: 'iframe', label: __( 'Seamless iframe', 'integrate-github-pages' ) },
+		{ value: 'mirror', label: __( 'Mirrored app', 'integrate-github-pages' ) }
 	];
 	var menuOptions = [
 		{ value: '', label: __( 'As saved', 'integrate-github-pages' ) },
