@@ -62,6 +62,8 @@ class IGP_Inline_Renderer {
 	 *     @type string $styles     "scoped" (the site's CSS, scoped) or "none" (theme styles only).
 	 *     @type bool   $scripts    Keep the page's scripts.
 	 *     @type bool   $hide_chrome Remove the site's own header, menu and footer.
+	 *     @type bool   $keep_site_nav With hide_chrome: keep the site's menu bar (marked
+	 *                                 data-igp-site-nav) as the page's section menu.
 	 *     @type string $section_menu "off", "auto" (the site menu's anchor links, else
 	 *                                the h2 headings), "menu" or "headings".
 	 * }
@@ -76,6 +78,7 @@ class IGP_Inline_Renderer {
 				'styles'       => 'scoped',
 				'scripts'      => false,
 				'hide_chrome'  => true,
+				'keep_site_nav' => false,
 				'section_menu' => 'off',
 			),
 			$opts
@@ -434,8 +437,23 @@ class IGP_Inline_Renderer {
 		// title (h1): a header that is the page's hero section stays, and a menu
 		// inside it goes on its own.
 		$site_header = '(self::header or @role="banner") and (.//nav or .//*[@role="navigation"]) and not(.//h1)';
+		$menu_bar    = '(self::nav or @role="navigation" or (' . $site_header . '))';
 		$query       = './/*[(self::nav or self::footer or @role="navigation" or @role="contentinfo" or (' . $site_header . ')) and ' . $outside . ']';
+
+		// The site's menu bar (its first page-level menu) stays, marked, when it is
+		// to be the page's section menu.
+		$keep = null;
+		if ( $this->opts['keep_site_nav'] ) {
+			$keep = $xpath->query( './/*[' . $menu_bar . ' and ' . $outside . ' and not(ancestor::nav) and not(ancestor::header)]', $content )->item( 0 );
+			if ( $keep instanceof DOMElement ) {
+				$keep->setAttribute( 'data-igp-site-nav', '1' );
+			}
+		}
+
 		foreach ( iterator_to_array( $xpath->query( $query, $content ) ) as $node ) {
+			if ( $keep && ( $node->isSameNode( $keep ) || self::contains( $node, $keep ) || self::contains( $keep, $node ) ) ) {
+				continue;
+			}
 			if ( $node->parentNode ) {
 				$node->parentNode->removeChild( $node );
 			}
@@ -657,6 +675,22 @@ class IGP_Inline_Renderer {
 			$text = rtrim( mb_substr( $text, 0, 59 ) ) . '…';
 		}
 		return $text;
+	}
+
+	/**
+	 * Whether one node contains another.
+	 *
+	 * @param DOMNode $outer Outer node.
+	 * @param DOMNode $inner Inner node.
+	 * @return bool
+	 */
+	private static function contains( DOMNode $outer, DOMNode $inner ) {
+		for ( $n = $inner->parentNode; $n; $n = $n->parentNode ) {
+			if ( $n->isSameNode( $outer ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

@@ -30,6 +30,7 @@ class IGP_Settings {
 				'menu_style'    => 'theme',
 				'menu_accent'   => '',
 				'menu_bg'       => '',
+				'menu_align'    => 'left',
 				'default_blend' => 'balanced',
 				'bridge_font'         => '',
 				'bridge_heading_font' => '',
@@ -55,6 +56,7 @@ class IGP_Settings {
 			'menu_style'    => isset( $input['menu_style'] ) && in_array( $input['menu_style'], array_keys( self::menu_styles() ), true ) ? $input['menu_style'] : 'theme',
 			'menu_accent'   => isset( $input['menu_accent'] ) ? (string) sanitize_hex_color( $input['menu_accent'] ) : '',
 			'menu_bg'       => isset( $input['menu_bg'] ) ? (string) sanitize_hex_color( $input['menu_bg'] ) : '',
+			'menu_align'    => isset( $input['menu_align'] ) && array_key_exists( $input['menu_align'], self::menu_aligns() ) ? $input['menu_align'] : 'left',
 			'default_blend' => isset( $input['default_blend'] ) && in_array( $input['default_blend'], IGP_Theme_Bridge::LEVELS, true ) ? $input['default_blend'] : 'balanced',
 		);
 		foreach ( self::bridge_fields() as $key => $var ) {
@@ -109,6 +111,23 @@ class IGP_Settings {
 			'theme' => __( 'Theme: plain links, styled by your WordPress theme', 'integrate-github-pages' ),
 			'pills' => __( 'Pills: rounded buttons', 'integrate-github-pages' ),
 			'tabs'  => __( 'Tabs: links with an underline on the current section', 'integrate-github-pages' ),
+			'underline' => __( 'Underline: plain links, a thin accent line under the current one', 'integrate-github-pages' ),
+			'outline'   => __( 'Outline: outlined buttons', 'integrate-github-pages' ),
+			'segmented' => __( 'Segmented: joined buttons, like a switch', 'integrate-github-pages' ),
+			'bar'       => __( 'Bar: a solid bar in the accent colour with light links', 'integrate-github-pages' ),
+		);
+	}
+
+	/**
+	 * Section menu alignments.
+	 *
+	 * @return array Alignment => label.
+	 */
+	public static function menu_aligns() {
+		return array(
+			'left'   => __( 'Left', 'integrate-github-pages' ),
+			'center' => __( 'Center', 'integrate-github-pages' ),
+			'right'  => __( 'Right', 'integrate-github-pages' ),
 		);
 	}
 }

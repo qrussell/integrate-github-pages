@@ -213,4 +213,18 @@ HTML;
 		$this->assertStringContainsString( 'Content', $r['html'] );
 		$this->assertStringNotContainsString( 'Foot', $r['html'] );
 	}
+
+	public function test_site_menu_bar_kept_as_section_menu() {
+		$html = '<body><nav class="bar"><a href="#a">A</a><a href="#b">B</a></nav>'
+			. '<header class="hero"><h1>Big</h1></header>'
+			. '<main><section id="a">One</section><section id="b">Two</section></main><footer>Foot</footer></body>';
+		$r    = $this->renderer( array( 'selector' => 'body', 'keep_site_nav' => true ) )->render( $html, 'https://x.io/' );
+		$this->assertStringContainsString( 'data-igp-site-nav="1"', $r['html'] );
+		$this->assertStringContainsString( 'href="#a"', $r['html'] );
+		$this->assertStringContainsString( 'Big', $r['html'] );
+		$this->assertStringNotContainsString( 'Foot', $r['html'] );
+
+		$r = $this->renderer( array( 'selector' => 'body' ) )->render( $html, 'https://x.io/' );
+		$this->assertStringNotContainsString( 'class="bar"', $r['html'] );
+	}
 }

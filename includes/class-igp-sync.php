@@ -69,7 +69,7 @@ class IGP_Sync {
 	 * @return string
 	 */
 	public static function key( array $source ) {
-		$parts = array_intersect_key( $source, array_flip( array( 'url', 'selector', 'exclude', 'styles', 'scripts', 'hide_chrome', 'section_menu' ) ) );
+		$parts = array_intersect_key( $source, array_flip( array( 'url', 'selector', 'exclude', 'styles', 'scripts', 'hide_chrome', 'site_nav', 'section_menu' ) ) );
 		ksort( $parts );
 		return md5( wp_json_encode( array( $parts, IGP_VERSION ) ) );
 	}

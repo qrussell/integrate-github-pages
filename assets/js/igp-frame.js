@@ -49,6 +49,8 @@
 			if ( list[ i ].contentWindow === event.source ) {
 				list[ i ].setAttribute( 'data-igp-sized', '1' );
 				list[ i ].style.height = height + 'px';
+				list[ i ].removeAttribute( 'data-igp-offset' );
+				placeSticky();
 				if ( ! list[ i ].getAttribute( 'data-igp-themed' ) ) {
 					sendTheme( event.source );
 				}
@@ -200,7 +202,10 @@
 				var top = list[ i ].getBoundingClientRect().top + window.pageYOffset;
 				// Auto-height frames have no scrollbar of their own: scroll the page.
 				var inner = list[ i ].getAttribute( 'data-igp-auto' ) === '1' ? parseInt( data.top, 10 ) || 0 : 0;
-				scrollToY( top + inner - topOffset( pendingNav ) );
+				// The site's own menu bar, kept at the top of the frame, covers the section's top.
+				var navH = parseInt( data.navHeight, 10 ) || 0;
+				scrollToY( top + inner - topOffset( pendingNav ) - navH );
+				pendingNav = null;
 			}
 		}
 	}
@@ -218,7 +223,51 @@
 		return t && embed.contains( t ) ? t : null;
 	}
 
+	// Links in the site's own menu bar, kept as the section menu (inline and
+	// Isolated engines; in a shadow root the click is retargeted, so look along
+	// the event's path).
+	function siteNavClick( e ) {
+		var path = e.composedPath ? e.composedPath() : [];
+		var link = null;
+		var bar = null;
+		var embed = null;
+		for ( var i = 0; i < path.length; i++ ) {
+			var n = path[ i ];
+			if ( ! n || n.nodeType !== 1 ) {
+				continue;
+			}
+			if ( ! link && n.tagName === 'A' ) {
+				link = n;
+			}
+			if ( ! bar && n.hasAttribute( 'data-igp-site-nav' ) ) {
+				bar = n;
+			}
+			if ( n.classList && n.classList.contains( 'igp-embed' ) ) {
+				embed = n;
+				break;
+			}
+		}
+		if ( ! link || ! bar || ! embed ) {
+			return false;
+		}
+		var href = link.getAttribute( 'href' ) || '';
+		if ( href.charAt( 0 ) !== '#' || href.length < 2 ) {
+			return false;
+		}
+		var target = targetIn( embed, decodeURIComponent( href.slice( 1 ) ) );
+		if ( ! target ) {
+			return false;
+		}
+		e.preventDefault();
+		e.stopPropagation();
+		scrollToY( target.getBoundingClientRect().top + window.pageYOffset - headerBottom() - bar.offsetHeight - 8 );
+		return true;
+	}
+
 	document.addEventListener( 'click', function ( e ) {
+		if ( siteNavClick( e ) ) {
+			return;
+		}
 		var link = e.target.closest ? e.target.closest( '.igp-subnav a[href^="#"]' ) : null;
 		if ( ! link ) {
 			return;
@@ -266,13 +315,23 @@
 	// Sticky menus stay just below a fixed theme header (its height can change
 	// while scrolling, as Divi's shrinking header does).
 	function placeSticky() {
-		var navs = document.querySelectorAll( '.igp-subnav--sticky' );
-		if ( ! navs.length ) {
-			return;
-		}
-		var top = headerBottom() + 'px';
+		var navs = document.querySelectorAll( '.igp-subnav--sticky, .igp-site-nav-host' );
+		var bottom = headerBottom();
 		for ( var i = 0; i < navs.length; i++ ) {
-			navs[ i ].style.setProperty( '--igp-sticky-top', top );
+			navs[ i ].style.setProperty( '--igp-sticky-top', bottom + 'px' );
+		}
+		// Frames whose own menu bar is the section menu: tell them how far the page
+		// has scrolled past their top, so the bar stays in view below the header.
+		var frames = document.querySelectorAll( 'iframe.igp-frame[data-igp-site-nav="1"]' );
+		for ( var j = 0; j < frames.length; j++ ) {
+			var r = frames[ j ].getBoundingClientRect();
+			var offset = Math.max( 0, Math.min( bottom - r.top, r.height - 80 ) );
+			if ( String( offset ) !== frames[ j ].getAttribute( 'data-igp-offset' ) ) {
+				frames[ j ].setAttribute( 'data-igp-offset', String( offset ) );
+				try {
+					frames[ j ].contentWindow.postMessage( { type: 'igp:viewport', offset: Math.round( offset ) }, '*' );
+				} catch ( e ) {}
+			}
 		}
 	}
 	window.addEventListener( 'scroll', placeSticky, { passive: true } );

@@ -113,6 +113,151 @@
 	color: var(--igp-accent, inherit);
 }
 
+/* Alignment */
+.igp-subnav--align-center .igp-subnav__list {
+	justify-content: center;
+}
+
+.igp-subnav--align-right .igp-subnav__list {
+	justify-content: flex-end;
+}
+
+/* Underline: plain links, a thin accent line under the current one */
+.igp-subnav--underline .igp-subnav__list {
+	padding: 0.6em 0;
+}
+
+.igp-subnav--underline .igp-subnav__link {
+	color: inherit;
+	text-decoration: none;
+	background-image: linear-gradient(var(--igp-accent, currentColor), var(--igp-accent, currentColor));
+	background-repeat: no-repeat;
+	background-position: 0 100%;
+	background-size: 0 2px;
+	padding-bottom: 2px;
+	transition: background-size 0.2s;
+}
+
+.igp-subnav--underline .igp-subnav__link:hover,
+.igp-subnav--underline .igp-subnav__link:focus,
+.igp-subnav--underline .igp-subnav__link.is-active {
+	background-size: 100% 2px;
+	color: var(--igp-accent, inherit);
+}
+
+/* Outline: square-cornered outlined buttons */
+.igp-subnav--outline .igp-subnav__list {
+	gap: 0.5em;
+	padding: 0.5em 0;
+}
+
+.igp-subnav--outline .igp-subnav__link {
+	display: inline-block;
+	padding: 0.4em 1em;
+	border: 2px solid var(--igp-accent, currentColor);
+	border-radius: 4px;
+	color: var(--igp-accent, inherit);
+	text-decoration: none;
+	line-height: 1.4;
+	font-weight: 600;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.igp-subnav--outline .igp-subnav__link:hover,
+.igp-subnav--outline .igp-subnav__link:focus,
+.igp-subnav--outline .igp-subnav__link.is-active {
+	background: var(--igp-accent, #2ea3f2);
+	color: #fff;
+}
+
+/* Bar: a solid accent-coloured bar with light links */
+.igp-subnav--bar {
+	background: var(--igp-accent, #2ea3f2);
+}
+
+.igp-subnav--bar.igp-subnav--sticky {
+	background: var(--igp-accent, #2ea3f2);
+}
+
+.igp-subnav--bar .igp-subnav__list {
+	gap: 0;
+	padding: 0 0.5em;
+}
+
+.igp-subnav--bar .igp-subnav__link {
+	display: inline-block;
+	padding: 0.8em 1em;
+	color: #fff;
+	text-decoration: none;
+	opacity: 0.85;
+}
+
+.igp-subnav--bar .igp-subnav__link:hover,
+.igp-subnav--bar .igp-subnav__link:focus,
+.igp-subnav--bar .igp-subnav__link.is-active {
+	opacity: 1;
+	background: rgba(0, 0, 0, 0.18);
+}
+
+/* Segmented: joined buttons, like a segmented control */
+.igp-subnav--segmented .igp-subnav__list {
+	gap: 0;
+	padding: 0.5em 0;
+}
+
+.igp-subnav--segmented .igp-subnav__link {
+	display: inline-block;
+	padding: 0.45em 1em;
+	border: 1px solid var(--igp-accent, currentColor);
+	margin-left: -1px;
+	color: var(--igp-accent, inherit);
+	text-decoration: none;
+	line-height: 1.4;
+}
+
+.igp-subnav--segmented .igp-subnav__item:first-child .igp-subnav__link {
+	border-radius: 6px 0 0 6px;
+	margin-left: 0;
+}
+
+.igp-subnav--segmented .igp-subnav__item:last-child .igp-subnav__link {
+	border-radius: 0 6px 6px 0;
+}
+
+.igp-subnav--segmented .igp-subnav__link:hover,
+.igp-subnav--segmented .igp-subnav__link:focus,
+.igp-subnav--segmented .igp-subnav__link.is-active {
+	background: var(--igp-accent, #2ea3f2);
+	color: #fff;
+}
+
+/* Small screens: the menu scrolls sideways instead of wrapping into many rows */
+@media (max-width: 600px) {
+	.igp-subnav__list {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+
+	.igp-subnav__item {
+		flex: 0 0 auto;
+	}
+
+	.igp-subnav--align-center .igp-subnav__list,
+	.igp-subnav--align-right .igp-subnav__list {
+		justify-content: flex-start;
+	}
+}
+
+/* The site's own menu bar kept as the section menu (inline and Isolated
+   engines): it stays at the top below the theme's fixed header. */
+.igp-embed.igp-site-nav-host [data-igp-site-nav][data-igp-site-nav] {
+	position: sticky !important;
+	top: var(--igp-sticky-top, 0px) !important;
+	z-index: 50;
+}
+
 /* Full-width page template ---------------------------------------------
    The page's content spans the whole browser width, even inside a theme's
    boxed content area. */

@@ -21,9 +21,42 @@
 	// The WordPress plugin adds ?igp_hide_chrome=1 when the site's own header,
 	// menu and footer should be hidden. Only page-level ones are hidden: a <nav>
 	// or <header> inside <main> or <article> stays.
+	// The site's menu bar, when it stays as the WordPress page's section menu
+	// (?igp_site_nav=1): its first page-level menu, or the header that holds it.
+	var siteNav = null;
+
+	function isMenuBar( el ) {
+		if ( el.matches( 'header, [role="banner"]' ) ) {
+			return !! el.querySelector( 'nav, [role="navigation"]' ) && ! el.querySelector( 'h1' );
+		}
+		return el.matches( 'nav, [role="navigation"]' );
+	}
+
+	function findSiteNav() {
+		var list = document.querySelectorAll( 'header, nav, [role="banner"], [role="navigation"]' );
+		for ( var i = 0; i < list.length; i++ ) {
+			if ( ! list[ i ].closest( 'main, article, [role="main"]' ) && ! list[ i ].parentElement.closest( 'nav, header' ) && isMenuBar( list[ i ] ) ) {
+				return list[ i ];
+			}
+		}
+		return null;
+	}
+
 	function hideChrome() {
+		if ( keepNav ) {
+			siteNav = findSiteNav();
+			if ( siteNav ) {
+				siteNav.setAttribute( 'data-igp-site-nav', '1' );
+				siteNav.style.setProperty( 'position', 'relative', 'important' );
+				siteNav.style.setProperty( 'z-index', '1000' );
+				siteNav.style.setProperty( 'will-change', 'transform' );
+			}
+		}
 		var list = document.querySelectorAll( 'header, nav, footer, [role="banner"], [role="navigation"], [role="contentinfo"]' );
 		for ( var i = 0; i < list.length; i++ ) {
+			if ( siteNav && ( list[ i ] === siteNav || siteNav.contains( list[ i ] ) || list[ i ].contains( siteNav ) ) ) {
+				continue;
+			}
 			// A header goes only when it holds a menu and no page title (h1): a header
 			// that is the page's hero section stays, and a menu inside it goes on its own.
 			var isHeader = list[ i ].matches( 'header, [role="banner"]' );
@@ -36,15 +69,20 @@
 		}
 	}
 	// Remembered for the frame's later pages (links inside the embedded site).
-	var flag = /[?&]igp_hide_chrome=([01])(&|$)/.exec( window.location.search );
-	var hide = !! flag && flag[ 1 ] === '1';
-	try {
-		if ( flag ) {
-			window.sessionStorage.setItem( 'igp_hide_chrome', flag[ 1 ] );
-		} else {
-			hide = window.sessionStorage.getItem( 'igp_hide_chrome' ) === '1';
+	function option( name ) {
+		var m = new RegExp( '[?&]' + name + '=([01])(&|$)' ).exec( window.location.search );
+		try {
+			if ( m ) {
+				window.sessionStorage.setItem( name, m[ 1 ] );
+				return m[ 1 ] === '1';
+			}
+			return window.sessionStorage.getItem( name ) === '1';
+		} catch ( e ) {
+			return !! m && m[ 1 ] === '1';
 		}
-	} catch ( e ) {}
+	}
+	var hide = option( 'igp_hide_chrome' );
+	var keepNav = hide && option( 'igp_site_nav' );
 	if ( hide ) {
 		if ( document.readyState === 'loading' ) {
 			document.addEventListener( 'DOMContentLoaded', hideChrome );
@@ -231,15 +269,57 @@
 				}
 			}
 			if ( target ) {
-				target.scrollIntoView( { behavior: 'smooth', block: 'start' } );
-				window.parent.postMessage( {
-					type: 'igp:anchor',
-					id: event.data.id,
-					top: target.getBoundingClientRect().top + window.pageYOffset
-				}, '*' );
+				goTo( target, event.data.id );
 			}
 		}
+		// How far the WordPress page has scrolled past the frame's top: keep the
+		// site's menu bar in view (an auto-height frame never scrolls itself).
+		if ( event.data.type === 'igp:viewport' && siteNav ) {
+			var offset = Math.max( 0, parseInt( event.data.offset, 10 ) || 0 );
+			siteNav.style.transform = offset ? 'translateY(' + offset + 'px)' : '';
+		}
 	} );
+
+	// Scroll to a section: the frame itself (when it has a scrollbar), and the
+	// WordPress page (for frames that grow to fit their content).
+	function goTo( target, id ) {
+		var top = target.getBoundingClientRect().top + window.pageYOffset;
+		var navH = siteNav ? siteNav.offsetHeight : 0;
+		window.scrollTo( { top: Math.max( 0, top - navH ), behavior: 'smooth' } );
+		window.parent.postMessage( { type: 'igp:anchor', id: id, top: top, navHeight: navH }, '*' );
+	}
+
+	// Same-page links in the site (its menu bar and anywhere else).
+	document.addEventListener( 'click', function ( e ) {
+		var link = e.target.closest ? e.target.closest( 'a[href]' ) : null;
+		if ( ! link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey ) {
+			return;
+		}
+		var url;
+		try {
+			url = new URL( link.href, window.location.href );
+		} catch ( err ) {
+			return;
+		}
+		// Links to other sites can't open inside the frame (most refuse to be framed):
+		// open them in the whole window, unless the site chose a target itself.
+		if ( url.origin !== window.location.origin && /^https?:$/.test( url.protocol ) && ! link.getAttribute( 'target' ) ) {
+			e.preventDefault();
+			window.open( url.href, '_top' );
+			return;
+		}
+		if ( url.hash.length < 2 || url.origin !== window.location.origin || url.pathname !== window.location.pathname ) {
+			return;
+		}
+		var id = decodeURIComponent( url.hash.slice( 1 ) );
+		var target = document.getElementById( id );
+		if ( ! target ) {
+			return;
+		}
+		e.preventDefault();
+		e.stopPropagation();
+		goTo( target, id );
+	}, true );
 
 	if ( 'ResizeObserver' in window ) {
 		new ResizeObserver( function () {

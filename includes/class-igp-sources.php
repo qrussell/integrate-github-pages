@@ -36,6 +36,8 @@ class IGP_Sources {
 			'scroll_offset' => 0,       // Extra space above a section when scrolling to it, px.
 			'menu_style'    => 'default', // default (the Settings page's choice) | theme | pills | tabs.
 			'menu_accent'   => '',      // '' = the Settings page's colour.
+			'menu_align'    => 'default', // default | left | center | right.
+			'site_nav'      => 'hide',  // The site's own menu bar: hide | show | section (kept as the section menu).
 			'styles'        => 'scoped',  // scoped | none.
 			'scripts'       => false,     // Trust the site's scripts (Blended inline, Mirrored app).
 			'cache_hours'   => (int) $global['cache_hours'],
@@ -117,6 +119,7 @@ class IGP_Sources {
 			$settings[ $name ] = '' === $value ? $default : self::cast( $name, $value );
 		}
 
+		$settings          = IGP_Embed::site_nav( $settings );
 		$settings['id']    = $post->ID;
 		$settings['title'] = get_the_title( $post );
 		$settings['slug']  = $post->post_name;
@@ -168,6 +171,8 @@ class IGP_Sources {
 			'scroll_offset' => 0,
 			'menu_style'    => 'default',
 			'menu_accent'   => '',
+			'menu_align'    => 'default',
+			'site_nav'      => 'hide',
 			'styles'        => 'scoped',
 			'scripts'       => false,
 			'cache_hours'   => 0,
@@ -203,13 +208,17 @@ class IGP_Sources {
 		$out['blend']         = in_array( $blend, IGP_Theme_Bridge::LEVELS, true ) ? $blend : 'default';
 		$out['selector']      = self::sanitize_selector_list( isset( $input['selector'] ) ? $input['selector'] : '' );
 		$out['exclude']       = self::sanitize_selector_list( isset( $input['exclude'] ) ? $input['exclude'] : '' );
-		$out['hide_chrome']   = ! empty( $input['hide_chrome'] );
+		$nav                  = isset( $input['site_nav'] ) ? (string) $input['site_nav'] : 'hide';
+		$out['site_nav']      = in_array( $nav, array( 'hide', 'show', 'section' ), true ) ? $nav : 'hide';
+		$out['hide_chrome']   = 'show' !== $out['site_nav'];
 		$menu                 = isset( $input['section_menu'] ) ? (string) $input['section_menu'] : 'off';
 		$out['section_menu']  = in_array( $menu, array( 'off', 'auto', 'menu', 'headings' ), true ) ? $menu : 'off';
 		$out['sticky_menu']   = ! empty( $input['sticky_menu'] );
 		$style                = isset( $input['menu_style'] ) ? (string) $input['menu_style'] : 'default';
 		$out['menu_style']    = array_key_exists( $style, IGP_Settings::menu_styles() ) ? $style : 'default';
 		$out['menu_accent']   = isset( $input['menu_accent'] ) ? (string) sanitize_hex_color( $input['menu_accent'] ) : '';
+		$align                = isset( $input['menu_align'] ) ? (string) $input['menu_align'] : 'default';
+		$out['menu_align']    = array_key_exists( $align, IGP_Settings::menu_aligns() ) ? $align : 'default';
 		$out['scroll_offset'] = max( 0, min( 500, (int) ( isset( $input['scroll_offset'] ) ? $input['scroll_offset'] : 0 ) ) );
 		$out['styles']        = isset( $input['styles'] ) && 'none' === $input['styles'] ? 'none' : 'scoped';
 		$out['scripts']       = ! empty( $input['scripts'] );

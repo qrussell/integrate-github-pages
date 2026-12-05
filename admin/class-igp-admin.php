@@ -68,7 +68,11 @@ class IGP_Admin {
 				$values[ $name ] = IGP_Sources::cast( $name, $stored );
 			}
 		}
-		return $values;
+		// Older saved pages only have hide_chrome.
+		if ( '' === get_post_meta( $post->ID, '_igp_site_nav', true ) ) {
+			$values['site_nav'] = 'hide';
+		}
+		return IGP_Embed::site_nav( $values );
 	}
 
 	/**
@@ -139,10 +143,14 @@ class IGP_Admin {
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'Site menu', 'integrate-github-pages' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'The site\'s own menu', 'integrate-github-pages' ); ?></th>
 				<td>
-					<label><input type="checkbox" name="igp[hide_chrome]" value="1" <?php checked( $v['hide_chrome'] ); ?>> <?php esc_html_e( 'Hide the site\'s own header, menu and footer, so the page shows only your WordPress menu', 'integrate-github-pages' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Inline: removes the page-level <header>, <nav> and <footer> (a menu inside the main content stays). Iframe: needs the auto-height script below in the GitHub Pages site, which also hides them.', 'integrate-github-pages' ); ?></p>
+					<fieldset>
+						<label><input type="radio" name="igp[site_nav]" value="hide" <?php checked( 'hide', $v['site_nav'] ); ?>> <strong><?php esc_html_e( 'Hide it', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'only your WordPress menu shows (with the optional section menu below).', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[site_nav]" value="section" <?php checked( 'section', $v['site_nav'] ); ?>> <strong><?php esc_html_e( 'Use it as this page\'s section menu', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the site\'s menu bar stays at the top of the embed, just below your WordPress menu, and its links scroll this page. Your WordPress menu goes to other pages; this one moves around this page.', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[site_nav]" value="show" <?php checked( 'show', $v['site_nav'] ); ?>> <strong><?php esc_html_e( 'Show everything', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the site\'s header, menu and footer as on GitHub Pages.', 'integrate-github-pages' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Page banners (a header with the page title) always stay. A Seamless iframe needs the script below in the GitHub Pages site for this; a Mirrored app has it already.', 'integrate-github-pages' ); ?></p>
+					</fieldset>
 				</td>
 			</tr>
 			<tr>
@@ -172,6 +180,20 @@ class IGP_Admin {
 							</option>
 							<?php foreach ( IGP_Settings::menu_styles() as $key => $label ) : ?>
 								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $v['menu_style'] ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<p>
+						<label for="igp_menu_align_page"><?php esc_html_e( 'Alignment:', 'integrate-github-pages' ); ?></label>
+						<select id="igp_menu_align_page" name="igp[menu_align]">
+							<option value="default" <?php selected( 'default', $v['menu_align'] ); ?>>
+								<?php
+								/* translators: %s: the alignment chosen on the Settings page. */
+								echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), IGP_Settings::menu_aligns()[ IGP_Settings::get()['menu_align'] ] ) );
+								?>
+							</option>
+							<?php foreach ( IGP_Settings::menu_aligns() as $key => $label ) : ?>
+								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $v['menu_align'] ); ?>><?php echo esc_html( $label ); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</p>
@@ -630,6 +652,16 @@ class IGP_Admin {
 							<fieldset>
 								<?php foreach ( IGP_Settings::menu_styles() as $key => $label ) : ?>
 									<label><input type="radio" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[menu_style]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $key, $s['menu_style'] ); ?>> <?php echo esc_html( $label ); ?></label><br>
+								<?php endforeach; ?>
+							</fieldset>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Alignment', 'integrate-github-pages' ); ?></th>
+						<td>
+							<fieldset>
+								<?php foreach ( IGP_Settings::menu_aligns() as $key => $label ) : ?>
+									<label style="margin-right:1em;"><input type="radio" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[menu_align]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $key, $s['menu_align'] ); ?>> <?php echo esc_html( $label ); ?></label>
 								<?php endforeach; ?>
 							</fieldset>
 						</td>

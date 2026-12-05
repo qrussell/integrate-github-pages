@@ -81,10 +81,13 @@ class IGP_Embed {
 		if ( isset( $overrides['menu'] ) && in_array( $overrides['menu'], array( 'off', 'auto', 'menu', 'headings' ), true ) ) {
 			$source['section_menu'] = $overrides['menu'];
 		}
-		// The site's own header, menu and footer: show or hide them here.
-		if ( isset( $overrides['site_menu'] ) && in_array( $overrides['site_menu'], array( 'show', 'hide' ), true ) ) {
-			$source['hide_chrome'] = 'hide' === $overrides['site_menu'];
+		// The site's own header, menu and footer: hide them, show them, or keep the
+		// site's menu bar as this page's section menu.
+		if ( isset( $overrides['site_menu'] ) && in_array( $overrides['site_menu'], array( 'show', 'hide', 'section' ), true ) ) {
+			$source['site_nav']    = $overrides['site_menu'];
+			$source['hide_chrome'] = 'show' !== $overrides['site_menu'];
 		}
+		$source = self::site_nav( $source );
 		$source['blend'] = self::blend( $source );
 		$extra_class     = isset( $overrides['class'] ) ? sanitize_html_class( $overrides['class'] ) : '';
 
@@ -132,6 +135,23 @@ class IGP_Embed {
 		}
 
 		return self::inline( $source, $data, $extra_class );
+	}
+
+	/**
+	 * Make hide_chrome and site_nav agree (site_nav decides; older saved pages only
+	 * have hide_chrome).
+	 *
+	 * @param array $source Saved page settings.
+	 * @return array
+	 */
+	public static function site_nav( array $source ) {
+		$nav = isset( $source['site_nav'] ) ? $source['site_nav'] : 'hide';
+		if ( 'hide' === $nav && empty( $source['hide_chrome'] ) ) {
+			$nav = 'show';
+		}
+		$source['site_nav']    = in_array( $nav, array( 'hide', 'show', 'section' ), true ) ? $nav : 'hide';
+		$source['hide_chrome'] = 'show' !== $source['site_nav'];
+		return $source;
 	}
 
 	/**
@@ -273,6 +293,7 @@ class IGP_Embed {
 				'styles'       => $source['styles'],
 				'scripts'      => (bool) $source['scripts'],
 				'hide_chrome'  => (bool) $source['hide_chrome'],
+				'keep_site_nav' => isset( $source['site_nav'] ) && 'section' === $source['site_nav'],
 				'section_menu' => $source['section_menu'],
 			),
 			function ( $url ) use ( &$failed ) {
@@ -389,6 +410,16 @@ class IGP_Embed {
 	}
 
 	/**
+	 * Wrapper class when the site's menu bar is kept as the section menu.
+	 *
+	 * @param array $source Saved page settings.
+	 * @return string
+	 */
+	private static function nav_class( array $source ) {
+		return isset( $source['site_nav'] ) && 'section' === $source['site_nav'] ? 'igp-site-nav-host' : '';
+	}
+
+	/**
 	 * Blended inline markup: the page's HTML on the WordPress page, its CSS scoped
 	 * to a wrapper, and its scripts when allowed.
 	 *
@@ -412,7 +443,7 @@ class IGP_Embed {
 		}
 
 		$body_class = isset( $data['body_class'] ) ? $data['body_class'] : '';
-		$classes    = 'igp-embed igp-embed--inline igp-embed-' . (int) $source['id'] . ' ' . $body_class . ' ' . $extra_class;
+		$classes    = 'igp-embed igp-embed--inline igp-embed-' . (int) $source['id'] . ' ' . self::nav_class( $source ) . ' ' . $body_class . ' ' . $extra_class;
 		$out       .= '<div ' . self::wrapper_attrs( $source, $classes ) . ">\n" . $data['html'] . "\n</div>\n";
 
 		foreach ( $data['scripts'] as $script ) {
@@ -464,10 +495,11 @@ class IGP_Embed {
 		}
 
 		$body_class = isset( $data['body_class'] ) ? $data['body_class'] : '';
-		$classes    = 'igp-embed igp-embed--shadow igp-embed-' . (int) $source['id'] . ' ' . $extra_class;
+		$classes    = 'igp-embed igp-embed--shadow igp-embed-' . (int) $source['id'] . ' ' . self::nav_class( $source ) . ' ' . $extra_class;
 		$out       .= '<div ' . self::wrapper_attrs( $source, $classes ) . '>'
 			. '<template shadowrootmode="open">'
-			. '<style>:host{display:block}' . $root . '{display:block}' . "\n" . self::safe_css( $css ) . '</style>'
+			. '<style>:host{display:block}' . $root . '{display:block}' . "\n" . self::safe_css( $css )
+			. "\n" . '[data-igp-site-nav][data-igp-site-nav]{position:sticky !important;top:var(--igp-sticky-top,0px) !important;z-index:50}</style>'
 			. '<div class="' . esc_attr( trim( 'igp-root ' . $body_class ) ) . '">' . "\n" . $data['html'] . "\n</div>"
 			. "</template></div>\n";
 
@@ -543,13 +575,18 @@ class IGP_Embed {
 	 * @return string
 	 */
 	public static function menu( array $source, array $items ) {
+		// The site's own menu bar is the section menu: no second one.
+		if ( isset( $source['site_nav'] ) && 'section' === $source['site_nav'] ) {
+			return '';
+		}
 		if ( 'off' === $source['section_menu'] || count( $items ) < 2 ) {
 			return '';
 		}
 		$settings  = IGP_Settings::get();
 		$menu_look = 'default' === $source['menu_style'] ? $settings['menu_style'] : $source['menu_style'];
 		$accent    = '' !== $source['menu_accent'] ? $source['menu_accent'] : $settings['menu_accent'];
-		$classes   = 'igp-subnav igp-subnav--' . sanitize_html_class( $menu_look ) . ( $source['sticky_menu'] ? ' igp-subnav--sticky' : '' );
+		$align     = isset( $source['menu_align'] ) && 'default' !== $source['menu_align'] ? $source['menu_align'] : $settings['menu_align'];
+		$classes   = 'igp-subnav igp-subnav--' . sanitize_html_class( $menu_look ) . ' igp-subnav--align-' . sanitize_html_class( $align ) . ( $source['sticky_menu'] ? ' igp-subnav--sticky' : '' );
 		$vars      = ( '' !== $accent ? '--igp-accent:' . $accent . ';' : '' )
 			. ( '' !== $settings['menu_bg'] ? '--igp-menu-bg:' . $settings['menu_bg'] . ';' : '' );
 		$style    = '' !== $vars ? ' style="' . esc_attr( $vars ) . '"' : '';
@@ -583,7 +620,14 @@ class IGP_Embed {
 		$url      = $mirrored ? $url : $source['url'];
 		// igp-child.js in the embedded page reads this flag and hides the site's own
 		// header, menu and footer (browsers don't let WordPress change another site's page).
-		$src = add_query_arg( 'igp_hide_chrome', $source['hide_chrome'] ? '1' : '0', $url );
+		$section = isset( $source['site_nav'] ) && 'section' === $source['site_nav'];
+		$src     = add_query_arg(
+			array(
+				'igp_hide_chrome' => $source['hide_chrome'] ? '1' : '0',
+				'igp_site_nav'    => $section ? '1' : '0',
+			),
+			$url
+		);
 
 		if ( ! isset( $source['blend'] ) || ! in_array( $source['blend'], IGP_Theme_Bridge::LEVELS, true ) ) {
 			$source['blend'] = self::blend( $source );
@@ -592,12 +636,13 @@ class IGP_Embed {
 		$style   = 'display:block;width:100%;border:0;background:transparent;height:' . (int) $source['height'] . 'px;';
 
 		return sprintf(
-			'<div %1$s><iframe class="igp-frame" src="%2$s" title="%3$s" style="%4$s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; clipboard-write" data-igp-auto="%5$s"></iframe></div>',
+			'<div %1$s><iframe class="igp-frame" src="%2$s" title="%3$s" style="%4$s" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; clipboard-write" data-igp-auto="%5$s"%6$s></iframe></div>',
 			self::wrapper_attrs( $source, $classes ),
 			esc_url( $src ),
 			esc_attr( $source['title'] ),
 			esc_attr( $style ),
-			$source['auto_height'] ? '1' : '0'
+			$source['auto_height'] ? '1' : '0',
+			$section ? ' data-igp-site-nav="1"' : ''
 		) . "\n";
 	}
 
