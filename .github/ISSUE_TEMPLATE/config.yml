@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://github.com/qrussell/integrate-github-pages/blob/main/docs/USER_GUIDE.md
+    about: Every setting, the shortcode options, setting up the embedded site and troubleshooting.
+  - name: Report a security problem
+    url: https://github.com/qrussell/integrate-github-pages/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.

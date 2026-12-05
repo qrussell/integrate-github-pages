@@ -1,0 +1,84 @@
+name: Bug report
+description: Something in the plugin doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. For a security problem, please don't use this form:
+        see the [security policy](https://github.com/qrussell/integrate-github-pages/security/policy).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add a saved page for https://example.github.io/my-app/
+        2. Set the engine to Seamless iframe
+        3. Place [ghpages id="3"] on a page
+        4. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      multiple: true
+      options:
+        - Auto
+        - Isolated
+        - Blended inline
+        - Seamless iframe
+        - Mirrored app
+  - type: dropdown
+    id: placement
+    attributes:
+      label: How is it placed?
+      multiple: true
+      options:
+        - Shortcode
+        - Divi 4 module
+        - Divi 5 module
+        - Block editor block
+        - Elementor widget
+        - Sidebar widget
+        - HTML snippet
+        - igp_render() in a template
+        - Full-width page (Create page)
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Shown under Plugins in WordPress.
+      placeholder: "0.2.4"
+    validations:
+      required: true
+  - type: input
+    id: wp-version
+    attributes:
+      label: WordPress version and theme
+      placeholder: "6.9, Twenty Twenty-Five"
+    validations:
+      required: true
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      description: Under Tools → Site Health → Info → Server.
+      placeholder: "8.2"
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Firefox on Windows 11"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, console errors or anything else
+      description: The saved page's status box and any notice on the page help a lot. Replace private addresses with example.com.
