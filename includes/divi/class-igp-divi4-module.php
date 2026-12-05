@@ -33,6 +33,14 @@ class IGP_Divi4_Module extends ET_Builder_Module {
 	public $vb_support = 'partial';
 
 	/**
+	 * Module icon in the builder. Declared because Divi sets it on the module,
+	 * and PHP 8.2+ deprecates creating undeclared properties.
+	 *
+	 * @var string
+	 */
+	public $icon;
+
+	/**
 	 * Credits shown in the builder.
 	 *
 	 * @var array
