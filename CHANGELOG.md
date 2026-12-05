@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- **The site's own sticky menu bar stays in view** when a Seamless iframe or Mirrored app shows the site as on GitHub Pages. A frame grows to fit its content and never scrolls, so the bar now follows the WordPress page's scrolling, as the kept section menu does.
 - **Spacing in *Use it on a page*.** When the Preview, Compare side by side and Sync now buttons wrap onto more than one line, the lines no longer touch.
 - **Original really is original in Blended inline.** The theme's plain heading, paragraph and link styles (for example Divi's heading colour and font) no longer reach text that the site doesn't style itself.
 

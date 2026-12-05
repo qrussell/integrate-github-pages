@@ -34,6 +34,18 @@
 			applySchemes();
 			return;
 		}
+		if ( data && data.type === 'igp:siteNav' ) {
+			// The site's own sticky menu bar, shown as on GitHub Pages: keep it in view.
+			var frames = document.querySelectorAll( 'iframe.igp-frame' );
+			for ( var f = 0; f < frames.length; f++ ) {
+				if ( frames[ f ].contentWindow === event.source ) {
+					frames[ f ].setAttribute( 'data-igp-site-nav', '1' );
+					frames[ f ].removeAttribute( 'data-igp-offset' );
+				}
+			}
+			placeSticky();
+			return;
+		}
 		if ( data && data.type === 'igp:anchor' ) {
 			onAnchor( event.source, data );
 			return;
