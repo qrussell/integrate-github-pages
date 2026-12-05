@@ -4,7 +4,7 @@ Tags: github pages, embed, iframe, shortcode, divi
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.2.5
+Stable tag: 0.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,9 @@ Yes. Deleting the plugin removes all saved pages, their stored copies, mirrored 
 4. GitHub Pages → Settings.
 
 == Changelog ==
+
+= 0.2.6 =
+* First release on GitHub: same plugin as 0.2.5, which was only released on GitLab.
 
 = 0.2.5 =
 * First public test release.
