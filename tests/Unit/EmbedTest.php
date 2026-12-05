@@ -86,6 +86,16 @@ class EmbedTest extends TestCase {
 		$this->assertStringNotContainsString( '<template', $out );
 	}
 
+	public function test_original_inline_undoes_theme_text_rules_before_site_css() {
+		$out   = $this->call( 'inline', $this->source( array( 'blend' => 'original' ) ), $this->data(), '' );
+		$reset = strpos( $out, '.igp-embed-7 :is(h1,h2,h3,h4,h5,h6,p,a,li,blockquote,th,td){color:revert;font-family:revert' );
+		$this->assertNotFalse( $reset );
+		$this->assertLessThan( strpos( $out, '.igp-embed-7 .card{padding:1rem}' ), $reset );
+
+		$themed = $this->call( 'inline', $this->source( array( 'blend' => 'theme' ) ), $this->data(), '' );
+		$this->assertStringNotContainsString( 'color:revert', $themed );
+	}
+
 	public function test_fixed_theme_values_on_wrapper() {
 		$GLOBALS['igp_test_options']['igp_settings'] = array(
 			'bridge_font' => 'Georgia, serif',

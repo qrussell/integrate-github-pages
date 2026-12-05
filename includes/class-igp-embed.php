@@ -469,6 +469,8 @@ class IGP_Embed {
 		$css   = self::blend_css( $css, $scope, $source['blend'] );
 		if ( ! empty( $data['tailwind'] ) ) {
 			$css .= self::tailwind_reset( $scope );
+		} elseif ( 'original' === $source['blend'] ) {
+			$css = self::theme_text_reset( $scope ) . $css;
 		}
 
 		$out  = self::menu( $source, isset( $data['menu'] ) ? $data['menu'] : array() );
@@ -539,6 +541,19 @@ class IGP_Embed {
 			. "</template></div>\n";
 
 		return $out;
+	}
+
+	/**
+	 * For Original: undo the theme's plain element rules (Divi's "h1 { color;
+	 * font-family }" and the like) on text inside the embed, so text the site
+	 * doesn't style itself looks as it does on GitHub Pages. Printed before the
+	 * site's CSS, whose scoped rules are as specific and so still win.
+	 *
+	 * @param string $s Wrapper selector.
+	 * @return string
+	 */
+	private static function theme_text_reset( $s ) {
+		return $s . ' :is(h1,h2,h3,h4,h5,h6,p,a,li,blockquote,th,td){color:revert;font-family:revert;font-weight:revert;font-style:revert;letter-spacing:revert;text-transform:revert;line-height:revert}' . "\n";
 	}
 
 	/**
