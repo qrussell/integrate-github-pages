@@ -36,28 +36,38 @@ php-syntax:
     - find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
     - echo "All PHP files parse on PHP $PHP"
 
+# Installs the dev tools once. composer.json pins the platform to PHP 7.4, so
+# the same PHPUnit and PHPCS versions run on every PHP version below (and on
+# GitHub). The php images have no unzip or git, and Debian 11, under PHP 7.4,
+# no longer installs packages, so the test jobs reuse this vendor/ folder.
+composer:
+  stage: check
+  extends: .on_mr_main_tags
+  image: composer:2
+  cache:
+    key: composer
+    paths: [.composer-cache/]
+  script:
+    - composer config cache-dir .composer-cache
+    - composer install --no-progress
+  artifacts:
+    paths: [vendor/]
+    expire_in: 1 day
+
 # PHPUnit tests and the blocking PHPCS rules in phpcs.xml.dist, on each PHP
-# version above (the composer:2 image alone runs only the newest PHP).
+# version above.
 test:
   stage: check
   extends: .on_mr_main_tags
   image: php:${PHP}-cli
+  needs: [composer]
   parallel:
     matrix:
       - PHP: ["7.4", "8.3", "8.5"]
-  cache:
-    key: composer-${PHP}
-    paths: [.composer-cache/]
-  before_script:
-    - apt-get update -qq && apt-get install -y -qq git unzip curl > /dev/null
-    - curl -fsSL -o /usr/local/bin/composer https://github.com/composer/composer/releases/latest/download/composer.phar
-    - chmod +x /usr/local/bin/composer
   script:
     - php -v | head -n1
-    - composer config cache-dir .composer-cache
-    - composer install --no-progress
-    - composer test
-    - composer lint
+    - php vendor/bin/phpunit
+    - php vendor/bin/phpcs
 
 # Full WordPress Coding Standards report. Informational: allowed to fail.
 wpcs-report:
