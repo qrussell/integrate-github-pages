@@ -74,4 +74,4 @@ Yes. Deleting the plugin removes all saved pages, their stored copies, mirrored 
 == Changelog ==
 
 = 0.2.5 =
-* First version in development.
+* First public test release.
