@@ -327,7 +327,7 @@ class IGP_Admin {
 		}
 		?>
 
-		<p>
+		<p class="igp-buttons" style="display:flex;flex-wrap:wrap;gap:6px;">
 			<a class="button" href="<?php echo esc_url( self::preview_url( $post->ID ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview', 'integrate-github-pages' ); ?></a>
 			<a class="button" href="<?php echo esc_url( add_query_arg( 'igp_compare', '1', self::preview_url( $post->ID ) ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Compare side by side', 'integrate-github-pages' ); ?></a>
 			<a class="button" href="<?php echo esc_url( self::clear_url( $post->ID ) ); ?>"><?php esc_html_e( 'Sync now', 'integrate-github-pages' ); ?></a>
