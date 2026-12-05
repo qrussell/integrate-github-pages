@@ -573,7 +573,7 @@
                 <div class="gp-browser">
                     <div class="gp-browser-bar">
                         <span class="gp-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-                        <span class="gp-url">https://<b>your-site.com</b>/apps/inventory/</span>
+                        <span class="gp-url">https://<b>www.example.com</b>/apps/inventory/</span>
                     </div>
                     <div class="wp-page">
                         <div class="wp-head"><strong>Your WordPress site</strong><nav><span>Home</span><span>Plugins</span><span>Blog</span><span>Contact</span></nav></div>
@@ -682,10 +682,10 @@
                     <table class="wp-table">
                         <thead><tr><th>Name</th><th>Shortcode</th><th class="hide-sm">Engine</th><th class="hide-sm">Last sync</th></tr></thead>
                         <tbody>
-                            <tr><td><b>Wemo Ops Center</b><small>wemo.cielocloud.org</small></td><td><code>[ghpages id="4"]</code><button class="wp-copy" data-copy='[ghpages id="4"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Auto</span></td><td class="hide-sm"><span class="wp-pill">12 min</span></td></tr>
-                            <tr><td><b>RedstonePanel</b><small>redstonepanel.cielocloud.org</small></td><td><code>[ghpages id="7"]</code><button class="wp-copy" data-copy='[ghpages id="7"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Mirrored app</span></td><td class="hide-sm"><span class="wp-pill">1 h</span></td></tr>
-                            <tr><td><b>Family Notebook</b><small>family-notebook.cielocloud.org</small></td><td><code>[ghpages id="9"]</code><button class="wp-copy" data-copy='[ghpages id="9"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Isolated</span></td><td class="hide-sm"><span class="wp-pill warn">Kept copy</span></td></tr>
-                            <tr><td><b>Chore Chart</b><small>chore-chart.cielocloud.org</small></td><td><code>[ghpages id="11"]</code><button class="wp-copy" data-copy='[ghpages id="11"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Seamless iframe</span></td><td class="hide-sm"><span class="wp-pill">3 h</span></td></tr>
+                            <tr><td><b>Project Docs</b><small>docs.example.com</small></td><td><code>[ghpages id="4"]</code><button class="wp-copy" data-copy='[ghpages id="4"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Auto</span></td><td class="hide-sm"><span class="wp-pill">12 min</span></td></tr>
+                            <tr><td><b>Task Board</b><small>tasks.example.com</small></td><td><code>[ghpages id="7"]</code><button class="wp-copy" data-copy='[ghpages id="7"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Mirrored app</span></td><td class="hide-sm"><span class="wp-pill">1 h</span></td></tr>
+                            <tr><td><b>Recipe Box</b><small>recipes.example.org</small></td><td><code>[ghpages id="9"]</code><button class="wp-copy" data-copy='[ghpages id="9"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Isolated</span></td><td class="hide-sm"><span class="wp-pill warn">Kept copy</span></td></tr>
+                            <tr><td><b>Status Page</b><small>status.example.net</small></td><td><code>[ghpages id="11"]</code><button class="wp-copy" data-copy='[ghpages id="11"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Seamless iframe</span></td><td class="hide-sm"><span class="wp-pill">3 h</span></td></tr>
                         </tbody>
                     </table>
                 </main>
@@ -749,7 +749,7 @@
                             <div><dt>Height</dt><dd>Auto, or fixed in px</dd></div>
                             <div><dt>Fallback</dt><dd>Used when inline fails</dd></div>
                         </dl>
-                        <div class="gp-diagram"><span>username.github.io</span><i>⇄ postMessage ⇄</i><span class="hl">&lt;iframe&gt;</span></div>
+                        <div class="gp-diagram"><span>GitHub Pages site</span><i>⇄ postMessage ⇄</i><span class="hl">&lt;iframe&gt;</span></div>
                     </div>
                     <div class="gp-engine-panel" role="tabpanel" id="p-mirror" aria-labelledby="t-mirror" hidden>
                         <h3>Mirrored app</h3>
@@ -780,9 +780,9 @@
                 </ul>
             </div>
             <div class="gp-sync-board gp-reveal" id="gp-sync" aria-label="Animated example of a background sync run">
-                <div class="gp-sync-row"><span>Wemo</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
-                <div class="gp-sync-row"><span>RedstonePanel</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
-                <div class="gp-sync-row"><span>Notebook</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
+                <div class="gp-sync-row"><span>Docs</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
+                <div class="gp-sync-row"><span>Task Board</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
+                <div class="gp-sync-row"><span>Recipes</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
                 <div class="gp-log" id="gp-log" aria-live="off"></div>
                 <div class="gp-sync-foot">
                     <span>Hourly run · batch of 3</span>
@@ -1075,10 +1075,10 @@
     /* Builders */
     var B = {
         shortcode: ['Any page, post or text module', '[<span class="k">ghpages</span> <span class="a">id</span>=<span class="s">"3"</span>]\n[<span class="k">ghpages</span> <span class="a">id</span>=<span class="s">"3"</span> <span class="a">mode</span>=<span class="s">"iframe"</span> <span class="a">blend</span>=<span class="s">"theme"</span> <span class="a">scheme</span>=<span class="s">"toggle"</span>]\n[<span class="k">ghpages_menu</span> <span class="a">id</span>=<span class="s">"3"</span>]   <span class="m">// the section menu on its own</span>', "Paste it into a page, a post, a Divi Code or Text module, or any builder's shortcode element."],
-        divi5: ['Divi 5 · Visual Builder', '<span class="m">// Add Module → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">RedstonePanel</span>', 'A native Divi 5 module: pick a saved page from the list and it renders right in the Visual Builder.'],
-        divi4: ['Divi 4 · Builder', '<span class="m">// Insert Module → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">Wemo Ops Center</span>', 'The Divi 4 module also works on Divi 5 sites, which convert it automatically.'],
-        block: ['Block editor', '<span class="m">// + → search </span><span class="k">"GitHub Page"</span><span class="m"> (Embeds)</span>\n<span class="a">Saved page</span>: <span class="s">Chore Chart</span>', 'A block for the block editor, in posts, pages and block themes.'],
-        elementor: ['Elementor', '<span class="m">// Widgets panel → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">Family Notebook</span>', 'An Elementor widget, with the saved page chosen from a list.'],
+        divi5: ['Divi 5 · Visual Builder', '<span class="m">// Add Module → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">Task Board</span>', 'A native Divi 5 module: pick a saved page from the list and it renders right in the Visual Builder.'],
+        divi4: ['Divi 4 · Builder', '<span class="m">// Insert Module → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">Project Docs</span>', 'The Divi 4 module also works on Divi 5 sites, which convert it automatically.'],
+        block: ['Block editor', '<span class="m">// + → search </span><span class="k">"GitHub Page"</span><span class="m"> (Embeds)</span>\n<span class="a">Saved page</span>: <span class="s">Status Page</span>', 'A block for the block editor, in posts, pages and block themes.'],
+        elementor: ['Elementor', '<span class="m">// Widgets panel → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">Recipe Box</span>', 'An Elementor widget, with the saved page chosen from a list.'],
         html: ['Any builder, no shortcodes needed', '&lt;<span class="k">div</span> <span class="a">data-ghpages</span>=<span class="s">"3"</span>&gt;&lt;/<span class="k">div</span>&gt;\n&lt;<span class="k">div</span> <span class="a">data-ghpages</span>=<span class="s">"3"</span> <span class="a">data-blend</span>=<span class="s">"theme"</span>&gt;&lt;/<span class="k">div</span>&gt;', "For builders that don't run shortcodes: the plugin fills the div from its REST endpoint, /wp-json/igp/v1/embed/3."],
         php: ['Theme templates', '&lt;?php <span class="k">echo</span> <span class="a">igp_render</span>( <span class="s">3</span> ); ?&gt;', 'For theme and child-theme templates. There is also a classic sidebar widget.']
     };
@@ -1096,12 +1096,12 @@
     /* Sync board animation */
     var board = $('#gp-sync'), log = $('#gp-log');
     var runs = [
-        [{ s: 'ok', p: 100, t: 'updated', m: '<span class="g">✓</span> wemo: new copy saved <span class="t">sha256 3f9a…c21</span>' },
-         { s: 'same', p: 100, t: 'unchanged', m: '<span class="c">=</span> redstonepanel: hash matches, nothing rewritten' },
-         { s: 'keep', p: 62, t: 'kept', f: 1, m: '<span class="y">!</span> notebook: HTTP 503, last good copy kept' }],
-        [{ s: 'same', p: 100, t: 'unchanged', m: '<span class="c">=</span> wemo: hash matches, nothing rewritten' },
-         { s: 'ok', p: 100, t: 'mirrored', m: '<span class="g">✓</span> redstonepanel: 48 files mirrored, swapped in' },
-         { s: 'ok', p: 100, t: 'updated', m: '<span class="g">✓</span> notebook: back online, new copy saved' }]
+        [{ s: 'ok', p: 100, t: 'updated', m: '<span class="g">✓</span> docs: new copy saved <span class="t">sha256 3f9a…c21</span>' },
+         { s: 'same', p: 100, t: 'unchanged', m: '<span class="c">=</span> task-board: hash matches, nothing rewritten' },
+         { s: 'keep', p: 62, t: 'kept', f: 1, m: '<span class="y">!</span> recipes: HTTP 503, last good copy kept' }],
+        [{ s: 'same', p: 100, t: 'unchanged', m: '<span class="c">=</span> docs: hash matches, nothing rewritten' },
+         { s: 'ok', p: 100, t: 'mirrored', m: '<span class="g">✓</span> task-board: 48 files mirrored, swapped in' },
+         { s: 'ok', p: 100, t: 'updated', m: '<span class="g">✓</span> recipes: back online, new copy saved' }]
     ];
     var runIdx = 0, running = false;
     function stamp() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
