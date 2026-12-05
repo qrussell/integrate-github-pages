@@ -47,6 +47,7 @@
 		var list = frames();
 		for ( var i = 0; i < list.length; i++ ) {
 			if ( list[ i ].contentWindow === event.source ) {
+				list[ i ].setAttribute( 'data-igp-sized', '1' );
 				list[ i ].style.height = height + 'px';
 				if ( ! list[ i ].getAttribute( 'data-igp-themed' ) ) {
 					sendTheme( event.source );
@@ -337,8 +338,20 @@
 	} else {
 		window.addEventListener( 'load', ping );
 	}
+	// Full-width pages: until a frame reports its height (or when it can't, because
+	// the site has no igp-child.js), it fills the window below the theme's header.
+	function fillWindow() {
+		var list = document.querySelectorAll( '.igp-page--full iframe.igp-frame:not([data-igp-sized])' );
+		var h = Math.max( 300, window.innerHeight - headerBottom() );
+		for ( var i = 0; i < list.length; i++ ) {
+			list[ i ].style.height = h + 'px';
+		}
+	}
+	window.addEventListener( 'resize', fillWindow );
+
 	// Called after embeds are added to the page later (snippet loader, builders).
 	window.igpRefresh = function () {
+		fillWindow();
 		attachShadows();
 		applyTheme();
 		placeSticky();
@@ -363,12 +376,14 @@
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
+			fillWindow();
 			attachShadows();
 			applyTheme();
 			placeSticky();
 			watchSections();
 		} );
 	} else {
+		fillWindow();
 		attachShadows();
 		applyTheme();
 		placeSticky();
