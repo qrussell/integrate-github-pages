@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.5 (2026-12-05)
 
-First version, in development.
+First public test release.
 
 ### New
 
