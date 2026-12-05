@@ -24,16 +24,23 @@
 	function hideChrome() {
 		var list = document.querySelectorAll( 'header, nav, footer, [role="banner"], [role="navigation"], [role="contentinfo"]' );
 		for ( var i = 0; i < list.length; i++ ) {
+			// A header goes only when it holds a menu and no page title (h1): a header
+			// that is the page's hero section stays, and a menu inside it goes on its own.
+			var isHeader = list[ i ].matches( 'header, [role="banner"]' );
+			if ( isHeader && ( ! list[ i ].querySelector( 'nav, [role="navigation"]' ) || list[ i ].querySelector( 'h1' ) ) ) {
+				continue;
+			}
 			if ( ! list[ i ].closest( 'main, article, [role="main"]' ) ) {
 				list[ i ].style.setProperty( 'display', 'none', 'important' );
 			}
 		}
 	}
 	// Remembered for the frame's later pages (links inside the embedded site).
-	var hide = /[?&]igp_hide_chrome=1(&|$)/.test( window.location.search );
+	var flag = /[?&]igp_hide_chrome=([01])(&|$)/.exec( window.location.search );
+	var hide = !! flag && flag[ 1 ] === '1';
 	try {
-		if ( hide ) {
-			window.sessionStorage.setItem( 'igp_hide_chrome', '1' );
+		if ( flag ) {
+			window.sessionStorage.setItem( 'igp_hide_chrome', flag[ 1 ] );
 		} else {
 			hide = window.sessionStorage.getItem( 'igp_hide_chrome' ) === '1';
 		}

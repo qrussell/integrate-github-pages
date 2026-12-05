@@ -50,6 +50,7 @@ class IGP_Shortcode {
 				'height' => '',
 				'class'  => '',
 				'menu'   => '',
+				'site_menu' => '',
 				0        => '',
 			),
 			is_array( $atts ) ? $atts : array(),
@@ -69,6 +70,7 @@ class IGP_Shortcode {
 				'height' => $atts['height'],
 				'class'  => $atts['class'],
 				'menu'   => $atts['menu'],
+				'site_menu' => $atts['site_menu'],
 			)
 		);
 	}

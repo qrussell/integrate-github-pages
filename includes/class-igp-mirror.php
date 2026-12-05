@@ -191,6 +191,7 @@ class IGP_Mirror {
 		$pages     = 0;
 		$skipped   = 0;
 		$hash      = hash_init( 'sha256' );
+		hash_update( $hash, IGP_VERSION . "\0" ); // A plugin update rewrites the copy (new script version).
 		$entry     = '';
 		$user_agent = 'IntegrateGitHubPages/' . IGP_VERSION . '; ' . home_url( '/' );
 

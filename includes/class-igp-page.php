@@ -134,8 +134,9 @@ class IGP_Page {
 				'post_type'    => 'page',
 				'post_status'  => 'draft',
 				'post_title'   => $source['title'],
-				// The site exactly as on GitHub Pages; change blend="original" to match the theme more.
-				'post_content' => '[' . IGP_Shortcode::TAG . ' id="' . (int) $id . '" blend="original"]',
+				// The site exactly as on GitHub Pages, its own menu included; change
+				// blend="original" to match the theme more, site_menu="hide" to drop its menu.
+				'post_content' => '[' . IGP_Shortcode::TAG . ' id="' . (int) $id . '" blend="original" site_menu="show"]',
 				'meta_input'   => array(
 					'_wp_page_template' => self::TEMPLATE,
 					self::META          => (int) $id,

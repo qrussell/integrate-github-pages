@@ -36,6 +36,10 @@ class IGP_Rest {
 						'type' => 'string',
 						'enum' => array( '', 'auto', 'shadow', 'inline', 'iframe', 'mirror' ),
 					),
+					'site_menu' => array(
+						'type' => 'string',
+						'enum' => array( '', 'show', 'hide' ),
+					),
 					'blend' => array(
 						'type' => 'string',
 						'enum' => array( '', 'original', 'balanced', 'theme' ),
@@ -74,6 +78,7 @@ class IGP_Rest {
 				'mode'  => (string) $request->get_param( 'mode' ),
 				'blend' => (string) $request->get_param( 'blend' ),
 				'menu'  => (string) $request->get_param( 'menu' ),
+				'site_menu' => (string) $request->get_param( 'site_menu' ),
 			)
 		);
 		return rest_ensure_response( array( 'html' => $html ) );

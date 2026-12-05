@@ -430,7 +430,11 @@ class IGP_Inline_Renderer {
 	 */
 	private function remove_chrome( DOMXPath $xpath, DOMElement $content ) {
 		$outside = 'not(ancestor-or-self::main) and not(ancestor-or-self::article) and not(ancestor-or-self::*[@role="main"])';
-		$query   = './/*[(self::header or self::nav or self::footer or @role="banner" or @role="navigation" or @role="contentinfo") and ' . $outside . ']';
+		// Menus and footers go. A header goes only when it holds a menu and no page
+		// title (h1): a header that is the page's hero section stays, and a menu
+		// inside it goes on its own.
+		$site_header = '(self::header or @role="banner") and (.//nav or .//*[@role="navigation"]) and not(.//h1)';
+		$query       = './/*[(self::nav or self::footer or @role="navigation" or @role="contentinfo" or (' . $site_header . ')) and ' . $outside . ']';
 		foreach ( iterator_to_array( $xpath->query( $query, $content ) ) as $node ) {
 			if ( $node->parentNode ) {
 				$node->parentNode->removeChild( $node );

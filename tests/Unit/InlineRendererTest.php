@@ -200,4 +200,17 @@ HTML;
 		$this->assertNull( IGP_Inline_Renderer::selector_to_xpath( 'a > b' ) );
 		$this->assertNull( IGP_Inline_Renderer::selector_to_xpath( '[x]' ) );
 	}
+
+	public function test_hero_header_stays_site_header_goes() {
+		$html = '<body><header class="site"><a href="/">Logo</a><nav><a href="#a">A</a></nav></header>'
+			. '<nav class="top"><a href="#b">B</a></nav>'
+			. '<header class="hero"><h1>Big title</h1><p>Intro</p></header>'
+			. '<section id="a">Content</section><footer>Foot</footer></body>';
+		$r    = $this->renderer( array( 'selector' => 'body' ) )->render( $html, 'https://x.io/' );
+		$this->assertStringNotContainsString( 'Logo', $r['html'] );
+		$this->assertStringNotContainsString( 'class="top"', $r['html'] );
+		$this->assertStringContainsString( 'Big title', $r['html'] );
+		$this->assertStringContainsString( 'Content', $r['html'] );
+		$this->assertStringNotContainsString( 'Foot', $r['html'] );
+	}
 }

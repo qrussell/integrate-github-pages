@@ -4,7 +4,7 @@ Tags: github pages, embed, iframe, shortcode, divi
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,10 +32,10 @@ Save a GitHub Pages URL, copy its shortcode and place it on any page.
 4. In a builder without shortcodes, paste the HTML snippet: <div data-ghpages="3"></div>
 5. In theme templates use: <?php echo igp_render( 3 ); ?>
 
-Shortcode options: mode="auto|shadow|inline|iframe", blend="original|balanced|theme", height="900" (fixed iframe height), menu="off|auto|menu|headings", class="my-class".
+Shortcode options: mode="auto|shadow|inline|iframe", blend="original|balanced|theme", site_menu="show|hide" (the site's own header, menu and footer), height="900" (fixed iframe height), menu="off|auto|menu|headings", class="my-class".
 Section menu on its own: [ghpages_menu id="3"]
 
 == Changelog ==
 
-= 0.2.0 =
+= 0.2.1 =
 * First version in development.

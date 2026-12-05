@@ -17,10 +17,10 @@
 		el.setAttribute( 'data-igp-loading', '1' );
 
 		var params = [];
-		[ 'mode', 'blend', 'menu' ].forEach( function ( name ) {
+		[ 'mode', 'blend', 'menu', 'site-menu' ].forEach( function ( name ) {
 			var value = el.getAttribute( 'data-' + name );
 			if ( value ) {
-				params.push( name + '=' + encodeURIComponent( value ) );
+				params.push( name.replace( '-', '_' ) + '=' + encodeURIComponent( value ) );
 			}
 		} );
 		var url = config.root + encodeURIComponent( key ) + ( params.length ? ( config.root.indexOf( '?' ) === -1 ? '?' : '&' ) + params.join( '&' ) : '' );

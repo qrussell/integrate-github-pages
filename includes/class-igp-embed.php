@@ -46,7 +46,8 @@ class IGP_Embed {
 	 * @param int|string $key       Saved page id or slug.
 	 * @param array      $overrides Optional: 'mode' (auto|shadow|inline|iframe), 'blend'
 	 *                              (original|balanced|theme), 'height' (px), 'class',
-	 *                              'menu' (off|auto|menu|headings: the section menu).
+	 *                              'menu' (off|auto|menu|headings: the section menu),
+	 *                              'site_menu' (show|hide: the site's own header, menu and footer).
 	 * @return string HTML.
 	 */
 	public static function render( $key, array $overrides = array() ) {
@@ -79,6 +80,10 @@ class IGP_Embed {
 		}
 		if ( isset( $overrides['menu'] ) && in_array( $overrides['menu'], array( 'off', 'auto', 'menu', 'headings' ), true ) ) {
 			$source['section_menu'] = $overrides['menu'];
+		}
+		// The site's own header, menu and footer: show or hide them here.
+		if ( isset( $overrides['site_menu'] ) && in_array( $overrides['site_menu'], array( 'show', 'hide' ), true ) ) {
+			$source['hide_chrome'] = 'hide' === $overrides['site_menu'];
 		}
 		$source['blend'] = self::blend( $source );
 		$extra_class     = isset( $overrides['class'] ) ? sanitize_html_class( $overrides['class'] ) : '';
@@ -184,7 +189,9 @@ class IGP_Embed {
 	public static function inline_data( array $source ) {
 		$data = IGP_Sync::snapshot( $source['id'] );
 		if ( $data ) {
-			if ( IGP_Sync::is_due( $source ) ) {
+			// Due by the saved settings (an embed's own overrides don't change what is stored).
+			$saved = IGP_Sources::get( $source['id'] );
+			if ( $saved && IGP_Sync::is_due( $saved ) ) {
 				IGP_Sync::queue( $source['id'] );
 			}
 			return array_merge(
@@ -576,7 +583,7 @@ class IGP_Embed {
 		$url      = $mirrored ? $url : $source['url'];
 		// igp-child.js in the embedded page reads this flag and hides the site's own
 		// header, menu and footer (browsers don't let WordPress change another site's page).
-		$src = $source['hide_chrome'] ? add_query_arg( 'igp_hide_chrome', '1', $url ) : $url;
+		$src = add_query_arg( 'igp_hide_chrome', $source['hide_chrome'] ? '1' : '0', $url );
 
 		if ( ! isset( $source['blend'] ) || ! in_array( $source['blend'], IGP_Theme_Bridge::LEVELS, true ) ) {
 			$source['blend'] = self::blend( $source );
