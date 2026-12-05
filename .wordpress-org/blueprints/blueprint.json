@@ -1,0 +1,35 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Integrate GitHub Pages",
+    "description": "Try Integrate GitHub Pages in WordPress Playground, installed from the main branch on GitHub.",
+    "author": "qrussell",
+    "categories": [
+      "Content"
+    ]
+  },
+  "landingPage": "/wp-admin/post-new.php?post_type=igp_source",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/qrussell/integrate-github-pages",
+        "ref": "main",
+        "refType": "branch"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "integrate-github-pages"
+      }
+    }
+  ]
+}

@@ -9,7 +9,7 @@ GitLab (`gitlab.cielocloud.dev/lab/integrate-github-pages`) is the main reposito
 
 Both run `bin/build-zip.sh`, so the zips have the same contents, and both publish `bin/release-notes.sh`, so the notes match.
 
-On merge requests and `main`, GitLab also runs the checks: PHP syntax on 7.4 and 8.3, the PHPUnit tests, the blocking PHPCS rules in `phpcs.xml.dist`, and a full WordPress Coding Standards report that is allowed to fail. The GitHub workflow runs the same checks on the tag before it releases.
+On merge requests and `main`, GitLab also runs the checks: PHP syntax, the PHPUnit tests and the blocking PHPCS rules in `phpcs.xml.dist`, each on PHP 7.4, 8.3 and 8.5, and a full WordPress Coding Standards report that is allowed to fail. GitHub runs the same checks on the same PHP versions (`.github/workflows/ci.yml`) on every mirrored push to `main`, and again on the tag before it releases. **Keep the PHP lists in `.gitlab-ci.yml` and `ci.yml` the same**: when they differed (GitLab tested only the newest PHP, GitHub 8.3), a test that failed only on 8.3 went unnoticed until the GitHub release of 0.2.5 failed after tagging. Before tagging, check that GitHub's CI run for the `main` commit you are about to tag passed.
 
 The plugin's updater (plugin-update-checker, in `integrate-github-pages.php`) reads the latest GitHub release and installs its `integrate-github-pages.zip` asset.
 
@@ -19,11 +19,14 @@ All code changes for the release must already be merged. Do the bump in a `relea
 
 1. Bump the version in three places:
    - `Version:` and `IGP_VERSION` in `integrate-github-pages.php`
-   - `Stable tag:` in `readme.txt` (and `Tested up to:` if WordPress compatibility changed)
+   - `Stable tag:` in `readme.txt` (and `Tested up to:` once the plugin has been tested on a newer WordPress: major version only, for example `7.0`)
+   - the "It covers version" line at the top of `docs/USER_GUIDE.md`
    - the `data-version` label in `docs/index.html` (the project website)
 2. Write the release notes in two places, with the same changes in each:
    - a `## X.Y.Z (YYYY-MM-DD)` section at the top of `CHANGELOG.md`: a one-line summary, then `### New`, `### Security`, `### Fixes`, `### Under the hood`, `### Upgrading` as needed. This section becomes the release notes on **both** GitLab and GitHub, word for word, so write for site owners and use full links (not `docs/...` paths).
-   - a short `= X.Y.Z =` entry under `== Changelog ==` in `readme.txt`, for WordPress.
+   - a short `= X.Y.Z =` entry under `== Changelog ==` in `readme.txt`, for WordPress, and a one- or two-line `= X.Y.Z =` entry under `== Upgrade Notice ==` saying why to update (shown in the WordPress updates screen; keep it under 300 characters).
+
+   If the release changes the plugin's text, regenerate `languages/integrate-github-pages.pot` (see CONTRIBUTING). If it adds a connection to another service or stores new data, update `== External services ==` and `== Privacy ==` in `readme.txt` and the data table in `docs/USER_GUIDE.md`.
 
    `bin/release-notes.sh X.Y.Z` prints exactly what the release pages will show. If you later edit an old CHANGELOG section, run the **Sync release notes** workflow on GitHub (Actions tab) to update the GitHub release pages, and update the GitLab release description to match.
 3. Check, then merge the release merge request on GitLab:

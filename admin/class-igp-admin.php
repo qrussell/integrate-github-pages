@@ -131,7 +131,7 @@ class IGP_Admin {
 						?>
 						<option value="default" <?php selected( 'default', $v['blend'] ); ?>>
 							<?php
-							/* translators: %s: the blend level chosen on the Settings page. */
+							/* translators: %s: the default chosen on the Settings page. */
 							echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), strtok( $igp_levels[ $igp_global ], ':' ) ) );
 							?>
 						</option>
@@ -149,7 +149,7 @@ class IGP_Admin {
 						<option value="default" <?php selected( 'default', $v['color_scheme'] ); ?>>
 							<?php
 							$igp_schemes = IGP_Settings::color_schemes();
-							/* translators: %s: the choice on the Settings page. */
+							/* translators: %s: the default chosen on the Settings page. */
 							echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), $igp_schemes[ IGP_Settings::get()['color_scheme'] ] ) );
 							?>
 						</option>
@@ -193,7 +193,7 @@ class IGP_Admin {
 							?>
 							<option value="default" <?php selected( 'default', $v['menu_style'] ); ?>>
 								<?php
-								/* translators: %s: the style chosen on the Settings page. */
+								/* translators: %s: the default chosen on the Settings page. */
 								echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), strtok( $igp_default_style, ':' ) ) );
 								?>
 							</option>
@@ -207,7 +207,7 @@ class IGP_Admin {
 						<select id="igp_menu_align_page" name="igp[menu_align]">
 							<option value="default" <?php selected( 'default', $v['menu_align'] ); ?>>
 								<?php
-								/* translators: %s: the alignment chosen on the Settings page. */
+								/* translators: %s: the default chosen on the Settings page. */
 								echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), IGP_Settings::menu_aligns()[ IGP_Settings::get()['menu_align'] ] ) );
 								?>
 							</option>

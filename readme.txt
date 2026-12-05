@@ -25,7 +25,7 @@ Save a GitHub Pages URL (or any public website), copy its shortcode, and place i
 * Full-width pages without a builder: your theme's header and footer, and the site across the whole width.
 * Works in any builder: Divi 4 and Divi 5 modules, a block, an Elementor widget, a sidebar widget, an HTML snippet and igp_render() for theme templates.
 
-A full user guide is in docs/USER_GUIDE.md.
+A full user guide, including hooks, the REST API and the data the plugin stores, is at https://github.com/qrussell/integrate-github-pages/blob/main/docs/USER_GUIDE.md. Website: https://ghpages.cielocloud.org/
 
 == Installation ==
 
@@ -64,6 +64,29 @@ Choose the Balanced or Theme blend level, hide the site's own menu, and use Comp
 
 Yes. Deleting the plugin removes all saved pages, their stored copies, mirrored copies in uploads/ghpages and the settings. Deactivating keeps everything.
 
+== External services ==
+
+This plugin connects to websites that an administrator chooses. It does not connect to any service of its own, collect statistics or send data about your site anywhere.
+
+= The websites you embed =
+
+Each saved page has an address (for example a GitHub Pages site such as https://example.github.io/my-app/). The plugin connects to that address, and to the stylesheets, scripts, images and fonts the page uses, in these cases:
+
+* From your server: when a saved page is published or its settings change, when you press Sync now, and in a background job (WP-Cron) that refreshes each saved page, every 12 hours by default. The request identifies itself as IntegrateGitHubPages with the plugin version and your site's address (the User-Agent). No visitor or user data is sent.
+* From your visitors' browsers: with the Seamless iframe engine, and for the images and fonts an inline page links to, the visitor's browser loads them from the embedded site, which then sees the visitor's IP address and browser details like any website does.
+
+What the embedded site does with requests is governed by that site's own terms. For sites hosted on GitHub Pages, see the GitHub Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and the GitHub Privacy Statement (https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+= Plugin updates from GitHub =
+
+The plugin checks for new versions on GitHub, in the public repository https://github.com/qrussell/integrate-github-pages, when WordPress checks for updates (about twice a day) and when you open Dashboard → Updates. It asks the GitHub API for the latest release and, when you update, downloads integrate-github-pages.zip from that release. Only the request itself is sent, with your server's IP address and, as for any request WordPress makes, your WordPress version and site address. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
+
+== Privacy ==
+
+The plugin stores only what administrators enter and copies of the embedded sites: saved pages (a private post type) with their settings and stored copies, site-wide settings, short-lived locks and cache entries, and Mirrored app copies in wp-content/uploads/ghpages/. It stores no personal data about visitors and sets no cookies. A visitor's light/dark choice made with the plugin's button is kept in their own browser (localStorage and sessionStorage), never sent to your server.
+
+Deleting the plugin removes all of this, on every site of a multisite network. Deactivating keeps it.
+
 == Screenshots ==
 
 1. A saved page's settings: engine, blend level, light and dark mode and the site's own menu.
@@ -73,8 +96,15 @@ Yes. Deleting the plugin removes all saved pages, their stored copies, mirrored 
 
 == Changelog ==
 
+The full changelog, with every change explained, is at https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md.
+
 = 0.2.6 =
 * First release on GitHub: same plugin as 0.2.5, which was only released on GitLab.
 
 = 0.2.5 =
 * First public test release.
+
+== Upgrade Notice ==
+
+= 0.2.6 =
+First release on GitHub, so WordPress sites can update to it from the plugin's built-in updater.

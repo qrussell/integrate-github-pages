@@ -21,27 +21,39 @@ variables:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
 
-# Every PHP file must parse on the oldest supported (7.4) and a current PHP.
+# PHP versions checked, on GitLab and GitHub alike: the oldest supported (7.4,
+# as in "Requires PHP"), the version most hosts run (8.3) and the newest (8.5).
+# Keep this list the same as the matrix in .github/workflows/ci.yml, so a
+# failure on one site's PHP shows up here, before a release is tagged.
 php-syntax:
   stage: check
   extends: .on_mr_main_tags
   image: php:${PHP}-cli
   parallel:
     matrix:
-      - PHP: ["7.4", "8.3"]
+      - PHP: ["7.4", "8.3", "8.5"]
   script:
     - find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
     - echo "All PHP files parse on PHP $PHP"
 
-# PHPUnit tests and the blocking PHPCS rules in phpcs.xml.dist.
+# PHPUnit tests and the blocking PHPCS rules in phpcs.xml.dist, on each PHP
+# version above (the composer:2 image alone runs only the newest PHP).
 test:
   stage: check
   extends: .on_mr_main_tags
-  image: composer:2
+  image: php:${PHP}-cli
+  parallel:
+    matrix:
+      - PHP: ["7.4", "8.3", "8.5"]
   cache:
-    key: composer
+    key: composer-${PHP}
     paths: [.composer-cache/]
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip curl > /dev/null
+    - curl -fsSL -o /usr/local/bin/composer https://github.com/composer/composer/releases/latest/download/composer.phar
+    - chmod +x /usr/local/bin/composer
   script:
+    - php -v | head -n1
     - composer config cache-dir .composer-cache
     - composer install --no-progress
     - composer test

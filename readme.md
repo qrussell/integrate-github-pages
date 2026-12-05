@@ -97,7 +97,13 @@ Other ways to place a saved page:
 <?php echo igp_render( 3 ); ?>                   PHP, in theme templates
 ```
 
-See the **[User Guide](docs/USER_GUIDE.md)** for every setting, all shortcode options, setting up the GitHub Pages site, and troubleshooting.
+See the **[User Guide](docs/USER_GUIDE.md)** for every setting, all shortcode options, setting up the GitHub Pages site, and troubleshooting. Developers will find the hooks, REST API, background jobs and the data the plugin stores under [For developers](docs/USER_GUIDE.md#for-developers).
+
+🛝 **Try it without installing:** [open it in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/qrussell/integrate-github-pages/main/.wordpress-org/blueprints/blueprint.json) (a temporary WordPress site in your browser, with the plugin from `main` installed).
+
+## 🔒 Privacy and external services
+
+The plugin connects only to the websites you embed (to store and refresh copies of them) and to GitHub (to check for plugin updates). It stores no data about visitors and sets no cookies. Details are in `readme.txt` under *External services* and *Privacy*, and in the [data table](docs/USER_GUIDE.md#data-and-uninstalling) of the User Guide.
 
 ---
 
@@ -108,6 +114,7 @@ integrate-github-pages/
 ├── integrate-github-pages.php   # Main plugin file, igp_render() and the update checker
 ├── readme.txt                   # WP repository readme
 ├── uninstall.php                # Removes saved pages, copies and settings on delete
+├── languages/                   # Translation template (integrate-github-pages.pot)
 ├── admin/
 │   └── class-igp-admin.php      # Saved page screens, Settings, Preview and Compare
 ├── assets/
@@ -134,7 +141,8 @@ integrate-github-pages/
 │   ├── USER_GUIDE.md            # User guide
 │   ├── WEBSITE.md               # The project website (GitHub Pages)
 │   └── RELEASING.md             # How releases are built and published
-└── tests/                       # PHPUnit tests (composer install && composer test)
+├── tests/                       # PHPUnit tests (composer install && composer test)
+└── .wordpress-org/blueprints/   # WordPress Playground blueprint
 ```
 
 ## 🤝 Contributing

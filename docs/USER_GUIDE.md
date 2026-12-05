@@ -1,6 +1,6 @@
 # 🧩 Integrate GitHub Pages: User Guide
 
-This guide is for the people who add and look after embedded sites on a WordPress site. It covers version 0.2.4. If you also maintain the site being embedded (for example your project's GitHub Pages site), read [Setting up the embedded site](#11-setting-up-the-embedded-site) too. Developers will find hooks and the REST endpoint under [For developers](#for-developers) at the end.
+This guide is for the people who add and look after embedded sites on a WordPress site. It covers version 0.2.6. If you also maintain the site being embedded (for example your project's GitHub Pages site), read [Setting up the embedded site](#11-setting-up-the-embedded-site) too. Developers will find hooks and the REST endpoint under [For developers](#for-developers) at the end.
 
 The examples use `https://example.github.io/my-app/` for the embedded site and `https://www.example.com` for your WordPress site. Use your own addresses instead.
 
@@ -450,6 +450,16 @@ If the embedded site sends `X-Frame-Options: DENY` or a `Content-Security-Policy
 
 `igp_render( $id_or_slug, $args = array() )` returns the embed's HTML. `$args` takes `mode`, `blend`, `scheme`, `site_menu`, `menu`, `height` and `class`.
 
+### Shortcodes
+
+| Shortcode | What it shows |
+|---|---|
+| `[ghpages id="3"]` or `[ghpages slug="my-app"]` | The saved page, with its saved settings. Takes `mode`, `blend`, `scheme`, `site_menu`, `menu`, `height` and `class` (see [Shortcode](#shortcode)). |
+| `[integrate_github_pages …]` | The same as `[ghpages]`, under a longer name, for sites where another plugin already uses `ghpages`. |
+| `[ghpages_menu id="3"]` | Only the saved page's section menu, to place it elsewhere (then use `menu="off"` on the embed). |
+
+The HTML snippet `<div data-ghpages="3"></div>` takes the same options as `data-mode`, `data-blend`, `data-scheme`, `data-site-menu` and `data-menu`.
+
 ### Filters
 
 | Filter | Default | Use |
@@ -464,15 +474,46 @@ If the embedded site sends `X-Frame-Options: DENY` or a `Content-Security-Policy
 - `GET /wp-json/igp/v1/embed/<id-or-slug>` returns `{ "html": "…" }`, the same markup the shortcode gives. Optional parameters: `mode`, `blend`, `menu`, `site_menu`. Used by the HTML snippet loader.
 - `GET /wp-json/igp/v1/sources` lists published saved pages (`id`, `title`, `url`) for users who can edit posts. Used by the builder pickers.
 
+### Background jobs
+
+| WP-Cron event | When | What it does |
+|---|---|---|
+| `igp_sync_tick` | Hourly | Refreshes the saved pages whose stored copy is older than the refresh interval, `igp_sync_batch` pages per run. |
+| `igp_sync_one` | Once, right after a saved page is published or changed, or **Sync now** | Refreshes one saved page. |
+
+Deactivating the plugin removes both events.
+
+The Divi 5 Visual Builder loads its module script from `admin-ajax.php?action=igp_divi5_js` (logged-in users only).
+
 ### Messages between the page and the frame
 
 `igp-frame.js` on the WordPress page and `igp-child.js` in the embedded site talk with `postMessage`, using messages whose `type` starts with `igp:` (`igp:ready`, `igp:height`, `igp:anchor`, `igp:theme`, `igp:scheme`, `igp:scrollTo`, `igp:viewport`, `igp:ping`). The light/dark choice made with the button is kept in the visitor's browser under `localStorage` key `igp-scheme`.
 
 ### Data and uninstalling
 
-- Saved pages are a private post type, `igp_source`, with their settings and stored copy in post meta (`_igp_*`). Site-wide settings are in the `igp_settings` option.
-- Mirrored app copies are in `wp-content/uploads/ghpages/`.
+What the plugin stores, all of it about the embedded sites and none of it about visitors:
+
+| Where | Name | What |
+|---|---|---|
+| Post type | `igp_source` | Saved pages (not public, managed by administrators) |
+| Post meta | `_igp_url`, `_igp_mode`, `_igp_scripts`, `_igp_site_nav` and the other `_igp_*` settings | A saved page's settings |
+| Post meta | `_igp_snapshot`, `_igp_snapshot_hash`, `_igp_snapshot_key`, `_igp_last_synced` | The last good stored copy and when it was refreshed |
+| Post meta | `_igp_mirror` | The current Mirrored app copy |
+| Post meta | `_igp_last_success`, `_igp_last_error`, `_igp_last_sync_error`, `_igp_mirror_error` (each with `_time`) | Status shown in the admin |
+| Option | `igp_settings` | Site-wide settings |
+| Option | `igp_cache_version` | Bumped to empty the cache |
+| Options | `igp_lock_*` | Short-lived locks, so two refreshes of one page never run at once |
+| Transients | `igp_*` | Cached embed markup |
+| Files | `wp-content/uploads/ghpages/<id>/` | Mirrored app copies (static files only; PHP is never copied) |
+| Visitor's browser | `localStorage` `igp-scheme`, `sessionStorage` `igp_scheme` | The light/dark choice. No cookies. |
+
 - Deactivating the plugin stops the background job and keeps everything. **Deleting** the plugin from the Plugins screen removes all saved pages, their stored copies, the `uploads/ghpages/` folder and the settings. Your own WordPress pages are kept, so remove the shortcodes, blocks and modules from them first, or the shortcode text will show on the page.
+
+On a multisite network each site keeps its own saved pages and settings. Deleting the plugin from the network removes the data from every site.
+
+### Translations
+
+All text uses the `integrate-github-pages` text domain. The template for translators is [`languages/integrate-github-pages.pot`](../languages/integrate-github-pages.pot); put `integrate-github-pages-<locale>.mo` files in `wp-content/languages/plugins/` (or the plugin's `languages/` folder). To update the template after changing strings, run [`wp i18n make-pot`](https://developer.wordpress.org/cli/commands/i18n/make-pot/) as shown in [CONTRIBUTING](../.github/CONTRIBUTING.md).
 
 ### Security
 
