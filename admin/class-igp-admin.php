@@ -690,6 +690,13 @@ class IGP_Admin {
 	}
 
 	/**
+	 * Markup of the preview's content area (see templates/preview.php).
+	 *
+	 * @var string
+	 */
+	public static $preview_html = '';
+
+	/**
 	 * Front-end preview: the saved page inside the theme's header and footer.
 	 */
 	public static function preview() {
@@ -715,7 +722,7 @@ class IGP_Admin {
 				'mode'  => $mode,
 			)
 		);
-		get_header();
+		ob_start();
 		echo '<div id="main-content"><div class="container" style="padding:40px 0;">';
 		if ( $compare && $source ) {
 			$current_blend = in_array( $blend, IGP_Theme_Bridge::LEVELS, true ) ? $blend : IGP_Embed::blend( $source );
@@ -750,7 +757,16 @@ class IGP_Admin {
 			echo $html;
 		}
 		echo '</div></div>';
-		get_footer();
-		exit;
+		self::$preview_html = (string) ob_get_clean();
+
+		// Printed by a template, so themes that wrap templates (Divi's Theme Builder
+		// headers and footers) render the page as usual. Before Divi's (98).
+		add_filter(
+			'template_include',
+			function () {
+				return IGP_DIR . 'templates/preview.php';
+			},
+			20
+		);
 	}
 }

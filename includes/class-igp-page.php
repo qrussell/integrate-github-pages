@@ -30,8 +30,8 @@ class IGP_Page {
 	 */
 	public static function init() {
 		add_filter( 'theme_page_templates', array( __CLASS__, 'add_template' ) );
-		// Late, so it wins over themes' and builders' own template choice (Divi's Theme Builder included).
-		add_filter( 'template_include', array( __CLASS__, 'template_include' ), 999 );
+		// Before Divi's Theme Builder (98), which then wraps it with its header and footer layouts.
+		add_filter( 'template_include', array( __CLASS__, 'template_include' ), 20 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_action( 'admin_post_igp_create_page', array( __CLASS__, 'create_page' ) );
 	}
@@ -149,6 +149,54 @@ class IGP_Page {
 
 		wp_safe_redirect( get_edit_post_link( $page_id, 'raw' ) );
 		exit;
+	}
+
+	/**
+	 * Print a page: the theme's header, the given content and the theme's footer.
+	 * Classic themes (Divi included) use header.php and footer.php, which Divi's
+	 * Theme Builder replaces with its layouts; block themes use their header and
+	 * footer template parts.
+	 *
+	 * @param string $main Content markup (already escaped).
+	 */
+	public static function document( $main ) {
+		if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() ) {
+			get_header();
+			echo $main; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the caller.
+			get_footer();
+			return;
+		}
+
+		// Render the parts first, so their styles are enqueued before wp_head().
+		ob_start();
+		block_template_part( 'header' );
+		$header = (string) ob_get_clean();
+		ob_start();
+		block_template_part( 'footer' );
+		$footer = (string) ob_get_clean();
+		?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+		<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+		<?php wp_body_open(); ?>
+<div class="wp-site-blocks">
+		<?php
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered by WordPress, and escaped by the caller.
+		echo '<header class="wp-block-template-part">' . $header . '</header>';
+		echo $main;
+		echo '<footer class="wp-block-template-part">' . $footer . '</footer>';
+		// phpcs:enable
+		?>
+</div>
+		<?php wp_footer(); ?>
+</body>
+</html>
+		<?php
 	}
 
 	/**

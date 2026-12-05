@@ -51,6 +51,12 @@ class IGP_Embed {
 	 */
 	public static function render( $key, array $overrides = array() ) {
 		$source = IGP_Sources::get( $key );
+		if ( ! $source && is_numeric( $key ) && 'trash' === get_post_status( (int) $key ) && IGP_Sources::POST_TYPE === get_post_type( (int) $key ) ) {
+			return self::notice(
+				/* translators: %s: id given to the shortcode or module. */
+				sprintf( __( 'Saved page %s is in the Trash. Restore it, or change the id in the shortcode, block or module.', 'integrate-github-pages' ), (string) $key )
+			);
+		}
 		if ( ! $source ) {
 			return self::notice(
 				/* translators: %s: id or slug given to the shortcode or module. */
