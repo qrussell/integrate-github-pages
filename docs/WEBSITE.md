@@ -1,10 +1,12 @@
 # Project website
 
-The project website is a static page in this `docs/` folder, built for GitHub Pages. Once Pages is turned on (below), it is served at **https://qrussell.github.io/integrate-github-pages/**. No custom domain is set up yet.
+The project website is a static page in this `docs/` folder, built for GitHub Pages. The site is served at **https://ghpages.cielocloud.org/** (custom domain; the GitHub address
+https://qrussell.github.io/integrate-github-pages/ redirects there once Pages is turned on, below).
 
 | File | What it is |
 |---|---|
 | `docs/index.html` | The whole site in one file: hero, features, engines, resilience, section menu, builders, light and dark mode, get started, FAQ. Styles and scripts are inline. |
+| `docs/CNAME` | The custom domain, `ghpages.cielocloud.org` (see below) |
 | `docs/.nojekyll` | Tells GitHub Pages to serve the files as they are, without Jekyll |
 | `docs/USER_GUIDE.md`, `docs/RELEASING.md`, `docs/WEBSITE.md` | Documentation. GitHub Pages serves them too, but the site doesn't link to them as pages. |
 
@@ -22,13 +24,17 @@ GitLab is the primary repository and push-mirrors to GitHub, so the site reaches
 
 Every later push to `main` (including the mirror push from GitLab) republishes the site automatically. Nothing needs to be changed or merged on GitHub itself, which keeps the mirror in step.
 
-### Custom domain (optional)
+### Custom domain
 
-To serve the site on a domain of your own, for example `igp.example.org`:
+The site uses `ghpages.cielocloud.org`:
 
-1. At the DNS provider, add a `CNAME` record for `igp` that points to `qrussell.github.io`.
-2. On GitHub, enter the domain under **Settings → Pages → Custom domain** and tick **Enforce HTTPS**.
-3. Add `docs/CNAME` in GitLab, holding just the domain, through a merge request. **Keep this file.** GitHub stores the custom domain in it, and the mirror push replaces GitHub's `main` with GitLab's, so if the file is missing from GitLab, every merge removes the domain from the site.
+1. At the DNS provider, a `CNAME` record for `ghpages` points to `qrussell.github.io`.
+2. **Settings → Pages → Custom domain** on GitHub is `ghpages.cielocloud.org`, with
+   **Enforce HTTPS** ticked.
+3. `docs/CNAME` in GitLab holds just the domain. **Keep this file.** GitHub stores the custom
+   domain in that file, and the mirror push replaces GitHub's `main` with GitLab's, so if the
+   file is missing from GitLab, every merge removes the domain from the site. If you ever change
+   the domain on GitHub, make the same change to `docs/CNAME` through a merge request.
 
 ## Preview locally
 

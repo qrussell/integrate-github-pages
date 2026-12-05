@@ -13,6 +13,7 @@ It was built for people who keep their apps and plugins on GitHub, each with its
 
 ---
 
+🌐 **Website: [ghpages.cielocloud.org](https://ghpages.cielocloud.org/)**  
 📖 **New to the plugin? Read the [User Guide](docs/USER_GUIDE.md).**  
 📝 **What changed in each version: [Changelog](CHANGELOG.md) · [Releases](https://github.com/qrussell/integrate-github-pages/releases)**
 
