@@ -88,7 +88,14 @@ class IGP_Embed {
 			$source['hide_chrome'] = 'show' !== $overrides['site_menu'];
 		}
 		$source = self::site_nav( $source );
-		$source['blend'] = self::blend( $source );
+		if ( isset( $overrides['scheme'] ) && array_key_exists( $overrides['scheme'], IGP_Settings::color_schemes() ) ) {
+			$source['color_scheme'] = $overrides['scheme'];
+		}
+		$source['color_scheme'] = self::scheme( $source );
+		$source['blend']        = self::blend( $source );
+		if ( 'toggle' === $source['color_scheme'] && ! has_action( 'wp_footer', array( __CLASS__, 'scheme_toggle' ) ) ) {
+			add_action( 'wp_footer', array( __CLASS__, 'scheme_toggle' ) );
+		}
 		$extra_class     = isset( $overrides['class'] ) ? sanitize_html_class( $overrides['class'] ) : '';
 
 		self::enqueue_assets();
@@ -135,6 +142,32 @@ class IGP_Embed {
 		}
 
 		return self::inline( $source, $data, $extra_class );
+	}
+
+	/**
+	 * The light/dark choice of a saved page ('default' resolves to the site-wide one).
+	 *
+	 * @param array $source Saved page settings.
+	 * @return string site|auto|toggle|light|dark
+	 */
+	public static function scheme( array $source ) {
+		$scheme = isset( $source['color_scheme'] ) ? $source['color_scheme'] : 'default';
+		if ( ! array_key_exists( $scheme, IGP_Settings::color_schemes() ) ) {
+			$settings = IGP_Settings::get();
+			$scheme   = $settings['color_scheme'];
+		}
+		return array_key_exists( $scheme, IGP_Settings::color_schemes() ) ? $scheme : 'site';
+	}
+
+	/**
+	 * The light/dark button (once per page, for embeds set to "toggle"). The
+	 * visitor's choice is remembered in their browser (assets/js/igp-frame.js).
+	 */
+	public static function scheme_toggle() {
+		printf(
+			'<button type="button" class="igp-scheme-toggle" aria-label="%1$s" title="%1$s"><span class="igp-scheme-toggle__icon" aria-hidden="true"></span></button>' . "\n",
+			esc_attr__( 'Switch between light and dark mode', 'integrate-github-pages' )
+		);
 	}
 
 	/**
@@ -363,9 +396,11 @@ class IGP_Embed {
 	 */
 	private static function wrapper_attrs( array $source, $classes ) {
 		$style = self::bridge_style();
+		$scheme = isset( $source['color_scheme'] ) ? $source['color_scheme'] : 'site';
 		return 'class="' . esc_attr( trim( preg_replace( '/\s+/', ' ', $classes ) ) ) . '"'
 			. ' data-igp-source="' . (int) $source['id'] . '"'
 			. ' data-igp-blend="' . esc_attr( $source['blend'] ) . '"'
+			. ( 'site' !== $scheme ? ' data-igp-scheme-mode="' . esc_attr( $scheme ) . '"' : '' )
 			. ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' );
 	}
 
@@ -625,6 +660,8 @@ class IGP_Embed {
 			array(
 				'igp_hide_chrome' => $source['hide_chrome'] ? '1' : '0',
 				'igp_site_nav'    => $section ? '1' : '0',
+				// Light/dark mode: igp-child.js applies it before the page shows.
+				'igp_scheme'      => isset( $source['color_scheme'] ) && 'site' !== $source['color_scheme'] ? $source['color_scheme'] : false,
 			),
 			$url
 		);

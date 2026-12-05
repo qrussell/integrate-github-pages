@@ -31,6 +31,7 @@
 		}
 		if ( data && data.type === 'igp:ready' ) {
 			sendTheme( event.source );
+			applySchemes();
 			return;
 		}
 		if ( data && data.type === 'igp:anchor' ) {
@@ -155,6 +156,86 @@
 			}, '*' );
 		}
 	}
+
+	/* Light and dark mode ------------------------------------------------ */
+
+	// Embeds with data-igp-scheme-mode: auto (the visitor's device), toggle (the
+	// device, or the visitor's own choice from the button), light or dark. The
+	// embedded site is told the mode (igp-child.js sets class "dark" or "light",
+	// data-theme and color-scheme on its <html>).
+	var schemeQuery = window.matchMedia ? window.matchMedia( '(prefers-color-scheme: dark)' ) : null;
+
+	function storedScheme() {
+		try {
+			return window.localStorage.getItem( 'igp-scheme' ) || '';
+		} catch ( e ) {
+			return '';
+		}
+	}
+
+	function schemeFor( mode ) {
+		if ( mode === 'light' || mode === 'dark' ) {
+			return mode;
+		}
+		var stored = mode === 'toggle' ? storedScheme() : '';
+		if ( stored === 'light' || stored === 'dark' ) {
+			return stored;
+		}
+		return schemeQuery && schemeQuery.matches ? 'dark' : 'light';
+	}
+
+	function markScheme( el, scheme ) {
+		el.setAttribute( 'data-igp-scheme', scheme );
+		el.classList.toggle( 'dark', scheme === 'dark' );
+		el.classList.toggle( 'light', scheme === 'light' );
+		el.style.colorScheme = scheme;
+	}
+
+	function applySchemes() {
+		var list = document.querySelectorAll( '.igp-embed[data-igp-scheme-mode]' );
+		var toggled = '';
+		for ( var i = 0; i < list.length; i++ ) {
+			var mode = list[ i ].getAttribute( 'data-igp-scheme-mode' );
+			var scheme = schemeFor( mode );
+			markScheme( list[ i ], scheme );
+			var root = list[ i ].shadowRoot ? list[ i ].shadowRoot.querySelector( '.igp-root' ) : null;
+			if ( root ) {
+				markScheme( root, scheme );
+			}
+			var frame = list[ i ].querySelector( 'iframe.igp-frame' );
+			if ( frame && frame.contentWindow ) {
+				try {
+					frame.contentWindow.postMessage( { type: 'igp:scheme', scheme: scheme }, '*' );
+				} catch ( e ) {}
+			}
+			if ( mode === 'toggle' ) {
+				toggled = scheme;
+			}
+		}
+		if ( toggled ) {
+			document.documentElement.setAttribute( 'data-igp-scheme', toggled );
+		}
+	}
+
+	if ( schemeQuery ) {
+		if ( schemeQuery.addEventListener ) {
+			schemeQuery.addEventListener( 'change', applySchemes );
+		} else if ( schemeQuery.addListener ) {
+			schemeQuery.addListener( applySchemes );
+		}
+	}
+
+	document.addEventListener( 'click', function ( e ) {
+		var button = e.target.closest ? e.target.closest( '.igp-scheme-toggle' ) : null;
+		if ( ! button ) {
+			return;
+		}
+		var next = document.documentElement.getAttribute( 'data-igp-scheme' ) === 'dark' ? 'light' : 'dark';
+		try {
+			window.localStorage.setItem( 'igp-scheme', next );
+		} catch ( err ) {}
+		applySchemes();
+	} );
 
 	/* Section menu ------------------------------------------------------ */
 
@@ -411,6 +492,7 @@
 	// Called after embeds are added to the page later (snippet loader, builders).
 	window.igpRefresh = function () {
 		fillWindow();
+		applySchemes();
 		attachShadows();
 		applyTheme();
 		placeSticky();
@@ -436,6 +518,7 @@
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
 			fillWindow();
+			applySchemes();
 			attachShadows();
 			applyTheme();
 			placeSticky();
@@ -443,6 +526,7 @@
 		} );
 	} else {
 		fillWindow();
+		applySchemes();
 		attachShadows();
 		applyTheme();
 		placeSticky();

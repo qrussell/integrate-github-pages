@@ -371,7 +371,7 @@ class IGP_Mirror {
 				return $abs; // Not copied: load it from the original site.
 			};
 			$body = $info['html']
-				? IGP_Mirror_Rewriter::add_script( IGP_Mirror_Rewriter::walk_html( $body, $info['url'], $rewrite ), $child )
+				? IGP_Mirror_Rewriter::add_head_script( IGP_Mirror_Rewriter::add_script( IGP_Mirror_Rewriter::walk_html( $body, $info['url'], $rewrite ), $child ), IGP_Mirror_Rewriter::SCHEME_SCRIPT )
 				: IGP_Mirror_Rewriter::walk_css( $body, $info['url'], $rewrite );
 			file_put_contents( $path, $body ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		}

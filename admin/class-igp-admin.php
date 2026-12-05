@@ -143,6 +143,24 @@ class IGP_Admin {
 				</td>
 			</tr>
 			<tr>
+				<th scope="row"><label for="igp_color_scheme"><?php esc_html_e( 'Light and dark mode', 'integrate-github-pages' ); ?></label></th>
+				<td>
+					<select id="igp_color_scheme" name="igp[color_scheme]">
+						<option value="default" <?php selected( 'default', $v['color_scheme'] ); ?>>
+							<?php
+							$igp_schemes = IGP_Settings::color_schemes();
+							/* translators: %s: the choice on the Settings page. */
+							echo esc_html( sprintf( __( 'Default (%s)', 'integrate-github-pages' ), $igp_schemes[ IGP_Settings::get()['color_scheme'] ] ) );
+							?>
+						</option>
+						<?php foreach ( $igp_schemes as $key => $label ) : ?>
+							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $v['color_scheme'] ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'For sites that have both a light and a dark look. The plugin tells the site which to show: class "dark" or "light", data-theme and color-scheme on its <html> element (Tailwind: darkMode: \'class\'). Works with the Mirrored app and Seamless iframe engines; the button remembers each visitor\'s choice.', 'integrate-github-pages' ); ?></p>
+				</td>
+			</tr>
+			<tr>
 				<th scope="row"><?php esc_html_e( 'The site\'s own menu', 'integrate-github-pages' ); ?></th>
 				<td>
 					<fieldset>
@@ -642,6 +660,21 @@ class IGP_Admin {
 					<?php endforeach; ?>
 				</table>
 				<p class="description"><?php esc_html_e( 'Leave these empty to use the values your theme shows on the page (read automatically). Fill one in to fix it, for example when the theme\'s own value doesn\'t suit the embedded pages.', 'integrate-github-pages' ); ?></p>
+
+				<h2><?php esc_html_e( 'Light and dark mode', 'integrate-github-pages' ); ?></h2>
+				<p><?php esc_html_e( 'For every saved page set to "Default". Only sites that have both a light and a dark look can switch.', 'integrate-github-pages' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Default', 'integrate-github-pages' ); ?></th>
+						<td>
+							<fieldset>
+								<?php foreach ( IGP_Settings::color_schemes() as $key => $label ) : ?>
+									<label><input type="radio" name="<?php echo esc_attr( IGP_Settings::OPTION ); ?>[color_scheme]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $key, $s['color_scheme'] ); ?>> <?php echo esc_html( $label ); ?></label><br>
+								<?php endforeach; ?>
+							</fieldset>
+						</td>
+					</tr>
+				</table>
 
 				<h2><?php esc_html_e( 'Default section menu style', 'integrate-github-pages' ); ?></h2>
 				<p><?php esc_html_e( 'Used by every saved page set to "Default". Each saved page can choose a different style.', 'integrate-github-pages' ); ?></p>

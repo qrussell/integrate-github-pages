@@ -78,4 +78,10 @@ class MirrorRewriterTest extends TestCase {
 		$this->assertSame( '<body>x<script src="c.js" defer></script></body>', IGP_Mirror_Rewriter::add_script( '<body>x</body>', 'c.js' ) );
 		$this->assertSame( '<p>x</p><script src="c.js" defer></script>', IGP_Mirror_Rewriter::add_script( '<p>x</p>', 'c.js' ) );
 	}
+
+	public function test_add_head_script() {
+		$out = IGP_Mirror_Rewriter::add_head_script( '<html><head><title>x</title></head><body></body></html>', 'var a=1;' );
+		$this->assertSame( '<html><head><script data-igp-head>var a=1;</script><title>x</title></head><body></body></html>', $out );
+		$this->assertSame( $out, IGP_Mirror_Rewriter::add_head_script( $out, 'var a=1;' ) );
+	}
 }

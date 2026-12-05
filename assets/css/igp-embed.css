@@ -3,6 +3,11 @@
 
 .igp-embed {
 	max-width: 100%;
+	/* Keeps anything inside the embed (the site's own sticky menu, high z-index
+	   layers) below the theme's header and its dropdown menus. */
+	position: relative;
+	z-index: 0;
+	isolation: isolate;
 }
 
 .igp-embed--inline img,
@@ -33,7 +38,7 @@
 .igp-subnav--sticky {
 	position: sticky;
 	top: var(--igp-sticky-top, 0px);
-	z-index: 50;
+	z-index: 2; /* Above the page, below the theme header's dropdown menus (Divi: 3). */
 	background: var(--igp-menu-bg, #fff);
 }
 
@@ -269,6 +274,7 @@ body.igp-full-width {
 .igp-page--full {
 	display: block;
 	position: relative;
+	z-index: 0;
 	width: 100vw;
 	max-width: 100vw;
 	margin: 0 calc(50% - 50vw);
@@ -287,4 +293,52 @@ body.igp-full-width {
 
 .igp-page--full .igp-embed {
 	margin: 0;
+}
+
+/* Light/dark button (embeds set to "toggle") */
+.igp-scheme-toggle {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 99990;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 50%;
+	background: var(--igp-toggle-bg, #fff);
+	color: var(--igp-toggle-fg, #1d2327);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.igp-scheme-toggle:hover,
+.igp-scheme-toggle:focus-visible {
+	transform: scale(1.06);
+}
+
+html[data-igp-scheme="dark"] .igp-scheme-toggle {
+	--igp-toggle-bg: #1e2029;
+	--igp-toggle-fg: #f5f5f5;
+}
+
+/* Sun in dark mode (switch to light), moon in light mode (switch to dark). */
+.igp-scheme-toggle__icon {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	box-shadow: inset -6px -4px 0 0 currentColor;
+	transform: rotate(-20deg);
+}
+
+html[data-igp-scheme="dark"] .igp-scheme-toggle__icon {
+	box-shadow: 0 0 0 2px currentColor, 0 0 0 5px transparent;
+	background: currentColor;
+	width: 12px;
+	height: 12px;
+	transform: none;
 }

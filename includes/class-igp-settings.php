@@ -31,6 +31,7 @@ class IGP_Settings {
 				'menu_accent'   => '',
 				'menu_bg'       => '',
 				'menu_align'    => 'left',
+				'color_scheme'  => 'site',
 				'default_blend' => 'balanced',
 				'bridge_font'         => '',
 				'bridge_heading_font' => '',
@@ -56,6 +57,7 @@ class IGP_Settings {
 			'menu_style'    => isset( $input['menu_style'] ) && in_array( $input['menu_style'], array_keys( self::menu_styles() ), true ) ? $input['menu_style'] : 'theme',
 			'menu_accent'   => isset( $input['menu_accent'] ) ? (string) sanitize_hex_color( $input['menu_accent'] ) : '',
 			'menu_bg'       => isset( $input['menu_bg'] ) ? (string) sanitize_hex_color( $input['menu_bg'] ) : '',
+			'color_scheme'  => isset( $input['color_scheme'] ) && array_key_exists( $input['color_scheme'], self::color_schemes() ) ? $input['color_scheme'] : 'site',
 			'menu_align'    => isset( $input['menu_align'] ) && array_key_exists( $input['menu_align'], self::menu_aligns() ) ? $input['menu_align'] : 'left',
 			'default_blend' => isset( $input['default_blend'] ) && in_array( $input['default_blend'], IGP_Theme_Bridge::LEVELS, true ) ? $input['default_blend'] : 'balanced',
 		);
@@ -115,6 +117,21 @@ class IGP_Settings {
 			'outline'   => __( 'Outline: outlined buttons', 'integrate-github-pages' ),
 			'segmented' => __( 'Segmented: joined buttons, like a switch', 'integrate-github-pages' ),
 			'bar'       => __( 'Bar: a solid bar in the accent colour with light links', 'integrate-github-pages' ),
+		);
+	}
+
+	/**
+	 * Light and dark mode choices.
+	 *
+	 * @return array Key => label.
+	 */
+	public static function color_schemes() {
+		return array(
+			'site'   => __( 'As the site designs it (no switching)', 'integrate-github-pages' ),
+			'auto'   => __( 'Follow the visitor\'s device (light or dark)', 'integrate-github-pages' ),
+			'toggle' => __( 'Follow the visitor\'s device, with a light/dark button on the page', 'integrate-github-pages' ),
+			'light'  => __( 'Always light', 'integrate-github-pages' ),
+			'dark'   => __( 'Always dark', 'integrate-github-pages' ),
 		);
 	}
 

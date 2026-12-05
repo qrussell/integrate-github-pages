@@ -51,6 +51,7 @@ class IGP_Shortcode {
 				'class'  => '',
 				'menu'   => '',
 				'site_menu' => '',
+				'scheme'    => '',
 				0        => '',
 			),
 			is_array( $atts ) ? $atts : array(),
@@ -71,6 +72,7 @@ class IGP_Shortcode {
 				'class'  => $atts['class'],
 				'menu'   => $atts['menu'],
 				'site_menu' => $atts['site_menu'],
+				'scheme'    => $atts['scheme'],
 			)
 		);
 	}

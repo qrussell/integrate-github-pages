@@ -312,6 +312,31 @@ class IGP_Mirror_Rewriter {
 	}
 
 	/**
+	 * Inline script for the head of copied pages: sets light or dark mode before
+	 * the page shows (igp-child.js then keeps it in step with the WordPress page).
+	 */
+	const SCHEME_SCRIPT = '(function(){try{var m=/[?&]igp_scheme=(auto|toggle|light|dark)(&|$)/.exec(location.search),s=sessionStorage,v=m?m[1]:s.getItem("igp_scheme")||"";if(m){s.setItem("igp_scheme",v);}if(!v||window.parent===window){return;}var c=v;if(v==="auto"||v==="toggle"){var t=v==="toggle"?localStorage.getItem("igp-scheme"):"";c=t==="light"||t==="dark"?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}var r=document.documentElement;r.classList.add(c);r.classList.remove(c==="dark"?"light":"dark");r.setAttribute("data-theme",c);r.setAttribute("data-color-scheme",c);r.style.colorScheme=c;}catch(e){}})();';
+
+	/**
+	 * Add an inline script at the start of a page's <head>, once.
+	 *
+	 * @param string $html HTML.
+	 * @param string $js   Script.
+	 * @return string
+	 */
+	public static function add_head_script( $html, $js ) {
+		if ( false !== strpos( $html, 'data-igp-head' ) ) {
+			return $html;
+		}
+		$tag = '<script data-igp-head>' . str_ireplace( '</script', '<\/script', $js ) . '</script>';
+		if ( preg_match( '/<head\b[^>]*>/i', $html, $m, PREG_OFFSET_CAPTURE ) ) {
+			$at = $m[0][1] + strlen( $m[0][0] );
+			return substr( $html, 0, $at ) . $tag . substr( $html, $at );
+		}
+		return $tag . $html;
+	}
+
+	/**
 	 * Add a script tag before </body> (or at the end) of a page, once.
 	 *
 	 * @param string $html HTML.

@@ -37,6 +37,7 @@ class IGP_Sources {
 			'menu_style'    => 'default', // default (the Settings page's choice) | theme | pills | tabs.
 			'menu_accent'   => '',      // '' = the Settings page's colour.
 			'menu_align'    => 'default', // default | left | center | right.
+			'color_scheme'  => 'default', // default | site | auto | toggle | light | dark.
 			'site_nav'      => 'hide',  // The site's own menu bar: hide | show | section (kept as the section menu).
 			'styles'        => 'scoped',  // scoped | none.
 			'scripts'       => false,     // Trust the site's scripts (Blended inline, Mirrored app).
@@ -172,6 +173,7 @@ class IGP_Sources {
 			'menu_style'    => 'default',
 			'menu_accent'   => '',
 			'menu_align'    => 'default',
+			'color_scheme'  => 'default',
 			'site_nav'      => 'hide',
 			'styles'        => 'scoped',
 			'scripts'       => false,
@@ -208,6 +210,8 @@ class IGP_Sources {
 		$out['blend']         = in_array( $blend, IGP_Theme_Bridge::LEVELS, true ) ? $blend : 'default';
 		$out['selector']      = self::sanitize_selector_list( isset( $input['selector'] ) ? $input['selector'] : '' );
 		$out['exclude']       = self::sanitize_selector_list( isset( $input['exclude'] ) ? $input['exclude'] : '' );
+		$scheme               = isset( $input['color_scheme'] ) ? (string) $input['color_scheme'] : 'default';
+		$out['color_scheme']  = 'default' === $scheme || array_key_exists( $scheme, IGP_Settings::color_schemes() ) ? $scheme : 'default';
 		$nav                  = isset( $input['site_nav'] ) ? (string) $input['site_nav'] : 'hide';
 		$out['site_nav']      = in_array( $nav, array( 'hide', 'show', 'section' ), true ) ? $nav : 'hide';
 		$out['hide_chrome']   = 'show' !== $out['site_nav'];

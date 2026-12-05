@@ -82,6 +82,46 @@
 		}
 	}
 	var hide = option( 'igp_hide_chrome' );
+
+	/* Light and dark mode: the WordPress page says which (igp_scheme=auto|toggle|
+	   light|dark in the address, then igp:scheme messages). Sites style both
+	   with html.dark / html.light, [data-theme], or Tailwind's darkMode: 'class';
+	   site scripts can listen for the "igp:scheme" event on window. */
+	function applyScheme( scheme ) {
+		if ( scheme !== 'light' && scheme !== 'dark' ) {
+			return;
+		}
+		var root = document.documentElement;
+		if ( root.getAttribute( 'data-theme' ) === scheme && root.classList.contains( scheme ) ) {
+			return;
+		}
+		root.classList.toggle( 'dark', scheme === 'dark' );
+		root.classList.toggle( 'light', scheme === 'light' );
+		root.setAttribute( 'data-theme', scheme );
+		root.setAttribute( 'data-color-scheme', scheme );
+		root.style.colorScheme = scheme;
+		try {
+			window.dispatchEvent( new CustomEvent( 'igp:scheme', { detail: { scheme: scheme } } ) );
+		} catch ( e ) {}
+	}
+	var schemeParam = /[?&]igp_scheme=(auto|toggle|light|dark)(&|$)/.exec( window.location.search );
+	var schemeMode = schemeParam ? schemeParam[ 1 ] : '';
+	try {
+		if ( schemeMode ) {
+			window.sessionStorage.setItem( 'igp_scheme', schemeMode );
+		} else {
+			schemeMode = window.sessionStorage.getItem( 'igp_scheme' ) || '';
+		}
+	} catch ( e ) {}
+	if ( schemeMode === 'light' || schemeMode === 'dark' ) {
+		applyScheme( schemeMode );
+	} else if ( schemeMode ) {
+		var chosen = '';
+		try {
+			chosen = schemeMode === 'toggle' ? window.localStorage.getItem( 'igp-scheme' ) || '' : '';
+		} catch ( e ) {}
+		applyScheme( chosen === 'light' || chosen === 'dark' ? chosen : ( window.matchMedia && window.matchMedia( '(prefers-color-scheme: dark)' ).matches ? 'dark' : 'light' ) );
+	}
 	var keepNav = hide && option( 'igp_site_nav' );
 	if ( hide ) {
 		if ( document.readyState === 'loading' ) {
@@ -240,6 +280,9 @@
 		}
 		if ( event.data.type === 'igp:ping' ) {
 			report( true );
+		}
+		if ( event.data.type === 'igp:scheme' ) {
+			applyScheme( event.data.scheme );
 		}
 		if ( event.data.type === 'igp:theme' && ! theme ) {
 			var data = event.data;
