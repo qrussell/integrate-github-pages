@@ -25,3 +25,4 @@ First version, in development.
 - **Works in any builder.** A native Divi 5 module, a Divi 4 module (converted automatically by Divi 5), a block for the block editor, an Elementor widget and a classic widget.
 - **HTML snippet for builders without shortcodes:** `<div data-ghpages="3"></div>`.
 - `igp_render()` for theme templates, and a REST endpoint (`/wp-json/igp/v1/embed/3`).
+- **Documentation.** A readme, a user guide covering every setting and shortcode option, a guide to the project website, and contributing, security and issue templates for the GitHub repository.
