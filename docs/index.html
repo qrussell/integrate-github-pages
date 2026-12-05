@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark" style="color-scheme: dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrate GitHub Pages: embed GitHub Pages, or any website, in WordPress</title>
+    <meta name="description" content="A WordPress plugin that puts your GitHub Pages sites, or any website, on WordPress pages: shortcode, block, Divi, Elementor. Blends with your theme, cached in the background, never shows visitors an error.">
+    <meta name="theme-color" content="#0b0d14">
+    <meta property="og:title" content="Integrate GitHub Pages for WordPress">
+    <meta property="og:description" content="Embed GitHub Pages, or any website, seamlessly in WordPress.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7bff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M22 20h20v6H28v12h8v-5h-5v-5h11v16H22z' fill='%23fff'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        /* Light and dark mode. Dark is the default. The Integrate GitHub Pages
+           plugin can choose through ?igp_scheme= / ?theme=, an {type:'igp:scheme'}
+           message from the parent page, or the window "igp:scheme" event. */
+        (function () {
+            var root = document.documentElement;
+            function apply(s) {
+                if (s !== 'light' && s !== 'dark') { return; }
+                root.classList.toggle('dark', s === 'dark');
+                root.classList.toggle('light', s === 'light');
+                root.setAttribute('data-theme', s);
+                root.style.colorScheme = s;
+                var m = document.querySelector('meta[name="theme-color"]');
+                if (m) { m.setAttribute('content', s === 'light' ? '#f7f7fb' : '#0b0d14'); }
+            }
+            window.gpApplyScheme = apply;
+            var q = /[?&](?:theme|igp_scheme)=(light|dark)(?:&|$)/.exec(location.search);
+            var saved = null;
+            try { saved = localStorage.getItem('gp-scheme'); } catch (e) {}
+            apply(q ? q[1] : (saved || 'dark'));
+            window.addEventListener('message', function (e) {
+                if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') { apply(e.data.scheme); }
+            });
+            window.addEventListener('igp:scheme', function (e) {
+                if (e.detail && e.detail.scheme) { apply(e.detail.scheme); }
+            });
+            if (window.parent !== window) { root.classList.add('gp-embedded'); }
+        })();
+    </script>
+
+    <style>
+        /* ---------- Tokens: dark (default) ---------- */
+        :root {
+            --gp-accent: var(--igp-accent, #8b7bff);
+            --gp-accent-2: #22d3ee;
+            --gp-accent-3: #f472b6;
+            --gp-bg: #0b0d14;
+            --gp-bg-2: #11141f;
+            --gp-surface: #151926;
+            --gp-surface-2: #1b2031;
+            --gp-border: rgba(255, 255, 255, .09);
+            --gp-border-strong: rgba(255, 255, 255, .16);
+            --gp-text: #e8eaf3;
+            --gp-muted: #9aa2bb;
+            --gp-faint: #6b7390;
+            --gp-code-bg: #0e111b;
+            --gp-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+            --gp-glow: rgba(139, 123, 255, .35);
+            --gp-ok: #34d399;
+            --gp-warn: #fbbf24;
+            --gp-bad: #f87171;
+            --gp-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --gp-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --gp-radius: 16px;
+        }
+        /* ---------- Tokens: light ---------- */
+        html.light, html[data-theme="light"] {
+            --gp-accent: var(--igp-accent, #6a55f5);
+            --gp-accent-2: #0891b2;
+            --gp-accent-3: #db2777;
+            --gp-bg: #f7f7fb;
+            --gp-bg-2: #eef0f7;
+            --gp-surface: #ffffff;
+            --gp-surface-2: #f3f4fa;
+            --gp-border: rgba(20, 24, 40, .09);
+            --gp-border-strong: rgba(20, 24, 40, .16);
+            --gp-text: #151826;
+            --gp-muted: #545b75;
+            --gp-faint: #7b819a;
+            --gp-code-bg: #10131d;
+            --gp-shadow: 0 18px 50px rgba(30, 34, 60, .12);
+            --gp-glow: rgba(106, 85, 245, .22);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--gp-bg);
+            color: var(--gp-text);
+            font-family: var(--gp-font);
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        a { color: inherit; }
+        img, svg { max-width: 100%; }
+        code, pre, kbd { font-family: var(--gp-mono); }
+        .gp-wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+        .gp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        /* ---------- Header / section menu ---------- */
+        .gp-header {
+            position: sticky; top: 0; z-index: 50;
+            backdrop-filter: saturate(160%) blur(14px);
+            -webkit-backdrop-filter: saturate(160%) blur(14px);
+            background: color-mix(in srgb, var(--gp-bg) 78%, transparent);
+            border-bottom: 1px solid var(--gp-border);
+        }
+        .gp-header .gp-wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+        .gp-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
+        .gp-logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(135deg, var(--gp-accent), var(--gp-accent-2)); box-shadow: 0 6px 18px var(--gp-glow); }
+        .gp-logo svg { width: 18px; height: 18px; }
+        .gp-nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+        .gp-nav::-webkit-scrollbar { display: none; }
+        .gp-nav a { padding: 7px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--gp-muted); text-decoration: none; white-space: nowrap; transition: color .2s, background .2s; }
+        .gp-nav a:hover, .gp-nav a.is-active { color: var(--gp-text); background: var(--gp-surface-2); }
+        .gp-actions { display: flex; align-items: center; gap: 8px; }
+        .gp-icon-btn { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--gp-border); background: var(--gp-surface); color: var(--gp-text); cursor: pointer; }
+        .gp-icon-btn svg { width: 18px; height: 18px; }
+        html.dark .gp-sun, html.light .gp-moon { display: none; }
+        html.gp-embedded .gp-theme-toggle { display: none; }
+
+        /* ---------- Buttons, chips ---------- */
+        .gp-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, background .2s; font-family: inherit; }
+        .gp-btn:hover { transform: translateY(-1px); }
+        .gp-btn-primary { color: #fff; background: linear-gradient(135deg, var(--gp-accent), color-mix(in srgb, var(--gp-accent) 55%, var(--gp-accent-2))); box-shadow: 0 10px 30px var(--gp-glow); }
+        .gp-btn-ghost { color: var(--gp-text); background: var(--gp-surface); border-color: var(--gp-border-strong); }
+        .gp-btn svg { width: 18px; height: 18px; }
+        .gp-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--gp-muted); background: var(--gp-surface); border: 1px solid var(--gp-border); }
+        .gp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gp-ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gp-ok) 20%, transparent); }
+        .gp-seg { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--gp-surface-2); border: 1px solid var(--gp-border); gap: 2px; flex-wrap: wrap; }
+        .gp-seg button { border: 0; background: transparent; color: var(--gp-muted); font: 500 13px/1 var(--gp-font); padding: 8px 12px; border-radius: 9px; cursor: pointer; transition: background .2s, color .2s; }
+        .gp-seg button[aria-pressed="true"] { background: var(--gp-surface); color: var(--gp-text); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+
+        /* ---------- Hero ---------- */
+        .gp-hero { position: relative; padding: 84px 0 72px; overflow: hidden; }
+        .gp-hero::before {
+            content: ""; position: absolute; inset: -200px -10% auto; height: 760px; pointer-events: none;
+            background:
+                radial-gradient(600px 300px at 20% 30%, color-mix(in srgb, var(--gp-accent) 30%, transparent), transparent 70%),
+                radial-gradient(500px 280px at 80% 20%, color-mix(in srgb, var(--gp-accent-2) 22%, transparent), transparent 70%),
+                radial-gradient(400px 240px at 60% 70%, color-mix(in srgb, var(--gp-accent-3) 14%, transparent), transparent 70%);
+            filter: blur(10px);
+        }
+        .gp-hero::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+            background-image: linear-gradient(var(--gp-border) 1px, transparent 1px), linear-gradient(90deg, var(--gp-border) 1px, transparent 1px);
+            background-size: 48px 48px;
+            -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+            mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+        }
+        .gp-hero .gp-wrap { position: relative; z-index: 1; }
+        .gp-hero-grid { display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; }
+        .gp-eyebrow { font: 600 12px/1 var(--gp-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gp-accent); }
+        .gp-hero h1 { font-size: clamp(40px, 5.6vw, 66px); line-height: 1.03; letter-spacing: -.035em; margin: 18px 0 18px; font-weight: 800; }
+        .gp-grad { background: linear-gradient(100deg, var(--gp-accent) 0%, var(--gp-accent-2) 55%, var(--gp-accent-3) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .gp-tagline { font-size: clamp(19px, 2vw, 23px); font-weight: 600; margin: 0 0 14px; letter-spacing: -.01em; }
+        .gp-lede { font-size: 17px; color: var(--gp-muted); margin: 0 0 28px; max-width: 560px; }
+        .gp-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+        .gp-hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+        /* Hero demo: a WordPress page with an embedded site */
+        .gp-demo { position: relative; }
+        .gp-demo-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .gp-demo-label { font: 600 11px/1 var(--gp-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gp-faint); margin-right: 8px; }
+        .gp-browser { border-radius: 18px; background: var(--gp-surface); border: 1px solid var(--gp-border-strong); box-shadow: var(--gp-shadow), 0 0 0 1px rgba(255,255,255,.02) inset; overflow: hidden; }
+        .gp-browser-bar { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--gp-border); background: var(--gp-surface-2); }
+        .gp-lights { display: flex; gap: 6px; }
+        .gp-lights i { width: 11px; height: 11px; border-radius: 50%; background: #f87171; }
+        .gp-lights i:nth-child(2) { background: #fbbf24; }
+        .gp-lights i:nth-child(3) { background: #34d399; }
+        .gp-url { flex: 1; font: 12px/1 var(--gp-mono); color: var(--gp-muted); background: var(--gp-bg); border: 1px solid var(--gp-border); border-radius: 8px; padding: 7px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gp-url b { color: var(--gp-text); font-weight: 500; }
+
+        /* The pretend WordPress theme */
+        .wp-page { --wp-font: Georgia, "Times New Roman", serif; --wp-head: #1f2937; --wp-link: #0f766e; --wp-bg: #fffdf8; background: var(--wp-bg); color: #374151; font-family: var(--wp-font); }
+        .wp-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #134e4a; color: #ecfeff; font-size: 13px; }
+        .wp-head strong { font-size: 15px; letter-spacing: .02em; }
+        .wp-head nav { display: flex; gap: 14px; opacity: .85; }
+        .wp-sectionmenu { display: flex; gap: 6px; padding: 9px 18px; border-bottom: 1px solid #e7e5e4; background: #fffdf8; font-family: var(--gp-font); }
+        .wp-sectionmenu span { font-size: 11.5px; padding: 4px 10px; border-radius: 999px; color: #44403c; background: #f5f5f4; }
+        .wp-sectionmenu span:first-child { background: #134e4a; color: #fff; }
+        .wp-body { padding: 16px 18px 20px; }
+        .wp-body > p { margin: 0 0 12px; font-size: 13px; color: #57534e; }
+
+        .gp-embed { position: relative; border-radius: 12px; overflow: hidden; transition: all .45s cubic-bezier(.2, .7, .2, 1); }
+        .gp-embed-inner { padding: 18px; transition: all .45s cubic-bezier(.2, .7, .2, 1); }
+        .gp-embed h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.01em; transition: all .45s; }
+        .gp-embed p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; transition: color .45s; }
+        .gp-embed .ap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .gp-embed .ap-card { border-radius: 9px; padding: 10px; font-size: 11px; transition: all .45s; }
+        .gp-embed .ap-card b { display: block; font-size: 16px; margin-bottom: 2px; }
+        .gp-embed .ap-btn { display: inline-block; margin-top: 12px; font: 600 11.5px/1 var(--gp-font); padding: 8px 12px; border-radius: 8px; transition: all .45s; }
+        /* blend: original (the app's own dark look) */
+        .gp-embed[data-blend="original"] { background: #0f172a; box-shadow: 0 0 0 1px #1e293b; }
+        .gp-embed[data-blend="original"] h3 { color: #f8fafc; font-family: var(--gp-mono); }
+        .gp-embed[data-blend="original"] p { color: #94a3b8; font-family: var(--gp-font); }
+        .gp-embed[data-blend="original"] .ap-card { background: #1e293b; color: #cbd5e1; font-family: var(--gp-font); }
+        .gp-embed[data-blend="original"] .ap-card b { color: #a78bfa; font-family: var(--gp-mono); }
+        .gp-embed[data-blend="original"] .ap-btn { background: #7c3aed; color: #fff; }
+        /* blend: balanced (theme fonts, app colours) */
+        .gp-embed[data-blend="balanced"] { background: #0f172a; box-shadow: 0 0 0 1px #1e293b; }
+        .gp-embed[data-blend="balanced"] h3 { color: #f8fafc; font-family: var(--wp-font); }
+        .gp-embed[data-blend="balanced"] p, .gp-embed[data-blend="balanced"] .ap-card { font-family: var(--wp-font); }
+        .gp-embed[data-blend="balanced"] p { color: #94a3b8; }
+        .gp-embed[data-blend="balanced"] .ap-card { background: #1e293b; color: #cbd5e1; }
+        .gp-embed[data-blend="balanced"] .ap-card b { color: #a78bfa; font-family: var(--wp-font); }
+        .gp-embed[data-blend="balanced"] .ap-btn { background: #7c3aed; color: #fff; font-family: var(--wp-font); }
+        /* blend: theme (fonts, colours and background) */
+        .gp-embed[data-blend="theme"] { background: transparent; box-shadow: none; }
+        .gp-embed[data-blend="theme"] .gp-embed-inner { padding-inline: 0; }
+        .gp-embed[data-blend="theme"] h3 { color: var(--wp-head); font-family: var(--wp-font); }
+        .gp-embed[data-blend="theme"] p { color: #57534e; font-family: var(--wp-font); }
+        .gp-embed[data-blend="theme"] .ap-card { background: #f5f5f4; color: #44403c; font-family: var(--wp-font); }
+        .gp-embed[data-blend="theme"] .ap-card b { color: var(--wp-link); font-family: var(--wp-font); }
+        .gp-embed[data-blend="theme"] .ap-btn { background: var(--wp-link); color: #fff; font-family: var(--wp-font); }
+
+        .gp-engine-tag { position: absolute; top: 10px; right: 10px; z-index: 2; font: 600 10px/1 var(--gp-mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; background: rgba(139, 123, 255, .18); color: #c4b5fd; border: 1px solid rgba(139, 123, 255, .35); }
+        .gp-embed[data-blend="theme"] .gp-engine-tag { background: #ccfbf1; color: #115e59; border-color: #99f6e4; }
+        .gp-embed[data-engine="iframe"]::after, .gp-embed[data-engine="mirror"]::after { content: ""; position: absolute; inset: 0; border: 1.5px dashed rgba(34, 211, 238, .55); border-radius: 12px; pointer-events: none; }
+        .gp-embed[data-engine="shadow"]::after { content: ""; position: absolute; inset: 0; border: 1.5px solid rgba(139, 123, 255, .55); border-radius: 12px; pointer-events: none; }
+        .gp-stale { display: none; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; font: 500 11.5px/1.3 var(--gp-font); background: #fef3c7; color: #78350f; border: 1px solid #fde68a; }
+        .gp-demo[data-down="1"] .gp-stale { display: flex; }
+        .gp-demo-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--gp-muted); }
+        .gp-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+        .gp-switch input { position: absolute; opacity: 0; }
+        .gp-switch .gp-track { width: 38px; height: 22px; border-radius: 999px; background: var(--gp-surface-2); border: 1px solid var(--gp-border-strong); position: relative; transition: background .2s; }
+        .gp-switch .gp-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--gp-muted); transition: transform .2s, background .2s; }
+        .gp-switch input:checked + .gp-track { background: color-mix(in srgb, var(--gp-warn) 35%, transparent); }
+        .gp-switch input:checked + .gp-track::after { transform: translateX(16px); background: var(--gp-warn); }
+        .gp-switch input:focus-visible + .gp-track { outline: 2px solid var(--gp-accent); outline-offset: 2px; }
+
+        /* ---------- Sections ---------- */
+        section { scroll-margin-top: 80px; }
+        .gp-section { padding: 96px 0; position: relative; }
+        .gp-section.alt { background: var(--gp-bg-2); border-block: 1px solid var(--gp-border); }
+        .gp-head { max-width: 720px; margin-bottom: 48px; }
+        .gp-head.center { margin-inline: auto; text-align: center; }
+        .gp-head h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -.03em; margin: 14px 0 14px; font-weight: 800; }
+        .gp-head p { color: var(--gp-muted); font-size: 18px; margin: 0; }
+
+        /* Stats */
+        .gp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 56px; }
+        .gp-stat { padding: 20px; border-radius: var(--gp-radius); background: var(--gp-surface); border: 1px solid var(--gp-border); }
+        .gp-stat b { display: block; font-size: 30px; letter-spacing: -.03em; font-weight: 800; }
+        .gp-stat span { color: var(--gp-muted); font-size: 14px; }
+
+        /* Feature cards */
+        .gp-grid { display: grid; gap: 18px; }
+        .gp-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+        .gp-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+        .gp-card { position: relative; padding: 26px; border-radius: var(--gp-radius); background: var(--gp-surface); border: 1px solid var(--gp-border); transition: transform .25s ease, border-color .25s, box-shadow .25s; overflow: hidden; }
+        .gp-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--gp-accent) 45%, var(--gp-border)); box-shadow: 0 18px 40px color-mix(in srgb, var(--gp-accent) 12%, transparent); }
+        .gp-card h3 { margin: 16px 0 8px; font-size: 18px; letter-spacing: -.01em; }
+        .gp-card p { margin: 0; color: var(--gp-muted); font-size: 15px; }
+        .gp-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--gp-accent); background: color-mix(in srgb, var(--gp-accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--gp-accent) 30%, transparent); }
+        .gp-ico svg { width: 22px; height: 22px; }
+        .gp-ico.c2 { color: var(--gp-accent-2); background: color-mix(in srgb, var(--gp-accent-2) 14%, transparent); border-color: color-mix(in srgb, var(--gp-accent-2) 30%, transparent); }
+        .gp-ico.c3 { color: var(--gp-accent-3); background: color-mix(in srgb, var(--gp-accent-3) 14%, transparent); border-color: color-mix(in srgb, var(--gp-accent-3) 30%, transparent); }
+
+        /* Admin mock */
+        .gp-split { display: grid; grid-template-columns: .9fr 1.25fr; gap: 56px; align-items: center; }
+        .gp-list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; }
+        .gp-list li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; color: var(--gp-muted); }
+        .gp-list li b { color: var(--gp-text); font-weight: 600; }
+        .gp-check { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--gp-ok) 16%, transparent); color: var(--gp-ok); }
+        .gp-check svg { width: 15px; height: 15px; }
+        .wp-admin { border-radius: 16px; font-size: 13px; overflow: hidden; border: 1px solid var(--gp-border-strong); box-shadow: var(--gp-shadow); background: #f0f0f1; color: #1d2327; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: grid; grid-template-columns: 112px 1fr; }
+        .wp-admin aside { background: #1d2327; color: #c3c4c7; padding: 12px 0; }
+        .wp-admin aside div { padding: 8px 14px; font-size: 12.5px; }
+        .wp-admin aside .on { background: #2271b1; color: #fff; }
+        .wp-admin aside .sub { padding: 5px 14px 5px 22px; font-size: 12px; background: #2c3338; }
+        .wp-admin aside .sub.on { color: #fff; font-weight: 600; background: #2c3338; }
+        .wp-admin main { padding: 16px; min-width: 0; overflow-x: auto; }
+        .wp-admin h4 { margin: 0 0 12px; font-size: 19px; font-weight: 400; display: flex; align-items: center; gap: 10px; }
+        .wp-admin h4 span { font-size: 12px; border: 1px solid #2271b1; color: #2271b1; padding: 3px 8px; border-radius: 3px; }
+        .wp-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #c3c4c7; }
+        .wp-table th, .wp-table td { text-align: left; padding: 8px 7px; border-bottom: 1px solid #f0f0f1; vertical-align: middle; }
+        .wp-table th { font-weight: 600; font-size: 12px; }
+        .wp-table td small { display: block; color: #646970; font-size: 11px; }
+        .wp-table code { white-space: nowrap; font-size: 11px; background: #f6f7f7; padding: 3px 6px; border-radius: 3px; color: #1d2327; }
+        .wp-copy { display: block; margin-top: 4px; border: 1px solid #2271b1; color: #2271b1; background: #f6f7f7; border-radius: 3px; font-size: 11px; padding: 2px 7px; cursor: pointer; }
+        .wp-copy.done { background: #00a32a; border-color: #00a32a; color: #fff; }
+        .wp-pill { white-space: nowrap; display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 99px; background: #e7f6ec; color: #00611c; }
+        .wp-pill.warn { background: #fcf0e1; color: #8a4b00; }
+        .wp-pill.eng { background: #eef0ff; color: #3730a3; }
+
+        /* Engines */
+        .gp-engines { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: start; }
+        .gp-engine-tabs { display: grid; gap: 8px; }
+        .gp-engine-tabs button { text-align: left; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; border: 1px solid var(--gp-border); background: var(--gp-surface); color: var(--gp-text); cursor: pointer; font-family: inherit; transition: border-color .2s, background .2s, transform .2s; }
+        .gp-engine-tabs button:hover { transform: translateX(2px); }
+        .gp-engine-tabs button[aria-selected="true"] { border-color: color-mix(in srgb, var(--gp-accent) 60%, transparent); background: color-mix(in srgb, var(--gp-accent) 10%, var(--gp-surface)); }
+        .gp-engine-tabs b { display: block; font-size: 15px; }
+        .gp-engine-tabs small { color: var(--gp-muted); font-size: 12.5px; }
+        .gp-engine-tabs .gp-ico { width: 36px; height: 36px; border-radius: 10px; }
+        .gp-engine-tabs .gp-ico svg { width: 18px; height: 18px; }
+        .gp-engine-panel { padding: 32px; border-radius: 20px; background: var(--gp-surface); border: 1px solid var(--gp-border); min-height: 100%; }
+        .gp-engine-panel[hidden] { display: none; }
+        .gp-engine-panel h3 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.02em; }
+        .gp-engine-panel > p { color: var(--gp-muted); margin: 0 0 22px; font-size: 16px; }
+        .gp-kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+        .gp-kv div { padding: 14px; border-radius: 12px; background: var(--gp-surface-2); border: 1px solid var(--gp-border); }
+        .gp-kv dt { font: 600 11px/1 var(--gp-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gp-faint); margin-bottom: 8px; }
+        .gp-kv dd { margin: 0; font-size: 14px; }
+        .gp-diagram { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 500 13px/1.3 var(--gp-mono); }
+        .gp-diagram span { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--gp-border-strong); background: var(--gp-bg); }
+        .gp-diagram i { color: var(--gp-faint); font-style: normal; }
+        .gp-diagram span.hl { border-color: color-mix(in srgb, var(--gp-accent) 60%, transparent); color: var(--gp-accent); }
+
+        /* Resilience timeline */
+        .gp-sync { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+        .gp-sync-board { padding: 22px; border-radius: 20px; background: var(--gp-surface); border: 1px solid var(--gp-border); box-shadow: var(--gp-shadow); }
+        .gp-sync-row { display: grid; grid-template-columns: 120px 1fr 92px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px dashed var(--gp-border); font-size: 14px; }
+        .gp-sync-row:last-of-type { border-bottom: 0; }
+        .gp-sync-row code { font-size: 12.5px; color: var(--gp-muted); }
+        .gp-bar { height: 8px; border-radius: 99px; background: var(--gp-surface-2); overflow: hidden; }
+        .gp-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gp-accent), var(--gp-accent-2)); transition: width .9s cubic-bezier(.2, .7, .2, 1); }
+        .gp-bar i.fail { background: linear-gradient(90deg, var(--gp-bad), #fb923c); }
+        .gp-status { font: 600 11.5px/1 var(--gp-mono); text-align: right; color: var(--gp-faint); }
+        .gp-status.ok { color: var(--gp-ok); }
+        .gp-status.same { color: var(--gp-accent-2); }
+        .gp-status.keep { color: var(--gp-warn); }
+        .gp-sync-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--gp-muted); flex-wrap: wrap; }
+        .gp-log { margin-top: 14px; height: 116px; overflow: hidden; padding: 12px 14px; border-radius: 12px; background: var(--gp-code-bg); color: #c9d1e8; font: 12px/1.7 var(--gp-mono); }
+        .gp-log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: gp-in .35s ease; }
+        .gp-log .t { color: #6b7390; }
+        .gp-log .g { color: #34d399; }
+        .gp-log .y { color: #fbbf24; }
+        .gp-log .c { color: #67e8f9; }
+        @keyframes gp-in { from { opacity: 0; transform: translateY(6px); } }
+
+        /* Section menu playground */
+        .gp-play { border-radius: 20px; border: 1px solid var(--gp-border); background: var(--gp-surface); overflow: hidden; }
+        .gp-play-controls { display: flex; flex-wrap: wrap; gap: 18px 28px; padding: 20px 22px; border-bottom: 1px solid var(--gp-border); }
+        .gp-play-controls > div { display: grid; gap: 8px; }
+        .gp-stage { padding: 34px 22px 40px; background: var(--gp-bg); min-height: 150px; }
+        .sm { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; font: 500 14px/1 var(--gp-font); }
+        .sm::-webkit-scrollbar { display: none; }
+        .sm[data-align="center"] { justify-content: center; }
+        .sm[data-align="right"] { justify-content: flex-end; }
+        .sm a { text-decoration: none; padding: 9px 14px; color: var(--gp-muted); white-space: nowrap; transition: all .2s; cursor: pointer; }
+        .sm a.on { color: var(--gp-text); }
+        .sm[data-style="theme"] a.on { color: var(--gp-accent); }
+        .sm[data-style="theme"] a { padding-inline: 10px; }
+        .sm[data-style="pills"] a { border-radius: 999px; }
+        .sm[data-style="pills"] a.on { background: var(--gp-accent); color: #fff; }
+        .sm[data-style="tabs"] { gap: 0; border-bottom: 1px solid var(--gp-border-strong); }
+        .sm[data-style="tabs"] a { border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; margin-bottom: -1px; }
+        .sm[data-style="tabs"] a.on { background: var(--gp-surface); border-color: var(--gp-border-strong); }
+        .sm[data-style="underline"] { gap: 10px; }
+        .sm[data-style="underline"] a { padding-inline: 4px; border-bottom: 2px solid transparent; }
+        .sm[data-style="underline"] a.on { border-bottom-color: var(--gp-accent); }
+        .sm[data-style="outline"] a { border: 1px solid var(--gp-border-strong); border-radius: 10px; }
+        .sm[data-style="outline"] a.on { border-color: var(--gp-accent); color: var(--gp-accent); }
+        .sm[data-style="segmented"] { display: inline-flex; max-width: 100%; padding: 4px; gap: 2px; border-radius: 12px; background: var(--gp-surface-2); border: 1px solid var(--gp-border); }
+        .gp-stage .sm-holder { display: flex; }
+        .gp-stage .sm-holder[data-align="center"] { justify-content: center; }
+        .gp-stage .sm-holder[data-align="right"] { justify-content: flex-end; }
+        .sm[data-style="segmented"] a { border-radius: 9px; padding: 8px 14px; }
+        .sm[data-style="segmented"] a.on { background: var(--gp-surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+        .sm[data-style="bar"] { padding: 6px; gap: 2px; background: color-mix(in srgb, var(--gp-accent) 92%, #000); border-radius: 10px; }
+        .sm[data-style="bar"] a { color: rgba(255,255,255,.78); border-radius: 7px; }
+        .sm[data-style="bar"] a.on { background: rgba(255,255,255,.18); color: #fff; }
+        .gp-stage-sample { margin-top: 24px; display: grid; gap: 8px; }
+        .gp-stage-sample i { display: block; height: 10px; border-radius: 6px; background: var(--gp-surface-2); }
+        .gp-stage-sample i:nth-child(1) { width: 38%; height: 16px; background: color-mix(in srgb, var(--gp-text) 18%, transparent); }
+        .gp-stage-sample i:nth-child(3) { width: 82%; }
+        .gp-stage-sample i:nth-child(4) { width: 64%; }
+        .gp-codeline { margin: 0; padding: 14px 22px; border-top: 1px solid var(--gp-border); font: 13px/1.5 var(--gp-mono); color: var(--gp-muted); background: var(--gp-surface); overflow-x: auto; white-space: nowrap; }
+        .gp-codeline b { color: var(--gp-accent); font-weight: 500; }
+
+        /* Builders */
+        .gp-builders { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-bottom: 26px; }
+        .gp-builder { display: grid; justify-items: center; gap: 10px; padding: 18px 8px; border-radius: 14px; border: 1px solid var(--gp-border); background: var(--gp-surface); color: var(--gp-text); font: 600 13px/1.2 var(--gp-font); cursor: pointer; text-align: center; transition: all .2s; }
+        .gp-builder:hover { transform: translateY(-2px); }
+        .gp-builder[aria-selected="true"] { border-color: color-mix(in srgb, var(--gp-accent) 60%, transparent); background: color-mix(in srgb, var(--gp-accent) 10%, var(--gp-surface)); }
+        .gp-builder small { font-weight: 400; color: var(--gp-muted); font-size: 11.5px; }
+        .gp-builder .gp-badge { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font: 800 15px/1 var(--gp-font); color: #fff; }
+        .gp-code { position: relative; border-radius: 16px; background: var(--gp-code-bg); border: 1px solid var(--gp-border-strong); overflow: hidden; }
+        .gp-code-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.08); color: #8a93b0; font: 500 12px/1 var(--gp-mono); }
+        .gp-code pre { margin: 0; padding: 18px 20px; color: #e3e7f5; font-size: 14px; line-height: 1.7; overflow-x: auto; }
+        .gp-code .k { color: #c4b5fd; }
+        .gp-code .s { color: #86efac; }
+        .gp-code .a { color: #67e8f9; }
+        .gp-code .m { color: #6b7390; }
+        .gp-copy { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #c9d1e8; font: 500 12px/1 var(--gp-font); padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+        .gp-copy.done { color: #34d399; border-color: rgba(52,211,153,.5); }
+        .gp-builder-note { margin: 14px 2px 0; color: var(--gp-muted); font-size: 15px; }
+
+        /* Light & dark */
+        .gp-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .gp-mode { padding: 22px; border-radius: var(--gp-radius); border: 1px solid var(--gp-border); background: var(--gp-surface); }
+        .gp-mode h3 { margin: 12px 0 6px; font-size: 17px; }
+        .gp-mode p { margin: 0; color: var(--gp-muted); font-size: 14.5px; }
+        .gp-mini { display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; overflow: hidden; border: 1px solid var(--gp-border-strong); height: 92px; }
+        .gp-mini > div { padding: 12px; display: grid; gap: 6px; align-content: start; }
+        .gp-mini .d { background: #0f172a; }
+        .gp-mini .l { background: #f8fafc; }
+        .gp-mini i { display: block; height: 8px; border-radius: 4px; }
+        .gp-mini .d i { background: #334155; }
+        .gp-mini .l i { background: #cbd5e1; }
+        .gp-mini i:first-child { width: 60%; height: 10px; }
+        .gp-mini .d i:first-child { background: #a78bfa; }
+        .gp-mini .l i:first-child { background: #7c3aed; }
+
+        /* Steps */
+        .gp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+        .gp-step { padding: 26px; border-radius: var(--gp-radius); background: var(--gp-surface); border: 1px solid var(--gp-border); position: relative; }
+        .gp-step::before { counter-increment: step; content: counter(step); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font: 700 15px/1 var(--gp-mono); color: #fff; background: linear-gradient(135deg, var(--gp-accent), var(--gp-accent-2)); }
+        .gp-step h3 { margin: 16px 0 6px; font-size: 18px; }
+        .gp-step p { margin: 0; color: var(--gp-muted); font-size: 15px; }
+        .gp-step code { font-size: 13px; padding: 2px 6px; border-radius: 6px; background: var(--gp-surface-2); border: 1px solid var(--gp-border); }
+
+        .gp-ref { width: 100%; border-collapse: collapse; margin-top: 40px; font-size: 14.5px; border-radius: 16px; overflow: hidden; background: var(--gp-surface); border: 1px solid var(--gp-border); }
+        .gp-ref th, .gp-ref td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--gp-border); vertical-align: top; }
+        .gp-ref tr:last-child td { border-bottom: 0; }
+        .gp-ref th { font: 600 12px/1 var(--gp-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gp-faint); background: var(--gp-surface-2); }
+        .gp-ref td:first-child { white-space: nowrap; }
+        .gp-ref code { font-size: 13px; color: var(--gp-accent); }
+        .gp-ref td { color: var(--gp-muted); }
+
+        /* FAQ */
+        .gp-faq { display: grid; gap: 12px; max-width: 860px; margin-inline: auto; }
+        .gp-faq details { border-radius: 14px; background: var(--gp-surface); border: 1px solid var(--gp-border); padding: 4px 20px; }
+        .gp-faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
+        .gp-faq summary::-webkit-details-marker { display: none; }
+        .gp-faq summary::after { content: "+"; font: 400 22px/1 var(--gp-font); color: var(--gp-muted); transition: transform .2s; }
+        .gp-faq details[open] summary::after { transform: rotate(45deg); }
+        .gp-faq details p { margin: 0 0 18px; color: var(--gp-muted); }
+
+        /* CTA band + footer */
+        .gp-band { position: relative; overflow: hidden; border-radius: 28px; padding: 56px; text-align: center; background: linear-gradient(135deg, color-mix(in srgb, var(--gp-accent) 85%, #000), color-mix(in srgb, var(--gp-accent-2) 70%, #000)); color: #fff; }
+        .gp-band::after { content: ""; position: absolute; inset: 0; background: radial-gradient(500px 200px at 20% 0%, rgba(255,255,255,.25), transparent 70%); pointer-events: none; }
+        .gp-band h2 { font-size: clamp(28px, 3.4vw, 42px); letter-spacing: -.03em; margin: 0 0 12px; line-height: 1.1; }
+        .gp-band p { margin: 0 auto 26px; max-width: 620px; opacity: .9; font-size: 17px; }
+        .gp-band .gp-btn-ghost { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.35); }
+        .gp-band .gp-btn-primary { background: #fff; color: #1b1340; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+        .gp-band .gp-cta { justify-content: center; margin: 0; position: relative; z-index: 1; }
+        footer.gp-footer { padding: 40px 0 56px; color: var(--gp-faint); font-size: 14px; }
+        footer.gp-footer .gp-wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+        footer.gp-footer a { color: var(--gp-muted); text-decoration: none; margin-left: 18px; }
+        footer.gp-footer a:hover { color: var(--gp-text); }
+
+        /* Reveal on scroll (only when scripts run) */
+        .gp-anim .gp-reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+        .gp-anim .gp-reveal.in { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .gp-anim .gp-reveal { opacity: 1; transform: none; transition: none; }
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+
+        /* Light-mode touch-ups */
+        html.light .gp-browser, html[data-theme="light"] .gp-browser { box-shadow: 0 30px 70px rgba(30, 34, 60, .16); }
+        html.light .gp-engine-tag, html[data-theme="light"] .gp-engine-tag { color: #5b21b6; background: #ede9fe; border-color: #ddd6fe; }
+        html.light .gp-seg button[aria-pressed="true"], html[data-theme="light"] .gp-seg button[aria-pressed="true"] { box-shadow: 0 1px 3px rgba(20,24,40,.15); }
+
+        .gp-hero-grid > *, .gp-sync > *, .gp-split > *, .gp-engines > *, .gp-grid > * { min-width: 0; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1060px) {
+            .gp-hero-grid, .gp-split, .gp-sync { grid-template-columns: 1fr; gap: 44px; }
+            .gp-builders { grid-template-columns: repeat(4, 1fr); }
+            .gp-engines { grid-template-columns: 1fr; }
+            .gp-engine-tabs { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+        }
+        @media (max-width: 860px) {
+            .gp-nav { display: none; }
+            .gp-actions { margin-left: auto; }
+            .gp-grid.c3, .gp-steps, .gp-modes { grid-template-columns: 1fr 1fr; }
+            .gp-stats { grid-template-columns: 1fr 1fr; }
+            .gp-kv { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 620px) {
+            .gp-section { padding: 72px 0; }
+            .gp-hero { padding: 56px 0 56px; }
+            .gp-grid.c3, .gp-grid.c2, .gp-steps, .gp-modes { grid-template-columns: 1fr; }
+            .gp-builders { grid-template-columns: repeat(2, 1fr); }
+            .wp-admin { grid-template-columns: 1fr; }
+            .wp-admin aside { display: none; }
+            .wp-table .hide-sm { display: none; }
+            .gp-sync-row { grid-template-columns: 96px 1fr 80px; }
+            .gp-band { padding: 40px 22px; }
+            .gp-embed .ap-grid { grid-template-columns: 1fr 1fr; }
+            .gp-embed .ap-card:nth-child(3) { display: none; }
+            .gp-ref td:first-child { white-space: normal; }
+            .wp-head nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="gp-header">
+    <div class="gp-wrap">
+        <a class="gp-brand" href="#top" aria-label="Integrate GitHub Pages, back to top">
+            <span class="gp-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H5v10h4"/><path d="M15 7h4v10h-4"/><path d="M10 12h4"/></svg>
+            </span>
+            <span>Integrate GitHub Pages</span>
+        </a>
+        <nav class="gp-nav" aria-label="Sections">
+            <a href="#features">Features</a>
+            <a href="#engines">Engines</a>
+            <a href="#resilience">Resilience</a>
+            <a href="#section-menu">Section menu</a>
+            <a href="#builders">Builders</a>
+            <a href="#light-dark">Light &amp; dark</a>
+            <a href="#get-started">Get started</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+        <div class="gp-actions">
+            <button class="gp-icon-btn gp-theme-toggle" type="button" aria-label="Switch light or dark mode" title="Light or dark">
+                <svg class="gp-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                <svg class="gp-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            </button>
+            <a class="gp-icon-btn" href="https://github.com/qrussell/integrate-github-pages" aria-label="Source code on GitHub" title="GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main id="top">
+
+    <!-- ================= HERO ================= -->
+    <section class="gp-hero" aria-labelledby="gp-title">
+        <div class="gp-wrap gp-hero-grid">
+            <div>
+                <span class="gp-eyebrow">WordPress plugin · free &amp; open source</span>
+                <h1 id="gp-title"><span class="gp-grad">Integrate GitHub Pages</span></h1>
+                <p class="gp-tagline">Embed GitHub Pages, or any website, seamlessly in WordPress.</p>
+                <p class="gp-lede">Your apps and docs live on GitHub Pages. Your audience lives on WordPress. Paste a URL, copy a shortcode, and the site appears on your page, styled to match your theme, cached for speed, and kept fresh in the background.</p>
+                <div class="gp-cta">
+                    <a class="gp-btn gp-btn-primary" href="https://github.com/qrussell/integrate-github-pages/releases/latest">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                        Download the plugin
+                    </a>
+                    <a class="gp-btn gp-btn-ghost" href="#engines">See how it works</a>
+                </div>
+                <div class="gp-hero-meta">
+                    <span class="gp-chip"><span class="gp-dot"></span>Divi 4 &amp; 5 · Gutenberg · Elementor</span>
+                    <span class="gp-chip">GPLv2 or later</span>
+                    <span class="gp-chip">PHP 7.4+ · WP 6.4+</span>
+                </div>
+            </div>
+
+            <div class="gp-demo" id="gp-demo" data-down="0">
+                <div class="gp-demo-controls">
+                    <div><span class="gp-demo-label">Blend</span>
+                        <div class="gp-seg" role="group" aria-label="Blend level" data-demo="blend">
+                            <button type="button" data-v="original" aria-pressed="true">Original</button>
+                            <button type="button" data-v="balanced" aria-pressed="false">Balanced</button>
+                            <button type="button" data-v="theme" aria-pressed="false">Theme</button>
+                        </div>
+                    </div>
+                    <div><span class="gp-demo-label">Engine</span>
+                        <div class="gp-seg" role="group" aria-label="Engine" data-demo="engine">
+                            <button type="button" data-v="shadow" aria-pressed="true">Isolated</button>
+                            <button type="button" data-v="inline" aria-pressed="false">Blended</button>
+                            <button type="button" data-v="mirror" aria-pressed="false">Mirrored</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="gp-browser">
+                    <div class="gp-browser-bar">
+                        <span class="gp-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="gp-url">https://<b>your-site.com</b>/apps/inventory/</span>
+                    </div>
+                    <div class="wp-page">
+                        <div class="wp-head"><strong>Your WordPress site</strong><nav><span>Home</span><span>Plugins</span><span>Blog</span><span>Contact</span></nav></div>
+                        <div class="wp-sectionmenu" aria-hidden="true"><span>Overview</span><span>Features</span><span>Install</span><span>Docs</span></div>
+                        <div class="wp-body">
+                            <p>Here's our inventory app, live from GitHub Pages:</p>
+                            <div class="gp-embed" id="gp-embed" data-blend="original" data-engine="shadow">
+                                <span class="gp-engine-tag" id="gp-engine-tag">Shadow DOM</span>
+                                <div class="gp-embed-inner">
+                                    <h3>Inventory Tracker</h3>
+                                    <p>A small app that lives in its own GitHub repo, built and published by GitHub Pages.</p>
+                                    <div class="ap-grid">
+                                        <div class="ap-card"><b id="gp-count">1,284</b>Items</div>
+                                        <div class="ap-card"><b>36</b>Locations</div>
+                                        <div class="ap-card"><b>99.9%</b>Uptime</div>
+                                    </div>
+                                    <span class="ap-btn">Open dashboard →</span>
+                                    <div class="gp-stale" role="status"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Editors only: GitHub Pages didn't answer. Visitors see the last good copy from 2 h ago.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="gp-demo-foot">
+                    <label class="gp-switch"><input type="checkbox" id="gp-down"><span class="gp-track"></span>Simulate GitHub Pages being down</label>
+                    <span id="gp-demo-caption">The site's own look, sealed off from the theme.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="gp-wrap">
+            <div class="gp-stats gp-reveal">
+                <div class="gp-stat"><b data-count="5">5</b><span>embed engines, including Auto</span></div>
+                <div class="gp-stat"><b data-count="7">7</b><span>ways to place it: shortcode to PHP</span></div>
+                <div class="gp-stat"><b>0 ms</b><span>spent waiting on GitHub at page load</span></div>
+                <div class="gp-stat"><b>0</b><span>error pages ever shown to visitors</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section class="gp-section alt" id="features" aria-labelledby="h-features">
+        <div class="gp-wrap">
+            <div class="gp-head gp-reveal">
+                <span class="gp-eyebrow">Features</span>
+                <h2 id="h-features">Your GitHub Pages site, at home on your WordPress page</h2>
+                <p>Built for people who keep their projects on GitHub and showcase them on WordPress, so the site you already publish becomes part of the page instead of a link away.</p>
+            </div>
+            <div class="gp-grid c3">
+                <article class="gp-card gp-reveal">
+                    <span class="gp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
+                    <h3>Saved pages and shortcodes</h3>
+                    <p>Add a URL once under <em>GitHub Pages</em> in the admin. Each saved page gets its own shortcode, <code>[ghpages id="3"]</code>, with a copy button.</p>
+                </article>
+                <article class="gp-card gp-reveal">
+                    <span class="gp-ico c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none" opacity=".35"/></svg></span>
+                    <h3>Blends with your theme</h3>
+                    <p>Three blend levels: <b>Original</b> keeps the site as it is, <b>Balanced</b> takes the theme's fonts, <b>Theme</b> also takes its colours and drops the site's background.</p>
+                </article>
+                <article class="gp-card gp-reveal">
+                    <span class="gp-ico c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                    <h3>No double menus</h3>
+                    <p>The site's own header, menu and footer are hidden by default. Or keep its menu bar as the page's section menu, pinned just below your WordPress menu.</p>
+                </article>
+                <article class="gp-card gp-reveal">
+                    <span class="gp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <h3>Never an error for visitors</h3>
+                    <p>If inline loading fails, the page is shown in an iframe instead. Logged-in editors see a notice saying why; the admin list shows the last error.</p>
+                </article>
+                <article class="gp-card gp-reveal">
+                    <span class="gp-ico c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="9" height="16" rx="2"/><rect x="13" y="4" width="9" height="16" rx="2"/></svg></span>
+                    <h3>Side-by-side preview</h3>
+                    <p>Compare the embed with the original site, and switch blend levels and engines right in the preview before you publish.</p>
+                </article>
+                <article class="gp-card gp-reveal">
+                    <span class="gp-ico c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z"/><path d="M3 9h18"/></svg></span>
+                    <h3>Full-width pages, no builder</h3>
+                    <p><em>Create page</em> makes a draft with the "GitHub Page: full width" template: your theme's header and footer, the site across the whole browser width. Divi, classic and block themes.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ADMIN ================= -->
+    <section class="gp-section" aria-labelledby="h-admin">
+        <div class="gp-wrap gp-split">
+            <div class="gp-reveal">
+                <span class="gp-eyebrow">Admin</span>
+                <h2 id="h-admin" style="font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.03em;margin:14px 0;font-weight:800">One list for every site you showcase</h2>
+                <p style="color:var(--gp-muted);font-size:18px;margin:0">Each saved page remembers its engine, blend level, menu and light/dark settings, so the shortcode stays short and you change things in one place.</p>
+                <ul class="gp-list">
+                    <li><span class="gp-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Copy and paste.</b> Shortcode, HTML snippet and PHP call for every page.</span></li>
+                    <li><span class="gp-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Sync now</b> refreshes a page on demand; the list shows the last sync and any error.</span></li>
+                    <li><span class="gp-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Site-wide defaults</b> for blend, section menu style and alignment, and light/dark, with a per-page override.</span></li>
+                </ul>
+            </div>
+            <div class="wp-admin gp-reveal" aria-label="Example of the plugin's admin screen">
+                <aside aria-hidden="true">
+                    <div>Dashboard</div><div>Posts</div><div>Pages</div>
+                    <div class="on">GitHub Pages</div>
+                    <div class="sub on">All pages</div><div class="sub">Add page</div><div class="sub">Settings</div>
+                    <div>Appearance</div><div>Plugins</div>
+                </aside>
+                <main>
+                    <h4>GitHub Pages <span>Add page</span></h4>
+                    <table class="wp-table">
+                        <thead><tr><th>Name</th><th>Shortcode</th><th class="hide-sm">Engine</th><th class="hide-sm">Last sync</th></tr></thead>
+                        <tbody>
+                            <tr><td><b>Wemo Ops Center</b><small>wemo.cielocloud.org</small></td><td><code>[ghpages id="4"]</code><button class="wp-copy" data-copy='[ghpages id="4"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Auto</span></td><td class="hide-sm"><span class="wp-pill">12 min</span></td></tr>
+                            <tr><td><b>RedstonePanel</b><small>redstonepanel.cielocloud.org</small></td><td><code>[ghpages id="7"]</code><button class="wp-copy" data-copy='[ghpages id="7"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Mirrored app</span></td><td class="hide-sm"><span class="wp-pill">1 h</span></td></tr>
+                            <tr><td><b>Family Notebook</b><small>family-notebook.cielocloud.org</small></td><td><code>[ghpages id="9"]</code><button class="wp-copy" data-copy='[ghpages id="9"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Isolated</span></td><td class="hide-sm"><span class="wp-pill warn">Kept copy</span></td></tr>
+                            <tr><td><b>Chore Chart</b><small>chore-chart.cielocloud.org</small></td><td><code>[ghpages id="11"]</code><button class="wp-copy" data-copy='[ghpages id="11"]'>Copy</button></td><td class="hide-sm"><span class="wp-pill eng">Seamless iframe</span></td><td class="hide-sm"><span class="wp-pill">3 h</span></td></tr>
+                        </tbody>
+                    </table>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ENGINES ================= -->
+    <section class="gp-section alt" id="engines" aria-labelledby="h-engines">
+        <div class="gp-wrap">
+            <div class="gp-head gp-reveal">
+                <span class="gp-eyebrow">Engines</span>
+                <h2 id="h-engines">The right way in for every kind of site</h2>
+                <p>A docs page, a landing page and an interactive app need different handling. Pick an engine per saved page, or let Auto choose.</p>
+            </div>
+            <div class="gp-engines gp-reveal">
+                <div class="gp-engine-tabs" role="tablist" aria-label="Engines">
+                    <button role="tab" id="t-auto" aria-controls="p-auto" aria-selected="true"><span class="gp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><b>Auto</b><small>The default</small></span></button>
+                    <button role="tab" id="t-shadow" aria-controls="p-shadow" aria-selected="false" tabindex="-1"><span class="gp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></span><span><b>Isolated</b><small>Shadow DOM</small></span></button>
+                    <button role="tab" id="t-inline" aria-controls="p-inline" aria-selected="false" tabindex="-1"><span class="gp-ico c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg></span><span><b>Blended inline</b><small>Scoped CSS, optional scripts</small></span></button>
+                    <button role="tab" id="t-iframe" aria-controls="p-iframe" aria-selected="false" tabindex="-1"><span class="gp-ico c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg></span><span><b>Seamless iframe</b><small>Runs as is, sized to fit</small></span></button>
+                    <button role="tab" id="t-mirror" aria-controls="p-mirror" aria-selected="false" tabindex="-1"><span class="gp-ico c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7H4v10h4"/><path d="M16 7h4v10h-4"/></svg></span><span><b>Mirrored app</b><small>Same-origin copy</small></span></button>
+                </div>
+
+                <div>
+                    <div class="gp-engine-panel" role="tabpanel" id="p-auto" aria-labelledby="t-auto">
+                        <h3>Auto: let the plugin decide</h3>
+                        <p>Auto looks at the page. Static pages go in Isolated, so they load with the WordPress page and stay sealed off from the theme. Pages with scripts get a frame: a Mirrored app when you trust the site's scripts, otherwise a Seamless iframe.</p>
+                        <dl class="gp-kv">
+                            <div><dt>Best for</dt><dd>Getting started, mixed sites</dd></div>
+                            <div><dt>Scripts</dt><dd>Detected automatically</dd></div>
+                            <div><dt>Change later</dt><dd>Per page, any time</dd></div>
+                        </dl>
+                        <div class="gp-diagram"><span>Page has scripts?</span><i>no →</i><span class="hl">Isolated</span><i>yes →</i><span class="hl">Mirrored / iframe</span></div>
+                    </div>
+                    <div class="gp-engine-panel" role="tabpanel" id="p-shadow" aria-labelledby="t-shadow" hidden>
+                        <h3>Isolated: Shadow DOM</h3>
+                        <p>The page goes right into your WordPress page inside a Shadow DOM, so the site's styles and your theme's can't affect each other. Search engines and visitors get real content in the page, and it loads with no frame at all.</p>
+                        <dl class="gp-kv">
+                            <div><dt>Best for</dt><dd>Docs, landing pages, static sites</dd></div>
+                            <div><dt>Styles</dt><dd>Fully sealed off</dd></div>
+                            <div><dt>Blend</dt><dd>Original, Balanced, Theme</dd></div>
+                        </dl>
+                        <div class="gp-diagram"><span>Stored copy</span><i>→</i><span class="hl">#shadow-root</span><i>→</i><span>Your page</span></div>
+                    </div>
+                    <div class="gp-engine-panel" role="tabpanel" id="p-inline" aria-labelledby="t-inline" hidden>
+                        <h3>Blended inline</h3>
+                        <p>The page is placed in your WordPress page with its CSS limited to the embed, so it can't restyle your theme, while your theme can still reach in. Tailwind sites are scoped automatically. Scripts can run when you trust the site.</p>
+                        <dl class="gp-kv">
+                            <div><dt>Best for</dt><dd>Content that should feel native</dd></div>
+                            <div><dt>Styles</dt><dd>Scoped to the embed</dd></div>
+                            <div><dt>Scripts</dt><dd>Optional, per page</dd></div>
+                        </dl>
+                        <div class="gp-diagram"><span>Site CSS</span><i>→</i><span class="hl">scoped to .igp-embed</span><i>→</i><span>Your theme</span></div>
+                    </div>
+                    <div class="gp-engine-panel" role="tabpanel" id="p-iframe" aria-labelledby="t-iframe" hidden>
+                        <h3>Seamless iframe</h3>
+                        <p>The site runs exactly as it does on GitHub Pages, in a frame without borders that takes on the theme. Add <code>igp-child.js</code> to your site and the frame sizes itself to its content, with section links that scroll the WordPress page.</p>
+                        <dl class="gp-kv">
+                            <div><dt>Best for</dt><dd>Apps you don't control</dd></div>
+                            <div><dt>Height</dt><dd>Auto, or fixed in px</dd></div>
+                            <div><dt>Fallback</dt><dd>Used when inline fails</dd></div>
+                        </dl>
+                        <div class="gp-diagram"><span>username.github.io</span><i>⇄ postMessage ⇄</i><span class="hl">&lt;iframe&gt;</span></div>
+                    </div>
+                    <div class="gp-engine-panel" role="tabpanel" id="p-mirror" aria-labelledby="t-mirror" hidden>
+                        <h3>Mirrored app</h3>
+                        <p>A copy of the whole site (pages, scripts, styles, images, fonts) is kept in <code>uploads/ghpages/</code> and runs unchanged from your own domain. Nothing needs adding to the GitHub Pages site: the plugin injects its helper into the copy, so auto-height, theming and light/dark just work.</p>
+                        <dl class="gp-kv">
+                            <div><dt>Best for</dt><dd>Interactive apps, SPAs</dd></div>
+                            <div><dt>Safety</dt><dd>Static files only, no PHP runs</dd></div>
+                            <div><dt>Updates</dt><dd>Atomic swap, backup kept</dd></div>
+                        </dl>
+                        <div class="gp-diagram"><span>GitHub Pages</span><i>sync →</i><span class="hl">uploads/ghpages/&lt;site&gt;/</span><i>→</i><span>same-origin frame</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= RESILIENCE ================= -->
+    <section class="gp-section" id="resilience" aria-labelledby="h-res">
+        <div class="gp-wrap gp-sync">
+            <div class="gp-reveal">
+                <span class="gp-eyebrow">Fast and resilient</span>
+                <h2 id="h-res" style="font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.03em;margin:14px 0;font-weight:800">Visitors never wait on GitHub</h2>
+                <p style="color:var(--gp-muted);font-size:18px;margin:0">Every saved page keeps its last good copy in WordPress. A background job refreshes a few pages each hour, so your pages load at WordPress speed and keep working if GitHub Pages has a bad day.</p>
+                <ul class="gp-list">
+                    <li><span class="gp-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Staggered refreshes.</b> A few pages per hourly run, every 12 hours per page by default.</span></li>
+                    <li><span class="gp-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Content hashing.</b> Unchanged pages aren't rewritten.</span></li>
+                    <li><span class="gp-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Last good copy.</b> A connection error, error status, empty page or missing stylesheet never replaces what visitors see.</span></li>
+                </ul>
+            </div>
+            <div class="gp-sync-board gp-reveal" id="gp-sync" aria-label="Animated example of a background sync run">
+                <div class="gp-sync-row"><span>Wemo</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
+                <div class="gp-sync-row"><span>RedstonePanel</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
+                <div class="gp-sync-row"><span>Notebook</span><span class="gp-bar"><i></i></span><span class="gp-status">queued</span></div>
+                <div class="gp-log" id="gp-log" aria-live="off"></div>
+                <div class="gp-sync-foot">
+                    <span>Hourly run · batch of 3</span>
+                    <button class="gp-btn gp-btn-ghost" type="button" id="gp-sync-now" style="padding:8px 14px;font-size:13px">↻ Sync now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION MENU ================= -->
+    <section class="gp-section alt" id="section-menu" aria-labelledby="h-menu">
+        <div class="gp-wrap">
+            <div class="gp-head gp-reveal">
+                <span class="gp-eyebrow">Section menu</span>
+                <h2 id="h-menu">One menu for the page, in the style you like</h2>
+                <p>An optional menu above the embed, built from the site menu's section links or the page's headings. It scrolls smoothly to each section, can stay in view while scrolling, and clears Divi's fixed header. On phones it scrolls sideways instead of wrapping.</p>
+            </div>
+            <div class="gp-play gp-reveal">
+                <div class="gp-play-controls">
+                    <div><span class="gp-demo-label">Style</span>
+                        <div class="gp-seg" role="group" aria-label="Menu style" data-play="style">
+                            <button type="button" data-v="theme" aria-pressed="false">Theme</button>
+                            <button type="button" data-v="pills" aria-pressed="true">Pills</button>
+                            <button type="button" data-v="tabs" aria-pressed="false">Tabs</button>
+                            <button type="button" data-v="underline" aria-pressed="false">Underline</button>
+                            <button type="button" data-v="outline" aria-pressed="false">Outline</button>
+                            <button type="button" data-v="segmented" aria-pressed="false">Segmented</button>
+                            <button type="button" data-v="bar" aria-pressed="false">Bar</button>
+                        </div>
+                    </div>
+                    <div><span class="gp-demo-label">Alignment</span>
+                        <div class="gp-seg" role="group" aria-label="Menu alignment" data-play="align">
+                            <button type="button" data-v="left" aria-pressed="true">Left</button>
+                            <button type="button" data-v="center" aria-pressed="false">Center</button>
+                            <button type="button" data-v="right" aria-pressed="false">Right</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="gp-stage">
+                    <div class="sm-holder" id="sm-holder" data-align="left">
+                        <nav class="sm" id="sm" data-style="pills" data-align="left" aria-label="Example section menu">
+                            <a class="on">Overview</a><a>Features</a><a>Screenshots</a><a>Install</a><a>Roadmap</a>
+                        </nav>
+                    </div>
+                    <div class="gp-stage-sample" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                </div>
+                <p class="gp-codeline" id="sm-code">Settings → Section menu: <b>Pills</b>, <b>left</b> · or per page, or in the shortcode: [ghpages id="3" <b>menu="menu"</b>]</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= BUILDERS ================= -->
+    <section class="gp-section" id="builders" aria-labelledby="h-builders">
+        <div class="gp-wrap">
+            <div class="gp-head gp-reveal">
+                <span class="gp-eyebrow">Works in any builder</span>
+                <h2 id="h-builders">Place it wherever you build</h2>
+                <p>Native modules for the builders people use, a shortcode for everything else, and a plain HTML snippet for builders that don't run shortcodes.</p>
+            </div>
+            <div class="gp-builders gp-reveal" role="tablist" aria-label="Builders">
+                <button class="gp-builder" role="tab" aria-selected="true" data-b="shortcode"><span class="gp-badge" style="background:linear-gradient(135deg,#8b7bff,#6d5efc)">[ ]</span>Shortcode<small>Anywhere</small></button>
+                <button class="gp-builder" role="tab" aria-selected="false" data-b="divi5"><span class="gp-badge" style="background:#8c3cdd">D5</span>Divi 5<small>Native module</small></button>
+                <button class="gp-builder" role="tab" aria-selected="false" data-b="divi4"><span class="gp-badge" style="background:#6c2eb9">D4</span>Divi 4<small>Module</small></button>
+                <button class="gp-builder" role="tab" aria-selected="false" data-b="block"><span class="gp-badge" style="background:#1e6fd9">G</span>Block editor<small>Gutenberg</small></button>
+                <button class="gp-builder" role="tab" aria-selected="false" data-b="elementor"><span class="gp-badge" style="background:#d6336c">E</span>Elementor<small>Widget</small></button>
+                <button class="gp-builder" role="tab" aria-selected="false" data-b="html"><span class="gp-badge" style="background:#0e9f6e">&lt;/&gt;</span>HTML<small>Snippet</small></button>
+                <button class="gp-builder" role="tab" aria-selected="false" data-b="php"><span class="gp-badge" style="background:#475569">php</span>PHP<small>Theme templates</small></button>
+            </div>
+            <div class="gp-code gp-reveal">
+                <div class="gp-code-head"><span id="b-file">Any page, post or text module</span><button class="gp-copy" type="button" id="b-copy">Copy</button></div>
+                <pre id="b-pre"><code>[<span class="k">ghpages</span> <span class="a">id</span>=<span class="s">"3"</span>]
+[<span class="k">ghpages</span> <span class="a">id</span>=<span class="s">"3"</span> <span class="a">mode</span>=<span class="s">"iframe"</span> <span class="a">blend</span>=<span class="s">"theme"</span> <span class="a">scheme</span>=<span class="s">"toggle"</span>]
+[<span class="k">ghpages_menu</span> <span class="a">id</span>=<span class="s">"3"</span>]   <span class="m">// the section menu on its own</span></code></pre>
+            </div>
+            <p class="gp-builder-note" id="b-note">Paste it into a page, a post, a Divi Code or Text module, or any builder's shortcode element.</p>
+        </div>
+    </section>
+
+    <!-- ================= LIGHT & DARK ================= -->
+    <section class="gp-section alt" id="light-dark" aria-labelledby="h-ld">
+        <div class="gp-wrap">
+            <div class="gp-head gp-reveal">
+                <span class="gp-eyebrow">Light &amp; dark</span>
+                <h2 id="h-ld">Your site's light and dark looks, switched by WordPress</h2>
+                <p>For sites that have both looks, the plugin tells the site which one to show, the standard way: a <code>dark</code> or <code>light</code> class on <code>&lt;html&gt;</code>, <code>data-theme</code>, <code>color-scheme</code> and an <code>igp:scheme</code> event. Tailwind's <code>darkMode: 'class'</code> works as is. Try the switch at the top of this page: this site is built the same way.</p>
+            </div>
+            <div class="gp-modes">
+                <article class="gp-mode gp-reveal">
+                    <div class="gp-mini" aria-hidden="true"><div class="d"><i></i><i></i><i></i></div><div class="l"><i></i><i></i><i></i></div></div>
+                    <h3>Follow the device</h3>
+                    <p>Visitors get the look their phone or computer is set to.</p>
+                </article>
+                <article class="gp-mode gp-reveal">
+                    <div class="gp-mini" aria-hidden="true" style="grid-template-columns:1fr"><div class="d" style="display:flex;justify-content:flex-end;align-items:start"><span style="width:44px;height:22px;border-radius:99px;background:#334155;position:relative"><span style="position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#a78bfa"></span></span></div></div>
+                    <h3>Add a toggle</h3>
+                    <p>A light/dark button on the page that remembers each visitor's choice.</p>
+                </article>
+                <article class="gp-mode gp-reveal">
+                    <div class="gp-mini" aria-hidden="true" style="grid-template-columns:1fr"><div class="l"><i></i><i></i><i></i></div></div>
+                    <h3>Always one look</h3>
+                    <p>Fix it to light or dark to match your theme. Site-wide default, per-page choice, or <code>scheme="light"</code>.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= GET STARTED ================= -->
+    <section class="gp-section" id="get-started" aria-labelledby="h-start">
+        <div class="gp-wrap">
+            <div class="gp-head center gp-reveal">
+                <span class="gp-eyebrow">Get started</span>
+                <h2 id="h-start">Live on your page in three steps</h2>
+                <p>No API keys, no build step, nothing to change on the GitHub side.</p>
+            </div>
+            <div class="gp-steps">
+                <div class="gp-step gp-reveal"><h3>Install the plugin</h3><p>Download the zip from GitHub, then <em>Plugins → Add New → Upload Plugin</em> and activate.</p></div>
+                <div class="gp-step gp-reveal"><h3>Add a page</h3><p>Under <em>GitHub Pages → Add page</em>, give it a name and the URL. Auto is a good engine to start with.</p></div>
+                <div class="gp-step gp-reveal"><h3>Place it</h3><p>Copy <code>[ghpages id="3"]</code> into any page, use the module for your builder, or click <em>Create page</em> for a full-width page.</p></div>
+            </div>
+
+            <table class="gp-ref gp-reveal">
+                <thead><tr><th>Shortcode option</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>mode="auto|shadow|inline|iframe|mirror"</code></td><td>Override the saved page's engine.</td></tr>
+                    <tr><td><code>blend="original|balanced|theme"</code></td><td>How much the site takes on your theme's fonts and colours.</td></tr>
+                    <tr><td><code>scheme="site|auto|toggle|light|dark"</code></td><td>Light and dark mode: follow the device, add a toggle, or fix one look.</td></tr>
+                    <tr><td><code>site_menu="show|hide|section"</code></td><td>The site's own header, menu and footer; <em>section</em> keeps its menu bar as the page's section menu.</td></tr>
+                    <tr><td><code>menu="off|auto|menu|headings"</code></td><td>The section menu above the embed, from the site's menu links or its headings.</td></tr>
+                    <tr><td><code>height="900"</code></td><td>Fixed iframe height in pixels.</td></tr>
+                    <tr><td><code>class="my-class"</code></td><td>An extra class on the wrapper.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="gp-section alt" id="faq" aria-labelledby="h-faq">
+        <div class="gp-wrap">
+            <div class="gp-head center gp-reveal">
+                <span class="gp-eyebrow">FAQ</span>
+                <h2 id="h-faq">Questions</h2>
+            </div>
+            <div class="gp-faq gp-reveal">
+                <details open><summary>Does it only work with GitHub Pages?</summary><p>It's built around GitHub Pages, but any public website URL works the same way: docs hosted elsewhere, a landing page, a static app on another host. Sites that refuse to be framed can still be shown with the Isolated or Blended inline engines.</p></details>
+                <details><summary>Will the site's CSS break my theme?</summary><p>No. Isolated seals the site off in a Shadow DOM, Blended inline limits its CSS to the embed (Tailwind included), and the iframe and Mirrored engines keep it in its own document. Embeds and the section menu stay below your theme's header and its dropdown menus.</p></details>
+                <details><summary>What happens if GitHub Pages is down?</summary><p>Visitors keep seeing the last good copy. The admin list shows the error, logged-in editors see a short notice on the page, and the next background run tries again. If inline loading fails altogether, the page is shown in an iframe instead of an error.</p></details>
+                <details><summary>My site is an interactive app. Which engine?</summary><p>Mirrored app. It keeps a copy of the built site in your uploads folder and runs it unchanged from your own domain, so it can talk to the WordPress page directly. It needs "Trust this site's scripts" on the saved page. Only static file types are saved, the folder refuses to run PHP, and there are limits on files, size and time.</p></details>
+                <details><summary>Do I need to change anything in my GitHub Pages site?</summary><p>No. Optionally, add <code>igp-child.js</code> for an auto-height Seamless iframe, and style both <code>html.light</code> and <code>html.dark</code> if you want light and dark mode. Mirrored apps get the helper automatically.</p></details>
+                <details><summary>Does it work with Divi?</summary><p>Yes, both. There's a native Divi 5 module and a Divi 4 module, which Divi 5 converts automatically. The full-width template works with Divi too.</p></details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="gp-section" aria-label="Download">
+        <div class="gp-wrap">
+            <div class="gp-band gp-reveal">
+                <h2>Show your work where your audience is</h2>
+                <p>Keep building on GitHub. Let WordPress show it off, in your theme, at your domain, without ever showing visitors an error.</p>
+                <div class="gp-cta">
+                    <a class="gp-btn gp-btn-primary" href="https://github.com/qrussell/integrate-github-pages/releases/latest">Download the plugin</a>
+                    <a class="gp-btn gp-btn-ghost" href="https://github.com/qrussell/integrate-github-pages">View on GitHub</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="gp-footer">
+    <div class="gp-wrap">
+        <span>© <span id="gp-year">2026</span> Integrate GitHub Pages · GPLv2 or later · by cielocloud</span>
+        <span>
+            <a href="https://github.com/qrussell/integrate-github-pages">GitHub</a>
+            <a href="https://github.com/qrussell/integrate-github-pages/releases">Releases</a>
+            <a href="https://cielocloud.org/">More plugins</a>
+        </span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    'use strict';
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var y = $('#gp-year'); if (y) { y.textContent = new Date().getFullYear(); }
+
+    /* Theme toggle (standalone only; inside the plugin the WordPress page decides) */
+    var tt = $('.gp-theme-toggle');
+    if (tt) {
+        tt.addEventListener('click', function () {
+            var next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+            window.gpApplyScheme(next);
+            try { localStorage.setItem('gp-scheme', next); } catch (e) {}
+        });
+    }
+
+    /* Segmented controls */
+    function seg(group, cb) {
+        $$('button', group).forEach(function (b) {
+            b.addEventListener('click', function () {
+                $$('button', group).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+                cb(b.getAttribute('data-v'), b);
+            });
+        });
+    }
+
+    /* Hero demo */
+    var embed = $('#gp-embed'), tag = $('#gp-engine-tag'), cap = $('#gp-demo-caption');
+    var engineNames = { shadow: 'Shadow DOM', inline: 'Scoped inline', mirror: 'Mirrored · same origin' };
+    var blendCaps = {
+        original: "The site's own look, exactly as on GitHub Pages.",
+        balanced: "The theme's fonts, the site's colours.",
+        theme: "The theme's fonts, colours and background."
+    };
+    var blendGroup = $('[data-demo="blend"]'), engineGroup = $('[data-demo="engine"]');
+    if (embed && blendGroup) {
+        seg(blendGroup, function (v) { embed.setAttribute('data-blend', v); cap.textContent = blendCaps[v]; userTouched = true; });
+        seg(engineGroup, function (v) { embed.setAttribute('data-engine', v); tag.textContent = engineNames[v]; userTouched = true; });
+        var down = $('#gp-down');
+        down.addEventListener('change', function () { $('#gp-demo').setAttribute('data-down', down.checked ? '1' : '0'); userTouched = true; });
+        // Gentle auto-play through blend levels until someone touches the controls.
+        var userTouched = false, order = ['original', 'balanced', 'theme'], i = 0;
+        if (!reduce) {
+            var timer = setInterval(function () {
+                if (userTouched || document.hidden) { if (userTouched) { clearInterval(timer); } return; }
+                i = (i + 1) % order.length;
+                var b = $('button[data-v="' + order[i] + '"]', blendGroup);
+                $$('button', blendGroup).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+                embed.setAttribute('data-blend', order[i]);
+                cap.textContent = blendCaps[order[i]];
+            }, 3200);
+        }
+    }
+
+    /* Copy buttons */
+    function copy(text, btn, label) {
+        var done = function () {
+            btn.classList.add('done'); var t = btn.textContent; btn.textContent = 'Copied';
+            setTimeout(function () { btn.classList.remove('done'); btn.textContent = label || t; }, 1400);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done, done);
+        } else {
+            var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta); done();
+        }
+    }
+    $$('.wp-copy').forEach(function (b) { b.addEventListener('click', function () { copy(b.getAttribute('data-copy'), b, 'Copy'); }); });
+
+    /* Engine tabs */
+    var tabs = $$('.gp-engine-tabs [role="tab"]');
+    function selectTab(t) {
+        tabs.forEach(function (o) {
+            var on = o === t;
+            o.setAttribute('aria-selected', on ? 'true' : 'false');
+            o.tabIndex = on ? 0 : -1;
+            var p = document.getElementById(o.getAttribute('aria-controls'));
+            if (p) { p.hidden = !on; }
+        });
+    }
+    tabs.forEach(function (t, idx) {
+        t.addEventListener('click', function () { selectTab(t); });
+        t.addEventListener('keydown', function (e) {
+            var k = e.key, n = null;
+            if (k === 'ArrowDown' || k === 'ArrowRight') { n = tabs[(idx + 1) % tabs.length]; }
+            if (k === 'ArrowUp' || k === 'ArrowLeft') { n = tabs[(idx - 1 + tabs.length) % tabs.length]; }
+            if (n) { e.preventDefault(); selectTab(n); n.focus(); }
+        });
+    });
+
+    /* Section menu playground */
+    var sm = $('#sm'), holder = $('#sm-holder'), smCode = $('#sm-code');
+    var style = 'pills', align = 'left';
+    var styleNames = { theme: 'Theme', pills: 'Pills', tabs: 'Tabs', underline: 'Underline', outline: 'Outline', segmented: 'Segmented', bar: 'Bar' };
+    function smUpdate() {
+        sm.setAttribute('data-style', style); sm.setAttribute('data-align', align); holder.setAttribute('data-align', align);
+        smCode.innerHTML = 'Settings → Section menu: <b>' + styleNames[style] + '</b>, <b>' + align + '</b> · or per page, or in the shortcode: [ghpages id="3" <b>menu="menu"</b>]';
+    }
+    if (sm) {
+        seg($('[data-play="style"]'), function (v) { style = v; smUpdate(); });
+        seg($('[data-play="align"]'), function (v) { align = v; smUpdate(); });
+        $$('a', sm).forEach(function (a) {
+            a.addEventListener('click', function () { $$('a', sm).forEach(function (o) { o.classList.toggle('on', o === a); }); });
+        });
+    }
+
+    /* Builders */
+    var B = {
+        shortcode: ['Any page, post or text module', '[<span class="k">ghpages</span> <span class="a">id</span>=<span class="s">"3"</span>]\n[<span class="k">ghpages</span> <span class="a">id</span>=<span class="s">"3"</span> <span class="a">mode</span>=<span class="s">"iframe"</span> <span class="a">blend</span>=<span class="s">"theme"</span> <span class="a">scheme</span>=<span class="s">"toggle"</span>]\n[<span class="k">ghpages_menu</span> <span class="a">id</span>=<span class="s">"3"</span>]   <span class="m">// the section menu on its own</span>', "Paste it into a page, a post, a Divi Code or Text module, or any builder's shortcode element."],
+        divi5: ['Divi 5 · Visual Builder', '<span class="m">// Add Module → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">RedstonePanel</span>', 'A native Divi 5 module: pick a saved page from the list and it renders right in the Visual Builder.'],
+        divi4: ['Divi 4 · Builder', '<span class="m">// Insert Module → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">Wemo Ops Center</span>', 'The Divi 4 module also works on Divi 5 sites, which convert it automatically.'],
+        block: ['Block editor', '<span class="m">// + → search </span><span class="k">"GitHub Page"</span><span class="m"> (Embeds)</span>\n<span class="a">Saved page</span>: <span class="s">Chore Chart</span>', 'A block for the block editor, in posts, pages and block themes.'],
+        elementor: ['Elementor', '<span class="m">// Widgets panel → </span><span class="k">GitHub Page</span>\n<span class="a">Saved page</span>: <span class="s">Family Notebook</span>', 'An Elementor widget, with the saved page chosen from a list.'],
+        html: ['Any builder, no shortcodes needed', '&lt;<span class="k">div</span> <span class="a">data-ghpages</span>=<span class="s">"3"</span>&gt;&lt;/<span class="k">div</span>&gt;\n&lt;<span class="k">div</span> <span class="a">data-ghpages</span>=<span class="s">"3"</span> <span class="a">data-blend</span>=<span class="s">"theme"</span>&gt;&lt;/<span class="k">div</span>&gt;', "For builders that don't run shortcodes: the plugin fills the div from its REST endpoint, /wp-json/igp/v1/embed/3."],
+        php: ['Theme templates', '&lt;?php <span class="k">echo</span> <span class="a">igp_render</span>( <span class="s">3</span> ); ?&gt;', 'For theme and child-theme templates. There is also a classic sidebar widget.']
+    };
+    var bpre = $('#b-pre'), bfile = $('#b-file'), bnote = $('#b-note');
+    $$('.gp-builder').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            $$('.gp-builder').forEach(function (o) { o.setAttribute('aria-selected', o === btn ? 'true' : 'false'); });
+            var d = B[btn.getAttribute('data-b')];
+            bfile.textContent = d[0]; bpre.innerHTML = '<code>' + d[1] + '</code>'; bnote.textContent = d[2];
+        });
+    });
+    var bcopy = $('#b-copy');
+    if (bcopy) { bcopy.addEventListener('click', function () { copy(bpre.textContent, bcopy, 'Copy'); }); }
+
+    /* Sync board animation */
+    var board = $('#gp-sync'), log = $('#gp-log');
+    var runs = [
+        [{ s: 'ok', p: 100, t: 'updated', m: '<span class="g">✓</span> wemo: new copy saved <span class="t">sha256 3f9a…c21</span>' },
+         { s: 'same', p: 100, t: 'unchanged', m: '<span class="c">=</span> redstonepanel: hash matches, nothing rewritten' },
+         { s: 'keep', p: 62, t: 'kept', f: 1, m: '<span class="y">!</span> notebook: HTTP 503, last good copy kept' }],
+        [{ s: 'same', p: 100, t: 'unchanged', m: '<span class="c">=</span> wemo: hash matches, nothing rewritten' },
+         { s: 'ok', p: 100, t: 'mirrored', m: '<span class="g">✓</span> redstonepanel: 48 files mirrored, swapped in' },
+         { s: 'ok', p: 100, t: 'updated', m: '<span class="g">✓</span> notebook: back online, new copy saved' }]
+    ];
+    var runIdx = 0, running = false;
+    function stamp() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+    function addLog(html) {
+        var div = document.createElement('div'); div.innerHTML = '<span class="t">' + stamp() + '</span> ' + html;
+        log.appendChild(div); while (log.children.length > 5) { log.removeChild(log.firstChild); }
+    }
+    function runSync() {
+        if (running || !board) { return; }
+        running = true;
+        var rows = $$('.gp-sync-row', board), run = runs[runIdx++ % runs.length];
+        rows.forEach(function (r) { var i = $('.gp-bar i', r); i.style.transition = 'none'; i.style.width = '0'; i.classList.remove('fail'); var st = $('.gp-status', r); st.className = 'gp-status'; st.textContent = 'queued'; });
+        addLog('<span class="c">→</span> igp_sync tick: 3 pages due');
+        rows.forEach(function (r, k) {
+            setTimeout(function () {
+                var i = $('.gp-bar i', r), st = $('.gp-status', r), x = run[k];
+                i.style.transition = ''; st.textContent = 'fetching'; void i.offsetWidth;
+                i.style.width = x.p + '%'; if (x.f) { i.classList.add('fail'); }
+                setTimeout(function () {
+                    st.className = 'gp-status ' + x.s; st.textContent = x.t; addLog(x.m);
+                    if (k === rows.length - 1) { running = false; }
+                }, reduce ? 0 : 950);
+            }, reduce ? 0 : k * 1100 + 300);
+        });
+    }
+    var syncBtn = $('#gp-sync-now'); if (syncBtn) { syncBtn.addEventListener('click', runSync); }
+
+    /* Reveal on scroll, active nav link, start sync when visible */
+    if ('IntersectionObserver' in window) {
+        document.body.classList.add('gp-anim');
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        $$('.gp-reveal').forEach(function (el) { io.observe(el); });
+
+        var started = false;
+        if (board) {
+            new IntersectionObserver(function (entries, o) {
+                if (entries[0].isIntersecting && !started) { started = true; runSync(); setInterval(function () { if (!document.hidden) { runSync(); } }, 9000); o.disconnect(); }
+            }, { threshold: 0.3 }).observe(board);
+        }
+
+        var links = $$('.gp-nav a');
+        var map = {};
+        links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+        var navObs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting && map[e.target.id]) { links.forEach(function (a) { a.classList.toggle('is-active', a === map[e.target.id]); }); }
+            });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        Object.keys(map).forEach(function (id) {
+            var s = document.getElementById(id); if (s) { navObs.observe(s); }
+        });
+    } else {
+        runSync();
+    }
+})();
+</script>
+</body>
+</html>
