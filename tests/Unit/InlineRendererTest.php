@@ -62,7 +62,8 @@ HTML;
 		$this->assertStringContainsString( 'https://example.github.io/img/shot@2x.png 2x', $html );
 		$this->assertStringContainsString( 'href="https://example.github.io/docs/"', $html );
 		$this->assertStringContainsString( 'href="#install"', $html );
-		$this->assertStringContainsString( 'background:url("https://example.github.io/img/bg.jpg")', $html );
+		// PHP 8.3 writes the quotes in a style attribute as &quot;, PHP 8.4+ as ". Same HTML either way.
+		$this->assertStringContainsString( 'background:url("https://example.github.io/img/bg.jpg")', html_entity_decode( $html, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 		$this->assertStringNotContainsString( 'javascript:', $html );
 
 		// No scripts, no event handlers, no style elements in the content.
