@@ -129,6 +129,30 @@
 		} else {
 			hideChrome();
 		}
+	} else {
+		if ( document.readyState === 'loading' ) {
+			document.addEventListener( 'DOMContentLoaded', keepStickyBar );
+		} else {
+			keepStickyBar();
+		}
+	}
+
+	// Shown as on GitHub Pages: a menu bar the site makes sticky can't stick in a
+	// frame that grows to fit its content (the frame never scrolls), so it follows
+	// the WordPress page's scrolling instead, like a kept section menu.
+	function keepStickyBar() {
+		var bar = findSiteNav();
+		if ( ! bar || window.getComputedStyle( bar ).position !== 'sticky' ) {
+			return;
+		}
+		siteNav = bar;
+		siteNav.setAttribute( 'data-igp-site-nav', '1' );
+		siteNav.style.setProperty( 'position', 'relative', 'important' );
+		siteNav.style.setProperty( 'z-index', '1000' );
+		siteNav.style.setProperty( 'will-change', 'transform' );
+		if ( window.parent !== window ) {
+			window.parent.postMessage( { type: 'igp:siteNav' }, '*' );
+		}
 	}
 
 	var last = 0;
