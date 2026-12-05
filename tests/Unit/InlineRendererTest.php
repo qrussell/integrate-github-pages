@@ -8,7 +8,7 @@ class InlineRendererTest extends TestCase {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Wemo Ops Center</title>
+  <title>Example Project</title>
   <link rel="stylesheet" href="css/site.css">
   <link rel="icon" href="favicon.ico">
   <style>body{background:#000;color:#fff} .hero{padding:2rem}</style>
@@ -18,7 +18,7 @@ class InlineRendererTest extends TestCase {
   <nav class="site-nav"><a href="/">Home</a></nav>
   <main id="content">
     <section class="hero" onclick="track()">
-      <h1>Wemo Ops Center — café ✓</h1>
+      <h1>Example Project — café ✓</h1>
       <img src="img/shot.png" srcset="img/shot.png 1x, img/shot@2x.png 2x" alt="">
       <a href="docs/">Docs</a> <a href="#install">Install</a> <a href="javascript:evil()">x</a>
       <div style="background:url(img/bg.jpg)"></div>
@@ -44,10 +44,10 @@ HTML;
 		$r = $this->renderer(
 			array(),
 			array(
-				'https://wemo.cielocloud.org/css/site.css'  => '@import "base.css"; @import url("https://fonts.googleapis.com/css2?family=Inter"); .card{background:url(../img/c.png)}',
-				'https://wemo.cielocloud.org/css/base.css' => '.base{color:red} @import "deeper.css";',
+				'https://example.github.io/css/site.css'  => '@import "base.css"; @import url("https://fonts.googleapis.com/css2?family=Inter"); .card{background:url(../img/c.png)}',
+				'https://example.github.io/css/base.css' => '.base{color:red} @import "deeper.css";',
 			)
-		)->render( $this->page, 'https://wemo.cielocloud.org/' );
+		)->render( $this->page, 'https://example.github.io/' );
 
 		$this->assertSame( '', $r['error'] );
 		$html = $r['html'];
@@ -58,11 +58,11 @@ HTML;
 		$this->assertStringContainsString( 'café ✓', $html );
 
 		// Links and images.
-		$this->assertStringContainsString( 'src="https://wemo.cielocloud.org/img/shot.png"', $html );
-		$this->assertStringContainsString( 'https://wemo.cielocloud.org/img/shot@2x.png 2x', $html );
-		$this->assertStringContainsString( 'href="https://wemo.cielocloud.org/docs/"', $html );
+		$this->assertStringContainsString( 'src="https://example.github.io/img/shot.png"', $html );
+		$this->assertStringContainsString( 'https://example.github.io/img/shot@2x.png 2x', $html );
+		$this->assertStringContainsString( 'href="https://example.github.io/docs/"', $html );
 		$this->assertStringContainsString( 'href="#install"', $html );
-		$this->assertStringContainsString( 'background:url("https://wemo.cielocloud.org/img/bg.jpg")', $html );
+		$this->assertStringContainsString( 'background:url("https://example.github.io/img/bg.jpg")', $html );
 		$this->assertStringNotContainsString( 'javascript:', $html );
 
 		// No scripts, no event handlers, no style elements in the content.
@@ -72,7 +72,7 @@ HTML;
 		$this->assertSame( array(), $r['scripts'] );
 
 		// CSS: linked sheet first, then <style> blocks, all scoped.
-		$this->assertStringContainsString( '.igp-embed-1 .card {background:url("https://wemo.cielocloud.org/img/c.png")}', $r['css'] );
+		$this->assertStringContainsString( '.igp-embed-1 .card {background:url("https://example.github.io/img/c.png")}', $r['css'] );
 		$this->assertStringContainsString( '.igp-embed-1 {background:#000;color:#fff}', $r['css'] );
 		$this->assertStringContainsString( '.igp-embed-1 .inside {color:red}', $r['css'] );
 		$this->assertLessThan( strpos( $r['css'], '.hero' ), strpos( $r['css'], '.card' ) );
@@ -86,7 +86,7 @@ HTML;
 
 	public function test_selector_and_exclude() {
 		$r = $this->renderer( array( 'selector' => 'body', 'exclude' => 'nav, footer, .hero img' ) )
-			->render( $this->page, 'https://wemo.cielocloud.org/' );
+			->render( $this->page, 'https://example.github.io/' );
 		$this->assertSame( '', $r['error'] );
 		$this->assertStringContainsString( '<main id="content">', $r['html'] );
 		$this->assertStringNotContainsString( '<nav', $r['html'] );
@@ -154,22 +154,22 @@ HTML;
 	}
 
 	public function test_missing_selector_is_an_error() {
-		$r = $this->renderer( array( 'selector' => '#nope' ) )->render( $this->page, 'https://wemo.cielocloud.org/' );
+		$r = $this->renderer( array( 'selector' => '#nope' ) )->render( $this->page, 'https://example.github.io/' );
 		$this->assertSame( '', $r['html'] );
 		$this->assertStringContainsString( '#nope', $r['error'] );
 	}
 
 	public function test_styles_none() {
-		$r = $this->renderer( array( 'styles' => 'none' ) )->render( $this->page, 'https://wemo.cielocloud.org/' );
+		$r = $this->renderer( array( 'styles' => 'none' ) )->render( $this->page, 'https://example.github.io/' );
 		$this->assertSame( '', $r['css'] );
 		$this->assertSame( array(), $r['imports'] );
 	}
 
 	public function test_scripts_kept_in_order_when_allowed() {
-		$r = $this->renderer( array( 'scripts' => true ) )->render( $this->page, 'https://wemo.cielocloud.org/app/' );
+		$r = $this->renderer( array( 'scripts' => true ) )->render( $this->page, 'https://example.github.io/app/' );
 		$this->assertSame(
 			array(
-				array( 'module' => false, 'src' => 'https://wemo.cielocloud.org/app/js/app.js' ),
+				array( 'module' => false, 'src' => 'https://example.github.io/app/js/app.js' ),
 				array( 'module' => false, 'code' => 'inline()' ),
 				array( 'module' => false, 'code' => 'window.ready = true;' ),
 			),

@@ -3,7 +3,7 @@
  * The HTML snippet: for builders and places that can't run shortcodes.
  *
  *     <div data-ghpages="3"></div>
- *     <div data-ghpages="wemo" data-mode="iframe" data-menu="headings"></div>
+ *     <div data-ghpages="my-docs" data-mode="iframe" data-menu="headings"></div>
  *
  * In post content the snippet is replaced on the server. Anywhere else (a
  * builder's HTML element, a widget, a theme option) assets/js/igp-loader.js

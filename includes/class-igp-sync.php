@@ -56,8 +56,18 @@ class IGP_Sync {
 
 	/**
 	 * Remove the jobs (plugin deactivated).
+	 *
+	 * @param bool $network_wide Deactivated for the whole network.
 	 */
-	public static function unschedule() {
+	public static function unschedule( $network_wide = false ) {
+		if ( $network_wide && is_multisite() ) {
+			foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
+				switch_to_blog( $site_id );
+				self::unschedule( false );
+				restore_current_blog();
+			}
+			return;
+		}
 		wp_clear_scheduled_hook( self::TICK );
 		wp_unschedule_hook( self::ONE );
 	}

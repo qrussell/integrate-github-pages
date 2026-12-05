@@ -10,6 +10,7 @@
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       integrate-github-pages
+ * Domain Path:       /languages
  *
  * @package IntegrateGitHubPages
  */
@@ -44,6 +45,13 @@ require_once IGP_DIR . 'includes/divi/class-igp-divi5.php';
 
 require_once IGP_DIR . 'admin/class-igp-admin.php';
 
+add_action(
+	'init',
+	function () {
+		load_plugin_textdomain( 'integrate-github-pages', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	},
+	0
+);
 add_action( 'init', array( 'IGP_Sources', 'register' ) );
 add_action( 'init', array( 'IGP_Shortcode', 'register' ) );
 add_action( 'wp_enqueue_scripts', array( 'IGP_Embed', 'register_assets' ) );
@@ -96,7 +104,7 @@ if ( is_admin() ) {
  * Render a saved GitHub Pages page. For theme templates and custom code.
  *
  *     <?php echo igp_render( 3 ); ?>
- *     <?php echo igp_render( 'wemo', array( 'mode' => 'iframe' ) ); ?>
+ *     <?php echo igp_render( 'my-docs', array( 'mode' => 'iframe' ) ); ?>
  *
  * @param int|string $id   Saved page id or slug.
  * @param array      $args Optional: 'mode' (inline|iframe), 'height' (px), 'class'.

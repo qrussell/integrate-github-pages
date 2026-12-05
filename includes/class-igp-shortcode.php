@@ -3,7 +3,7 @@
  * The [ghpages] shortcode.
  *
  * [ghpages id="3"]                       Saved page 3, with its saved settings.
- * [ghpages slug="wemo"]                  The same, by slug.
+ * [ghpages slug="my-docs"]                  The same, by slug.
  * [ghpages id="3" mode="iframe"]         Force a display mode.
  * [ghpages id="3" height="900"]          Fixed iframe height in pixels.
  * [ghpages id="3" class="my-class"]      Extra class on the wrapper.

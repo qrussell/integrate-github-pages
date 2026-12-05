@@ -25,8 +25,8 @@ class UrlTest extends TestCase {
 			'query and fragment' => array( 'a/../b.html?x=1#top', $base, 'https://user.github.io/project/docs/b.html?x=1#top' ),
 			'mailto kept'        => array( 'mailto:me@example.com', $base, 'mailto:me@example.com' ),
 			'javascript blocked' => array( 'javascript:alert(1)', $base, '#' ),
-			'directory base'     => array( 'a.png', 'https://wemo.cielocloud.org/', 'https://wemo.cielocloud.org/a.png' ),
-			'base without slash' => array( 'a.png', 'https://wemo.cielocloud.org', 'https://wemo.cielocloud.org/a.png' ),
+			'directory base'     => array( 'a.png', 'https://example.github.io/', 'https://example.github.io/a.png' ),
+			'base without slash' => array( 'a.png', 'https://example.github.io', 'https://example.github.io/a.png' ),
 			'port kept'          => array( '/a', 'http://localhost:8080/x/', 'http://localhost:8080/a' ),
 		);
 	}
