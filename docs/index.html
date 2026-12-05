@@ -18,13 +18,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <script>
-        /* Light and dark mode. Dark is the default. The Integrate GitHub Pages
-           plugin can choose through ?igp_scheme= / ?theme=, an {type:'igp:scheme'}
-           message from the parent page, or the window "igp:scheme" event. */
+        /* Light, dark and Auto. Auto (the default) follows the device; the switch
+           cycles Auto -> Light -> Dark and remembers the choice. ?theme= or
+           ?igp_scheme= (light|dark|auto) wins. Embedded by the Integrate GitHub
+           Pages plugin, the WordPress page decides: {type:'igp:scheme'} messages
+           from the parent page and the window "igp:scheme" event. */
         (function () {
             var root = document.documentElement;
-            function apply(s) {
-                if (s !== 'light' && s !== 'dark') { return; }
+            var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+            var mode = 'auto';
+            function paint(s) {
                 root.classList.toggle('dark', s === 'dark');
                 root.classList.toggle('light', s === 'light');
                 root.setAttribute('data-theme', s);
@@ -32,16 +35,33 @@
                 var m = document.querySelector('meta[name="theme-color"]');
                 if (m) { m.setAttribute('content', s === 'light' ? '#eceef5' : '#0b0d14'); }
             }
-            window.gpApplyScheme = apply;
-            var q = /[?&](?:theme|igp_scheme)=(light|dark)(?:&|$)/.exec(location.search);
+            function setMode(m) {
+                if (m !== 'auto' && m !== 'light' && m !== 'dark') { return; }
+                mode = m;
+                root.setAttribute('data-gp-mode', m);
+                paint(m === 'auto' ? (mq && mq.matches ? 'light' : 'dark') : m);
+                window.dispatchEvent(new Event('gp:mode'));
+            }
+            window.gpScheme = {
+                get: function () { return mode; },
+                set: function (m, save) {
+                    setMode(m);
+                    if (save) { try { localStorage.setItem('gp-scheme', m); } catch (e) {} }
+                }
+            };
+            if (mq) {
+                var onChange = function () { if (mode === 'auto') { setMode('auto'); } };
+                if (mq.addEventListener) { mq.addEventListener('change', onChange); } else if (mq.addListener) { mq.addListener(onChange); }
+            }
+            var q = /[?&](?:theme|igp_scheme)=(light|dark|auto)(?:&|$)/.exec(location.search);
             var saved = null;
             try { saved = localStorage.getItem('gp-scheme'); } catch (e) {}
-            apply(q ? q[1] : (saved || 'dark'));
+            setMode(q ? q[1] : (saved || 'auto'));
             window.addEventListener('message', function (e) {
-                if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') { apply(e.data.scheme); }
+                if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') { setMode(e.data.scheme); }
             });
             window.addEventListener('igp:scheme', function (e) {
-                if (e.detail && e.detail.scheme) { apply(e.detail.scheme); }
+                if (e.detail && e.detail.scheme) { setMode(e.detail.scheme); }
             });
             if (window.parent !== window) { root.classList.add('gp-embedded'); }
         })();
@@ -131,7 +151,9 @@
         .gp-actions { display: flex; align-items: center; gap: 8px; }
         .gp-icon-btn { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--gp-border); background: var(--gp-surface); color: var(--gp-text); cursor: pointer; }
         .gp-icon-btn svg { width: 18px; height: 18px; }
-        html.dark .gp-sun, html.light .gp-moon { display: none; }
+        .gp-theme-toggle svg { display: none; }
+        html[data-gp-mode="auto"] .gp-auto, html[data-gp-mode="light"] .gp-sun, html[data-gp-mode="dark"] .gp-moon { display: block; }
+        html:not([data-gp-mode]) .gp-moon { display: block; }
         .gp-menu-btn { display: none; }
         .gp-menu-btn .gp-x, .gp-header.is-open .gp-menu-btn .gp-bars { display: none; }
         .gp-header.is-open .gp-menu-btn .gp-x { display: block; }
@@ -540,7 +562,8 @@
             <a href="#faq">FAQ</a>
         </nav>
         <div class="gp-actions">
-            <button class="gp-icon-btn gp-theme-toggle" type="button" aria-label="Switch light or dark mode" title="Light or dark">
+            <button class="gp-icon-btn gp-theme-toggle" type="button" aria-label="Theme: Auto (follows your device). Switch to Light" title="Theme: Auto">
+                <svg class="gp-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
                 <svg class="gp-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
                 <svg class="gp-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
             </button>
@@ -894,7 +917,7 @@
             <div class="gp-head gp-reveal">
                 <span class="gp-eyebrow">Light &amp; dark</span>
                 <h2 id="h-ld">Your site's light and dark looks, switched by WordPress</h2>
-                <p>For sites that have both looks, the plugin tells the site which one to show, the standard way: a <code>dark</code> or <code>light</code> class on <code>&lt;html&gt;</code>, <code>data-theme</code>, <code>color-scheme</code> and an <code>igp:scheme</code> event. Tailwind's <code>darkMode: 'class'</code> works as is. Try the switch at the top of this page: this site is built the same way.</p>
+                <p>For sites that have both looks, the plugin tells the site which one to show, the standard way: a <code>dark</code> or <code>light</code> class on <code>&lt;html&gt;</code>, <code>data-theme</code>, <code>color-scheme</code> and an <code>igp:scheme</code> event. Tailwind's <code>darkMode: 'class'</code> works as is. Try the switch at the top of this page (Auto, Light, Dark): this site is built the same way.</p>
             </div>
             <div class="gp-modes">
                 <article class="gp-mode gp-reveal">
@@ -997,14 +1020,19 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var y = $('#gp-year'); if (y) { y.textContent = new Date().getFullYear(); }
 
-    /* Theme toggle (standalone only; inside the plugin the WordPress page decides) */
+    /* Theme switch: Auto -> Light -> Dark (standalone only; embedded, the WordPress page decides) */
     var tt = $('.gp-theme-toggle');
-    if (tt) {
-        tt.addEventListener('click', function () {
-            var next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
-            window.gpApplyScheme(next);
-            try { localStorage.setItem('gp-scheme', next); } catch (e) {}
-        });
+    if (tt && window.gpScheme) {
+        var names = { auto: 'Auto (follows your device)', light: 'Light', dark: 'Dark' };
+        var nextOf = { auto: 'light', light: 'dark', dark: 'auto' };
+        var label = function () {
+            var m = window.gpScheme.get();
+            tt.setAttribute('aria-label', 'Theme: ' + names[m] + '. Switch to ' + names[nextOf[m]].split(' ')[0]);
+            tt.title = 'Theme: ' + names[m].split(' ')[0];
+        };
+        tt.addEventListener('click', function () { window.gpScheme.set(nextOf[window.gpScheme.get()], true); });
+        window.addEventListener('gp:mode', label);
+        label();
     }
 
     /* Phone menu button */
