@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.6 (2026-12-05)
+
+First release on GitHub, so WordPress sites can update to it. The plugin is the same as 0.2.5, which was only released on GitLab. For everything the plugin does, see 0.2.5 in the [changelog](https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md).
+
+### Under the hood
+
+- A unit test now passes on every supported PHP version (PHP 8.3 writes quotes in a style attribute differently from PHP 8.4 and later).
+
 ## 0.2.5 (2026-12-05)
 
 First public test release.
