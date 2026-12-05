@@ -18,6 +18,7 @@ First version, in development.
 - **Light and dark mode.** For sites that have both looks: follow the visitor's device, add a light/dark button that remembers each visitor's choice, or always use one. The plugin tells the site through its `<html>` element (class `dark` or `light`, `data-theme`, `color-scheme`; Tailwind's `darkMode: 'class'` works as is) and an `igp:scheme` event. Isolated and Blended embeds get the same classes on their wrapper, so the site's `html.light …` / `html[data-theme=dark] …` rules follow the chosen mode, and a Seamless iframe gets an `igp:scheme` message each time it loads. Mirrored apps get it before the page shows. Site-wide default and per-page choice; shortcode `scheme="auto|toggle|light|dark|site"`.
 - **The theme's menus stay on top.** Embeds and the section menu stay below the theme's header and its dropdown menus.
 - **No double menus.** The site's own header, menu and footer are hidden by default, in both modes.
+- **Multisite and translations.** Deleting the plugin cleans up every site of a network (saved pages, copies, locks, cached data and scheduled jobs), and it is ready for translation (`languages/` folder).
 - **Never an error for visitors.** If inline loading fails, the page is shown in an iframe instead, and logged-in editors see a notice saying why. The admin list shows the last error.
 - **Or only the theme's styles.** The site's own CSS can be left out entirely.
 - **Auto-height iframes** when the GitHub Pages site includes `igp-child.js`.

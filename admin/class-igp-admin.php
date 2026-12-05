@@ -40,7 +40,7 @@ class IGP_Admin {
 	 * @return string
 	 */
 	public static function title_placeholder( $text, $post ) {
-		return IGP_Sources::POST_TYPE === $post->post_type ? __( 'Name, e.g. Wemo Ops Center', 'integrate-github-pages' ) : $text;
+		return IGP_Sources::POST_TYPE === $post->post_type ? __( 'Name, e.g. My Project Docs', 'integrate-github-pages' ) : $text;
 	}
 
 	/**
