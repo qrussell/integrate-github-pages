@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **Spacing in *Use it on a page*.** When the Preview, Compare side by side and Sync now buttons wrap onto more than one line, the lines no longer touch.
+
 ## 0.2.6 (2026-12-05)
 
 First release on GitHub, so WordPress sites can update to it. The plugin is the same as 0.2.5, which was only released on GitLab. For everything the plugin does, see 0.2.5 in the [changelog](https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md).
