@@ -30,7 +30,7 @@
                 root.setAttribute('data-theme', s);
                 root.style.colorScheme = s;
                 var m = document.querySelector('meta[name="theme-color"]');
-                if (m) { m.setAttribute('content', s === 'light' ? '#f7f7fb' : '#0b0d14'); }
+                if (m) { m.setAttribute('content', s === 'light' ? '#eceef5' : '#0b0d14'); }
             }
             window.gpApplyScheme = apply;
             var q = /[?&](?:theme|igp_scheme)=(light|dark)(?:&|$)/.exec(location.search);
@@ -77,12 +77,12 @@
             --gp-accent: var(--igp-accent, #6a55f5);
             --gp-accent-2: #0891b2;
             --gp-accent-3: #db2777;
-            --gp-bg: #f7f7fb;
-            --gp-bg-2: #eef0f7;
+            --gp-bg: #eceef5;
+            --gp-bg-2: #e1e4ee;
             --gp-surface: #ffffff;
             --gp-surface-2: #f3f4fa;
-            --gp-border: rgba(20, 24, 40, .09);
-            --gp-border-strong: rgba(20, 24, 40, .16);
+            --gp-border: rgba(20, 24, 40, .11);
+            --gp-border-strong: rgba(20, 24, 40, .18);
             --gp-text: #151826;
             --gp-muted: #545b75;
             --gp-faint: #7b819a;
@@ -463,6 +463,8 @@
         }
 
         /* Light-mode touch-ups */
+        html.light :is(.gp-card, .gp-stat, .gp-step, .gp-mode, .gp-engine-panel, .gp-engine-tabs button, .gp-builder, .gp-play, .gp-sync-board, .gp-faq details, .gp-ref, .gp-chip),
+        html[data-theme="light"] :is(.gp-card, .gp-stat, .gp-step, .gp-mode, .gp-engine-panel, .gp-engine-tabs button, .gp-builder, .gp-play, .gp-sync-board, .gp-faq details, .gp-ref, .gp-chip) { box-shadow: 0 1px 2px rgba(20, 24, 40, .06), 0 6px 18px rgba(30, 34, 60, .06); }
         html.light .gp-browser, html[data-theme="light"] .gp-browser { box-shadow: 0 30px 70px rgba(30, 34, 60, .16); }
         html.light .gp-engine-tag, html[data-theme="light"] .gp-engine-tag { color: #5b21b6; background: #ede9fe; border-color: #ddd6fe; }
         html.light .gp-seg button[aria-pressed="true"], html[data-theme="light"] .gp-seg button[aria-pressed="true"] { box-shadow: 0 1px 3px rgba(20,24,40,.15); }
