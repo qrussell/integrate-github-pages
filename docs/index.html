@@ -132,6 +132,9 @@
         .gp-icon-btn { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--gp-border); background: var(--gp-surface); color: var(--gp-text); cursor: pointer; }
         .gp-icon-btn svg { width: 18px; height: 18px; }
         html.dark .gp-sun, html.light .gp-moon { display: none; }
+        .gp-menu-btn { display: none; }
+        .gp-menu-btn .gp-x, .gp-header.is-open .gp-menu-btn .gp-bars { display: none; }
+        .gp-header.is-open .gp-menu-btn .gp-x { display: block; }
         html.gp-embedded .gp-theme-toggle { display: none; }
 
         /* ---------- Buttons, chips ---------- */
@@ -482,8 +485,19 @@
             .gp-engine-tabs { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
         }
         @media (max-width: 860px) {
-            .gp-nav { display: none; }
+            /* Phones and small tablets: header scrolls away, links behind a menu button. */
+            .gp-header { position: relative; }
+            .gp-header .gp-wrap { flex-wrap: wrap; height: auto; min-height: 64px; gap: 0 10px; padding-block: 12px; }
             .gp-actions { margin-left: auto; }
+            .gp-menu-btn { display: grid; }
+            .gp-brand { flex: 1 1 0; min-width: 0; font-size: 15px; gap: 8px; }
+            .gp-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+            .gp-actions { gap: 6px; flex: none; }
+            .gp-header .gp-icon-btn { width: 36px; height: 36px; }
+            .gp-nav { display: none; order: 3; width: 100%; margin: 0; flex-direction: column; gap: 2px; padding: 4px 0 14px; overflow: visible; }
+            .gp-header.is-open .gp-nav { display: flex; }
+            .gp-nav a { border-radius: 10px; padding: 12px 14px; font-size: 16px; }
+            section { scroll-margin-top: 16px; }
             .gp-grid.c3, .gp-steps, .gp-modes { grid-template-columns: 1fr 1fr; }
             .gp-stats { grid-template-columns: 1fr 1fr; }
             .gp-kv { grid-template-columns: 1fr; }
@@ -515,7 +529,7 @@
             </span>
             <span>Integrate GitHub Pages</span>
         </a>
-        <nav class="gp-nav" aria-label="Sections">
+        <nav class="gp-nav" id="gp-nav" aria-label="Sections">
             <a href="#features">Features</a>
             <a href="#engines">Engines</a>
             <a href="#resilience">Resilience</a>
@@ -529,6 +543,10 @@
             <button class="gp-icon-btn gp-theme-toggle" type="button" aria-label="Switch light or dark mode" title="Light or dark">
                 <svg class="gp-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
                 <svg class="gp-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            </button>
+            <button class="gp-icon-btn gp-menu-btn" type="button" aria-expanded="false" aria-controls="gp-nav" aria-label="Menu">
+                <svg class="gp-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="gp-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
             <a class="gp-icon-btn" href="https://github.com/qrussell/integrate-github-pages" target="_top" aria-label="Source code on GitHub" title="GitHub">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
@@ -986,6 +1004,21 @@
             var next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
             window.gpApplyScheme(next);
             try { localStorage.setItem('gp-scheme', next); } catch (e) {}
+        });
+    }
+
+    /* Phone menu button */
+    var header = $('.gp-header'), menuBtn = $('.gp-menu-btn');
+    if (header && menuBtn) {
+        var setMenu = function (open) {
+            header.classList.toggle('is-open', open);
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+        };
+        menuBtn.addEventListener('click', function () { setMenu(!header.classList.contains('is-open')); });
+        $$('.gp-nav a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && header.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); }
         });
     }
 
