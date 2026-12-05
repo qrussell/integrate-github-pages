@@ -39,6 +39,7 @@ class IGP_Sources {
 			'menu_align'    => 'default', // default | left | center | right.
 			'color_scheme'  => 'default', // default | site | auto | toggle | light | dark.
 			'site_nav'      => 'hide',  // The site's own menu bar: hide | show | section (kept as the section menu).
+			'sticky_header' => false,   // With show: keep the site's menu bar in view while scrolling.
 			'styles'        => 'scoped',  // scoped | none.
 			'scripts'       => false,     // Trust the site's scripts (Blended inline, Mirrored app).
 			'cache_hours'   => (int) $global['cache_hours'],
@@ -175,6 +176,7 @@ class IGP_Sources {
 			'menu_align'    => 'default',
 			'color_scheme'  => 'default',
 			'site_nav'      => 'hide',
+			'sticky_header' => false,
 			'styles'        => 'scoped',
 			'scripts'       => false,
 			'cache_hours'   => 0,
@@ -215,6 +217,7 @@ class IGP_Sources {
 		$nav                  = isset( $input['site_nav'] ) ? (string) $input['site_nav'] : 'hide';
 		$out['site_nav']      = in_array( $nav, array( 'hide', 'show', 'section' ), true ) ? $nav : 'hide';
 		$out['hide_chrome']   = 'show' !== $out['site_nav'];
+		$out['sticky_header'] = ! empty( $input['sticky_header'] );
 		$menu                 = isset( $input['section_menu'] ) ? (string) $input['section_menu'] : 'off';
 		$out['section_menu']  = in_array( $menu, array( 'off', 'auto', 'menu', 'headings' ), true ) ? $menu : 'off';
 		$out['sticky_menu']   = ! empty( $input['sticky_menu'] );

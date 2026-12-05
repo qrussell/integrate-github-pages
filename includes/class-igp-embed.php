@@ -327,6 +327,7 @@ class IGP_Embed {
 				'scripts'      => (bool) $source['scripts'],
 				'hide_chrome'  => (bool) $source['hide_chrome'],
 				'keep_site_nav' => isset( $source['site_nav'] ) && 'section' === $source['site_nav'],
+				'mark_site_nav' => self::sticky_shown_nav( $source ),
 				'section_menu' => $source['section_menu'],
 			),
 			function ( $url ) use ( &$failed ) {
@@ -445,13 +446,26 @@ class IGP_Embed {
 	}
 
 	/**
-	 * Wrapper class when the site's menu bar is kept as the section menu.
+	 * Whether the site is shown as is and its menu bar must stay in view while
+	 * scrolling ("Keep the site's menu bar in view").
+	 *
+	 * @param array $source Saved page settings.
+	 * @return bool
+	 */
+	public static function sticky_shown_nav( array $source ) {
+		return isset( $source['site_nav'] ) && 'show' === $source['site_nav'] && ! empty( $source['sticky_header'] );
+	}
+
+	/**
+	 * Wrapper class when the site's menu bar stays in view: kept as the section
+	 * menu, or shown as is with "Keep the site's menu bar in view".
 	 *
 	 * @param array $source Saved page settings.
 	 * @return string
 	 */
 	private static function nav_class( array $source ) {
-		return isset( $source['site_nav'] ) && 'section' === $source['site_nav'] ? 'igp-site-nav-host' : '';
+		$section = isset( $source['site_nav'] ) && 'section' === $source['site_nav'];
+		return $section || self::sticky_shown_nav( $source ) ? 'igp-site-nav-host' : '';
 	}
 
 	/**
@@ -671,10 +685,13 @@ class IGP_Embed {
 		// igp-child.js in the embedded page reads this flag and hides the site's own
 		// header, menu and footer (browsers don't let WordPress change another site's page).
 		$section = isset( $source['site_nav'] ) && 'section' === $source['site_nav'];
+		$sticky  = self::sticky_shown_nav( $source );
 		$src     = add_query_arg(
 			array(
 				'igp_hide_chrome' => $source['hide_chrome'] ? '1' : '0',
 				'igp_site_nav'    => $section ? '1' : '0',
+				// Shown as is: keep the site's menu bar in view even if the site doesn't make it sticky.
+				'igp_sticky'      => $sticky ? '1' : '0',
 				// Light/dark mode: igp-child.js applies it before the page shows.
 				'igp_scheme'      => isset( $source['color_scheme'] ) && 'site' !== $source['color_scheme'] ? $source['color_scheme'] : false,
 			),
@@ -694,7 +711,7 @@ class IGP_Embed {
 			esc_attr( $source['title'] ),
 			esc_attr( $style ),
 			$source['auto_height'] ? '1' : '0',
-			$section ? ' data-igp-site-nav="1"' : ''
+			$section || $sticky ? ' data-igp-site-nav="1"' : ''
 		) . "\n";
 	}
 

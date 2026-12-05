@@ -123,6 +123,7 @@
 		applyScheme( chosen === 'light' || chosen === 'dark' ? chosen : ( window.matchMedia && window.matchMedia( '(prefers-color-scheme: dark)' ).matches ? 'dark' : 'light' ) );
 	}
 	var keepNav = hide && option( 'igp_site_nav' );
+	var forceSticky = ! hide && option( 'igp_sticky' );
 	if ( hide ) {
 		if ( document.readyState === 'loading' ) {
 			document.addEventListener( 'DOMContentLoaded', hideChrome );
@@ -139,10 +140,12 @@
 
 	// Shown as on GitHub Pages: a menu bar the site makes sticky can't stick in a
 	// frame that grows to fit its content (the frame never scrolls), so it follows
-	// the WordPress page's scrolling instead, like a kept section menu.
+	// the WordPress page's scrolling instead, like a kept section menu. With
+	// "Keep the site's menu bar in view" (igp_sticky=1) it does so even when the
+	// site doesn't make it sticky.
 	function keepStickyBar() {
 		var bar = findSiteNav();
-		if ( ! bar || window.getComputedStyle( bar ).position !== 'sticky' ) {
+		if ( ! bar || ( ! forceSticky && window.getComputedStyle( bar ).position !== 'sticky' ) ) {
 			return;
 		}
 		siteNav = bar;

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New
+
+- **Keep the site's menu bar in view.** With "The site's own menu" set to *Show everything*, a new option keeps the site's menu bar at the top while visitors scroll, even if the site doesn't make it sticky itself. Works in every engine; a Seamless iframe of another site needs the plugin's helper script in that site, as for the other menu options.
+
 ### Fixes
 
 - **The site's own sticky menu bar stays in view** when a Seamless iframe or Mirrored app shows the site as on GitHub Pages. A frame grows to fit its content and never scrolls, so the bar now follows the WordPress page's scrolling, as the kept section menu does.
