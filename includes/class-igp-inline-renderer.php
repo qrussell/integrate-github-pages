@@ -64,6 +64,8 @@ class IGP_Inline_Renderer {
 	 *     @type bool   $hide_chrome Remove the site's own header, menu and footer.
 	 *     @type bool   $keep_site_nav With hide_chrome: keep the site's menu bar (marked
 	 *                                 data-igp-site-nav) as the page's section menu.
+	 *     @type bool   $mark_site_nav Without hide_chrome: mark the site's menu bar
+	 *                                 (data-igp-site-nav) so it stays in view.
 	 *     @type string $section_menu "off", "auto" (the site menu's anchor links, else
 	 *                                the h2 headings), "menu" or "headings".
 	 * }
@@ -79,6 +81,7 @@ class IGP_Inline_Renderer {
 				'scripts'      => false,
 				'hide_chrome'  => true,
 				'keep_site_nav' => false,
+				'mark_site_nav' => false,
 				'section_menu' => 'off',
 			),
 			$opts
@@ -174,6 +177,11 @@ class IGP_Inline_Renderer {
 		// 3. Clean the content.
 		if ( $this->opts['hide_chrome'] ) {
 			$this->remove_chrome( $xpath, $content );
+		} elseif ( $this->opts['mark_site_nav'] ) {
+			$bar = $this->site_menu_bar( $xpath, $content );
+			if ( $bar ) {
+				$bar->setAttribute( 'data-igp-site-nav', '1' );
+			}
 		}
 		$this->remove_excluded( $xpath, $content );
 		$this->clean( $xpath, $content );
@@ -437,15 +445,14 @@ class IGP_Inline_Renderer {
 		// title (h1): a header that is the page's hero section stays, and a menu
 		// inside it goes on its own.
 		$site_header = '(self::header or @role="banner") and (.//nav or .//*[@role="navigation"]) and not(.//h1)';
-		$menu_bar    = '(self::nav or @role="navigation" or (' . $site_header . '))';
 		$query       = './/*[(self::nav or self::footer or @role="navigation" or @role="contentinfo" or (' . $site_header . ')) and ' . $outside . ']';
 
 		// The site's menu bar (its first page-level menu) stays, marked, when it is
 		// to be the page's section menu.
 		$keep = null;
 		if ( $this->opts['keep_site_nav'] ) {
-			$keep = $xpath->query( './/*[' . $menu_bar . ' and ' . $outside . ' and not(ancestor::nav) and not(ancestor::header)]', $content )->item( 0 );
-			if ( $keep instanceof DOMElement ) {
+			$keep = $this->site_menu_bar( $xpath, $content );
+			if ( $keep ) {
 				$keep->setAttribute( 'data-igp-site-nav', '1' );
 			}
 		}
@@ -458,6 +465,22 @@ class IGP_Inline_Renderer {
 				$node->parentNode->removeChild( $node );
 			}
 		}
+	}
+
+	/**
+	 * The site's menu bar: its first page-level menu, or a header holding one
+	 * that isn't the page's hero (no h1).
+	 *
+	 * @param DOMXPath   $xpath   XPath.
+	 * @param DOMElement $content Content element.
+	 * @return DOMElement|null
+	 */
+	private function site_menu_bar( DOMXPath $xpath, DOMElement $content ) {
+		$outside     = 'not(ancestor-or-self::main) and not(ancestor-or-self::article) and not(ancestor-or-self::*[@role="main"])';
+		$site_header = '(self::header or @role="banner") and (.//nav or .//*[@role="navigation"]) and not(.//h1)';
+		$menu_bar    = '(self::nav or @role="navigation" or (' . $site_header . '))';
+		$bar         = $xpath->query( './/*[' . $menu_bar . ' and ' . $outside . ' and not(ancestor::nav) and not(ancestor::header)]', $content )->item( 0 );
+		return $bar instanceof DOMElement ? $bar : null;
 	}
 
 	/**

@@ -96,6 +96,16 @@ class EmbedTest extends TestCase {
 		$this->assertStringNotContainsString( 'color:revert', $themed );
 	}
 
+	public function test_shown_site_menu_kept_in_view_when_asked() {
+		$source = $this->source( array( 'site_nav' => 'show', 'hide_chrome' => false, 'sticky_header' => true ) );
+		$this->assertTrue( IGP_Embed::sticky_shown_nav( $source ) );
+		$this->assertStringContainsString( 'igp-site-nav-host', $this->call( 'inline', $source, $this->data(), '' ) );
+
+		$plain = $this->source( array( 'site_nav' => 'show', 'hide_chrome' => false ) );
+		$this->assertFalse( IGP_Embed::sticky_shown_nav( $plain ) );
+		$this->assertStringNotContainsString( 'igp-site-nav-host', $this->call( 'inline', $plain, $this->data(), '' ) );
+	}
+
 	public function test_fixed_theme_values_on_wrapper() {
 		$GLOBALS['igp_test_options']['igp_settings'] = array(
 			'bridge_font' => 'Georgia, serif',

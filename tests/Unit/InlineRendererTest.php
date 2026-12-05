@@ -228,4 +228,14 @@ HTML;
 		$r = $this->renderer( array( 'selector' => 'body' ) )->render( $html, 'https://x.io/' );
 		$this->assertStringNotContainsString( 'class="bar"', $r['html'] );
 	}
+
+	public function test_site_menu_bar_marked_when_shown_and_sticky() {
+		$html = '<body><nav class="bar"><a href="#a">A</a></nav><main><section id="a">One</section></main><footer>Foot</footer></body>';
+		$r    = $this->renderer( array( 'selector' => 'body', 'hide_chrome' => false, 'mark_site_nav' => true ) )->render( $html, 'https://x.io/' );
+		$this->assertStringContainsString( '<nav class="bar" data-igp-site-nav="1">', $r['html'] );
+		$this->assertStringContainsString( 'Foot', $r['html'] );
+
+		$r = $this->renderer( array( 'selector' => 'body', 'hide_chrome' => false ) )->render( $html, 'https://x.io/' );
+		$this->assertStringNotContainsString( 'data-igp-site-nav', $r['html'] );
+	}
 }
