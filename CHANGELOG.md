@@ -5,6 +5,7 @@
 ### Fixes
 
 - **Spacing in *Use it on a page*.** When the Preview, Compare side by side and Sync now buttons wrap onto more than one line, the lines no longer touch.
+- **Original really is original in Blended inline.** The theme's plain heading, paragraph and link styles (for example Divi's heading colour and font) no longer reach text that the site doesn't style itself.
 
 ## 0.2.6 (2026-12-05)
 
