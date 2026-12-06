@@ -249,6 +249,10 @@ class IGP_Inline_Renderer {
 			if ( ! $queries ) {
 				return null;
 			}
+		} elseif ( ! $this->opts['hide_chrome'] || $this->opts['keep_site_nav'] || $this->opts['mark_site_nav'] ) {
+			// The site's header and menu bar are wanted (shown, or kept as the section
+			// menu), and they usually sit outside <main>: take the whole page.
+			$queries = array( '//body' );
 		} else {
 			$queries = array( '//main', '//*[@role="main"]', '//article', '//body' );
 		}

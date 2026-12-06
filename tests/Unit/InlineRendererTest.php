@@ -238,4 +238,20 @@ HTML;
 		$r = $this->renderer( array( 'selector' => 'body', 'hide_chrome' => false ) )->render( $html, 'https://x.io/' );
 		$this->assertStringNotContainsString( 'data-igp-site-nav', $r['html'] );
 	}
+
+	public function test_site_menu_bar_outside_main_kept() {
+		$html = '<body><header class="top"><nav><a href="#a">A</a></nav></header>'
+			. '<main><section id="a"><h1>Title</h1>One</section></main><footer>Foot</footer></body>';
+		$r    = $this->renderer( array( 'keep_site_nav' => true ) )->render( $html, 'https://x.io/' );
+		$this->assertStringContainsString( 'data-igp-site-nav="1"', $r['html'] );
+		$this->assertStringContainsString( 'One', $r['html'] );
+		$this->assertStringNotContainsString( 'Foot', $r['html'] );
+
+		$r = $this->renderer( array( 'hide_chrome' => false ) )->render( $html, 'https://x.io/' );
+		$this->assertStringContainsString( 'Foot', $r['html'] );
+
+		$r = $this->renderer( array() )->render( $html, 'https://x.io/' );
+		$this->assertStringNotContainsString( 'class="top"', $r['html'] );
+		$this->assertStringContainsString( '<main>', $r['html'] );
+	}
 }

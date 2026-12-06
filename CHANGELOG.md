@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **The site's menu bar shows in Blended inline and Isolated** when it is kept as the section menu, shown as is, or kept in view. With an automatic content selector the plugin took only the page's `<main>`, which left out the site's header and menu bar; it now takes the whole page in those cases.
+
 ## 0.2.8 (2026-12-06)
 
 A quick fix for a bug in 0.2.7. Update right away if you use iframe or Mirrored app embeds.
