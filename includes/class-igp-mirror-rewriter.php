@@ -325,7 +325,8 @@ class IGP_Mirror_Rewriter {
 	 * @return string
 	 */
 	public static function add_head_script( $html, $js ) {
-		if ( false !== strpos( $html, 'data-igp-head' ) ) {
+		// Only a script tag of ours counts: the page's text may mention the name.
+		if ( preg_match( '/<script\b[^>]*\bdata-igp-head\b/i', $html ) ) {
 			return $html;
 		}
 		$tag = '<script data-igp-head>' . str_ireplace( '</script', '<\/script', $js ) . '</script>';
@@ -344,10 +345,12 @@ class IGP_Mirror_Rewriter {
 	 * @return string
 	 */
 	public static function add_script( $html, $src ) {
-		if ( false !== strpos( $html, 'igp-child.js' ) ) {
+		// Only a script tag that loads igp-child.js counts: the page's text may
+		// mention the file (the plugin's own showcase site does).
+		if ( preg_match( '/<script\b[^>]*\bsrc=["\'][^"\']*igp-child\.js/i', $html ) ) {
 			return $html;
 		}
-		$tag = '<script src="' . htmlspecialchars( $src, ENT_QUOTES ) . '" defer></script>';
+		$tag = '<script src="' . htmlspecialchars( $src, ENT_QUOTES ) . '" data-igp-child defer></script>';
 		$pos = strripos( $html, '</body>' );
 		return false === $pos ? $html . $tag : substr( $html, 0, $pos ) . $tag . substr( $html, $pos );
 	}

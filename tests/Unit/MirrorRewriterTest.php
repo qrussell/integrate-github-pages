@@ -75,13 +75,24 @@ class MirrorRewriterTest extends TestCase {
 	}
 
 	public function test_add_script() {
-		$this->assertSame( '<body>x<script src="c.js" defer></script></body>', IGP_Mirror_Rewriter::add_script( '<body>x</body>', 'c.js' ) );
-		$this->assertSame( '<p>x</p><script src="c.js" defer></script>', IGP_Mirror_Rewriter::add_script( '<p>x</p>', 'c.js' ) );
+		$this->assertSame( '<body>x<script src="c.js" data-igp-child defer></script></body>', IGP_Mirror_Rewriter::add_script( '<body>x</body>', 'c.js' ) );
+		$this->assertSame( '<p>x</p><script src="c.js" data-igp-child defer></script>', IGP_Mirror_Rewriter::add_script( '<p>x</p>', 'c.js' ) );
 	}
 
 	public function test_add_head_script() {
 		$out = IGP_Mirror_Rewriter::add_head_script( '<html><head><title>x</title></head><body></body></html>', 'var a=1;' );
 		$this->assertSame( '<html><head><script data-igp-head>var a=1;</script><title>x</title></head><body></body></html>', $out );
 		$this->assertSame( $out, IGP_Mirror_Rewriter::add_head_script( $out, 'var a=1;' ) );
+	}
+
+	public function test_child_script_added_when_page_only_mentions_it() {
+		$html = '<html><head></head><body><p>The plugin adds <code>igp-child.js</code> and data-igp-head.</p></body></html>';
+		$out  = IGP_Mirror_Rewriter::add_script( $html, 'https://wp.test/igp-child.js?ver=1' );
+		$this->assertStringContainsString( '<script src="https://wp.test/igp-child.js?ver=1" data-igp-child defer></script></body>', $out );
+		$this->assertSame( $out, IGP_Mirror_Rewriter::add_script( $out, 'https://wp.test/igp-child.js?ver=1' ) );
+
+		$head = IGP_Mirror_Rewriter::add_head_script( $html, 'var x=1;' );
+		$this->assertStringContainsString( '<head><script data-igp-head>var x=1;</script>', $head );
+		$this->assertSame( $head, IGP_Mirror_Rewriter::add_head_script( $head, 'var x=1;' ) );
 	}
 }
