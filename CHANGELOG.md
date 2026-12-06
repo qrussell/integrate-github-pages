@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.8 (2026-12-06)
+
+A quick fix for a bug in 0.2.7. Update right away if you use iframe or Mirrored app embeds.
 
 ### Fixes
 
