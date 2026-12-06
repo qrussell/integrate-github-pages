@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **Frames size to their content again.** In 0.2.7, iframe and Mirrored app embeds stopped growing to fit the site and kept only the window's height, with a scrollbar of their own, so the WordPress page hardly scrolled and its header seemed to stay put.
+
 ## 0.2.7 (2026-12-06)
 
 An option to keep the site's menu bar in view, fixes for headings and sticky menus, and translation support.
