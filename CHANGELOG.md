@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.7 (2026-12-06)
+
+An option to keep the site's menu bar in view, fixes for headings and sticky menus, and translation support.
 
 ### New
 
