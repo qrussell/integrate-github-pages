@@ -4,7 +4,7 @@ Tags: github pages, embed, iframe, shortcode, divi
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.2.8
+Stable tag: 0.2.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +98,10 @@ Deleting the plugin removes all of this, on every site of a multisite network. D
 
 The full changelog, with every change explained, is at https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md.
 
+= 0.2.9 =
+* Fix: Blended inline and Isolated embeds keep the site's menu bar when it sits outside the main content and is set to be kept, shown or kept in view.
+* Fix: Mirrored apps get the helper script (auto-height, menu options) even when the site's text mentions it.
+
 = 0.2.8 =
 * Fix: iframe and Mirrored app embeds grow to fit the site again (broken in 0.2.7).
 
@@ -115,6 +119,9 @@ The full changelog, with every change explained, is at https://github.com/qrusse
 * First public test release.
 
 == Upgrade Notice ==
+
+= 0.2.9 =
+Fixes missing menu bars in Blended inline and Isolated embeds, and Mirrored apps of sites that mention the plugin.
 
 = 0.2.8 =
 Fixes iframe and Mirrored app embeds that stopped growing to fit the site in 0.2.7. Update right away.

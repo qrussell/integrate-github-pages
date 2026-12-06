@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.9 (2026-12-06)
+
+Fixes for Mirrored apps of sites that mention the plugin and for menu bars outside <main>.
 
 ### Fixes
 
