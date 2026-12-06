@@ -50,7 +50,7 @@ It was built for people who keep their apps and plugins on GitHub, each with its
 
 ### 🎨 Blending, menus and light/dark mode
 - **Blend levels** with a site-wide default and a per-page choice. Theme values are read from your live theme, or fixed under **Settings**.
-- **The site's own menu:** hide it, show everything, or keep its menu bar as this page's **section menu**, just below your WordPress menu.
+- **The site's own menu:** hide it, show everything (optionally keeping its menu bar in view while scrolling), or keep its menu bar as this page's **section menu**, just below your WordPress menu.
 - **Section menu** built from the site menu's section links or the page's headings, with smooth scrolling, an optional sticky bar, seven styles (Theme, Pills, Tabs, Underline, Outline, Segmented, Bar), left, center or right alignment and an accent colour.
 - **Light and dark mode** for sites with both looks, passed to the site through its `<html>` element and an `igp:scheme` event.
 
@@ -97,7 +97,7 @@ Other ways to place a saved page:
 <?php echo igp_render( 3 ); ?>                   PHP, in theme templates
 ```
 
-See the **[User Guide](docs/USER_GUIDE.md)** for every setting, all shortcode options, setting up the GitHub Pages site, and troubleshooting. Developers will find the hooks, REST API, background jobs and the data the plugin stores under [For developers](docs/USER_GUIDE.md#for-developers).
+See the **[User Guide](docs/USER_GUIDE.md)** for every setting, [recipes for each kind of site](docs/USER_GUIDE.md#recipes-which-setup-for-which-site), all shortcode options, setting up the GitHub Pages site, and troubleshooting. Developers will find the hooks, REST API, background jobs and the data the plugin stores under [For developers](docs/USER_GUIDE.md#for-developers).
 
 🛝 **Try it without installing:** [open it in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/qrussell/integrate-github-pages/main/.wordpress-org/blueprints/blueprint.json) (a temporary WordPress site in your browser, with the plugin from `main` installed).
 
