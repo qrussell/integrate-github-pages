@@ -1,6 +1,6 @@
 # 🧩 Integrate GitHub Pages: User Guide
 
-This guide is for the people who add and look after embedded sites on a WordPress site. It covers version 0.2.6. If you also maintain the site being embedded (for example your project's GitHub Pages site), read [Setting up the embedded site](#11-setting-up-the-embedded-site) too. Developers will find hooks and the REST endpoint under [For developers](#for-developers) at the end.
+This guide is for the people who add and look after embedded sites on a WordPress site. It covers version 0.2.9. New here? Read [Getting started](#1-getting-started), then [Recipes: which setup for which site](#recipes-which-setup-for-which-site). Something not right? Go straight to [Troubleshooting](#14-troubleshooting). If you also maintain the site being embedded (for example your project's GitHub Pages site), read [Setting up the embedded site](#11-setting-up-the-embedded-site) too. Developers will find hooks and the REST endpoint under [For developers](#for-developers) at the end.
 
 The examples use `https://example.github.io/my-app/` for the embedded site and `https://www.example.com` for your WordPress site. Use your own addresses instead.
 
@@ -78,7 +78,7 @@ The edit screen has two boxes.
 | **Engine** | How the site is put on the page: Auto, Isolated, Blended inline, Seamless iframe or Mirrored app. | [Choosing an engine](#3-choosing-an-engine) |
 | **Blend with the theme** | How much of your theme the site takes on. | [Blending](#4-blending-with-your-theme) |
 | **Light and dark mode** | Which look to use, for sites that have both. | [Light and dark mode](#7-light-and-dark-mode) |
-| **The site's own menu** | Hide it, use it as the section menu, or show everything. | [The site's own menu](#5-the-sites-own-menu) |
+| **The site's own menu** | Hide it, use it as the section menu, or show everything (optionally keeping its menu bar in view while scrolling). | [The site's own menu](#5-the-sites-own-menu) |
 | **Section menu** | An optional menu that scrolls to each section, with its style, alignment and accent colour. | [The section menu](#6-the-section-menu) |
 | **Content to show** | *Isolated and inline options.* A CSS selector such as `main`, `#content` or `.page`. Empty uses the page's `<main>` element, or the whole body if it has none. | |
 | **Leave out** | *Isolated and inline options.* Comma-separated selectors of anything else to remove, such as `.banner, .cookie-notice`. | |
@@ -106,6 +106,17 @@ The engine decides how the site gets onto your page. Leave it on **Auto** unless
 | **Seamless iframe** | The page runs as it does on its own site, in a frame that sizes itself and takes on the theme (with the script from [section 11](#11-setting-up-the-embedded-site) in the site). | Interactive apps you don't want copied |
 | **Mirrored app** | A copy of the site is kept on your WordPress site and runs unchanged in a seamless frame, from your own address. No script is needed in the embedded site. Needs **Trust this site's scripts**. | Interactive apps, demos and tools |
 
+### How Auto chooses
+
+Auto looks at the stored copy of the page each time it is shown:
+
+1. **The page can't be loaded inline** (no good copy yet, or the page couldn't be read): a Seamless iframe, plus a notice for logged-in editors.
+2. **The page has no scripts:** Isolated.
+3. **The page has scripts and *Trust this site's scripts* is on:** Mirrored app. If its copy isn't ready yet, a Seamless iframe until it is.
+4. **The page has scripts and the scripts aren't trusted:** Seamless iframe.
+
+So the way to switch an interactive site from a frame to a Mirrored app is to tick **Trust this site's scripts**, then **Sync now**.
+
 Good to know:
 
 - **Search engines:** Isolated and Blended inline content counts as part of the WordPress page; iframe and Mirrored app content does not.
@@ -125,6 +136,18 @@ The Mirrored app engine copies the site's pages, scripts, styles, images and fon
 - Limits per site: 400 files, 40 HTML pages, 15 MB per file, 100 MB in total and 2 minutes per copy. Files over the limits, or missing, load from the original site instead, and the status box says how many.
 - The status box shows the number of files, the size and when it was last checked, or the last mirror error.
 - Until the first copy is ready, the site is shown from its own address in an iframe.
+
+### Recipes: which setup for which site
+
+| Your site | Engine | Also set | Result |
+|---|---|---|---|
+| Documentation or a landing page, no scripts | Auto (becomes Isolated) | Blend *Balanced*; site menu *Hide it*; section menu *Automatic* | Part of your page, counted by search engines, one menu plus a section menu |
+| A page that should look like your theme | Blended inline | Blend *Theme* | Takes your theme's fonts, colours and links; the theme's own styles can reach it |
+| An interactive app or demo you control | Mirrored app | **Trust this site's scripts**; blend *Original*; site menu *Show everything* | Runs unchanged from your own address, grows to fit, no change needed in the site |
+| An interactive app you don't control, or one too big to copy | Seamless iframe | Add `igp-child.js` if you can ([section 11](#11-setting-up-the-embedded-site)); otherwise set a fixed **Height** | Runs on its own site, in a frame |
+| A site with a menu bar you want as the page's menu | Any | Site menu *Use it as this page's section menu* | The site's menu bar sits below your WordPress menu and scrolls this page |
+| A whole app on its own full-width page | Mirrored app or Seamless iframe | Use **Create page** | Your theme's header and footer, the site across the full width between them |
+| A site with a light and dark look | Any | **Light and dark mode** *with a button* | Follows the visitor's device, with their own switch |
 
 ---
 
@@ -153,6 +176,7 @@ Most sites have a header, a menu and a footer. On your WordPress page those woul
 - **Hide it** (default): only your WordPress menu shows, with the optional [section menu](#6-the-section-menu).
 - **Use it as this page's section menu:** the site's menu bar stays at the top of the embed, just below your WordPress menu, and its links scroll this page. Your WordPress menu goes to other pages; this one moves around this page.
 - **Show everything:** the site's header, menu and footer as on its own site.
+  - **Keep the site's menu bar in view while scrolling:** a checkbox under *Show everything*. The site's menu bar stays at the top while visitors scroll, even if the site doesn't make it sticky itself. It works in every engine; a Seamless iframe of another site needs the helper script from [section 11](#11-setting-up-the-embedded-site) in that site, a Mirrored app has it already. A bar that is already sticky on the site stays in view without this option; the option is for bars that aren't. In shortcodes use `site_menu="show"`; the checkbox itself is set on the saved page.
 
 Page banners (a header with the page title) always stay. Links to other websites open in the whole browser window instead of inside the frame.
 
@@ -435,6 +459,16 @@ If the embedded site sends `X-Frame-Options: DENY` or a `Content-Security-Policy
 **Changes on the embedded site don't show up.** Visitors get the stored copy until the next refresh. Click **Sync now**, or lower **Refresh**. A page caching plugin or CDN may keep its own copy too; clear it as well.
 
 **Refreshes don't run on time.** Background refreshes use WP-Cron, which runs only when someone visits the site. On a quiet site, set up a real cron job that calls `wp-cron.php`.
+
+**The site's menu bar is missing in a Blended inline or Isolated embed.** The bar sits outside the page's `<main>` element. Set **The site's own menu** to *Use it as this page's section menu* or *Show everything* and leave **Content to show** empty: since 0.2.9 the plugin then takes the whole page instead of only `<main>`, and the bar is kept. If you typed a selector such as `main`, the bar is left out on purpose; clear the selector or use one that includes the bar. Click **Sync now** afterwards.
+
+**The menu bar scrolls away instead of staying in view.** Tick **Keep the site's menu bar in view while scrolling** under *Show everything*. In a Seamless iframe of a site you don't host, add `igp-child.js` to it first ([section 11](#11-setting-up-the-embedded-site)); without it the frame can't tell the WordPress page where its menu bar is. A frame grows to fit its content and never scrolls inside, so the bar follows the WordPress page's scrolling.
+
+**The frame doesn't grow: it keeps a fixed height and has its own scrollbar.** Check, in order: (1) you run 0.2.9 or newer (0.2.7 had a bug that made frames keep only the window's height, fixed in 0.2.8); (2) for a **Seamless iframe**, `igp-child.js` is in the embedded site and **Fit the frame to the page** is ticked; (3) for a **Mirrored app**, the site's text may have mentioned `igp-child.js` in 0.2.8 or older, which kept the helper script out of the copy (fixed in 0.2.9): update, then **Sync now**; (4) the copy is current: after changing the site, click **Sync now**. As a last resort set a fixed **Height**.
+
+**Divi: the page header or the section menu overlaps, or sits in the wrong place.** The plugin allows for a fixed Divi header and the admin bar when it scrolls to a section, and it keeps embeds and the section menu below the theme's header and dropdown menus. If a custom header is taller than the plugin thinks, raise **Extra space above a section when scrolling to it** (Section menu options). If the site's own menu bar is hidden behind Divi's fixed header, use *Use it as this page's section menu* instead of *Show everything*, so there is one bar. On the full-width template, Theme Builder headers and footers are kept; if the header is missing, check that the page uses the **GitHub Page: full width** template under **Page → Template**. Divi caches its generated CSS, so after changing a Divi setting, clear Divi's static CSS cache as well.
+
+**After updating the plugin the embed looks the same.** Embeds come from stored copies and from the page cache. Click **Sync now** on the saved page, and clear your caching plugin or CDN.
 
 **The site shows a blank frame.** It may refuse to be framed (see [Allowing the site in a frame](#allowing-the-site-in-a-frame)). Try **Isolated** or **Blended inline**, which don't use a frame.
 

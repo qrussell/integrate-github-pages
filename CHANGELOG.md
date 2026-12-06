@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- **User guide brought up to date with 0.2.9.** It now explains how Auto chooses an engine, the option that keeps the site's menu bar in view, recipes for each kind of site, and troubleshooting for a missing or scrolling menu bar, a frame that doesn't grow, and Divi headers. The readme, the `readme.txt` FAQ and the project website point to it.
+
 ## 0.2.9 (2026-12-06)
 
 Fixes for Mirrored apps of sites that mention the plugin and for menu bars outside <main>.

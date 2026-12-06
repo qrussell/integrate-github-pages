@@ -60,6 +60,18 @@ No, except for a Seamless iframe: auto-height, hiding the site's own menu, the s
 
 Choose the Balanced or Theme blend level, hide the site's own menu, and use Compare side by side to check the result.
 
+= Which settings suit an interactive app? =
+
+Choose the Mirrored app engine and tick "Trust this site's scripts" (only for sites you control), then press Sync now. Auto picks it by itself when the page has scripts and its scripts are trusted. The user guide has a recipe for each kind of site.
+
+= The embedded frame doesn't grow to fit the page. =
+
+Update to 0.2.9 or newer, press Sync now, and for a Seamless iframe of another site add the one-line helper script shown on the saved page. As a last resort set a fixed height.
+
+= The site's menu bar is missing or scrolls away. =
+
+Set "The site's own menu" to "Use it as this page's section menu" or "Show everything" and leave "Content to show" empty. To keep the bar visible while scrolling, tick the option under "Show everything".
+
 = Is data removed when I delete the plugin? =
 
 Yes. Deleting the plugin removes all saved pages, their stored copies, mirrored copies in uploads/ghpages and the settings. Deactivating keeps everything.
