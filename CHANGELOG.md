@@ -5,6 +5,7 @@
 ### Fixes
 
 - **The site's menu bar shows in Blended inline and Isolated** when it is kept as the section menu, shown as is, or kept in view. With an automatic content selector the plugin took only the page's `<main>`, which left out the site's header and menu bar; it now takes the whole page in those cases.
+- **Mirrored apps of sites that mention the plugin.** If a site's text mentioned `igp-child.js`, the copy didn't get the plugin's helper script, so the frame didn't grow to fit the site and its menu options didn't work. Only a real script tag counts now.
 
 ## 0.2.8 (2026-12-06)
 
