@@ -1,0 +1,58 @@
+# Publishes the docs to the GitHub wiki on every push to main (the GitLab
+# mirror pushes each merge). The files in docs/ and CHANGELOG.md are the only
+# copy anyone edits: bin/build-wiki.py turns them into wiki pages, and this job
+# replaces the wiki's pages with the result. Edits made on the wiki itself are
+# overwritten. See docs/RELEASING.md, "GitHub wiki".
+name: Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "CHANGELOG.md"
+      - "bin/build-wiki.py"
+      - ".github/workflows/wiki.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write # the built-in token pushes to the wiki with this
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the wiki pages
+        run: python3 -I bin/build-wiki.py "$RUNNER_TEMP/pages" --ref "$GITHUB_SHA"
+
+      - name: Publish to the wiki
+        env:
+          # A WIKI_TOKEN secret (fine-grained token, Contents: read and write)
+          # is used if present; otherwise the built-in token.
+          TOKEN: ${{ secrets.WIKI_TOKEN || github.token }}
+        run: |
+          wiki="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git"
+          if ! git clone --depth 1 "$wiki" "$RUNNER_TEMP/wiki"; then
+            echo "::error::Could not clone the wiki. Turn on Wikis under Settings -> Features and create its first page once (any text), then re-run this workflow. See docs/RELEASING.md."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/wiki"
+          # Replace every page, so renamed or deleted docs leave the wiki too.
+          git ls-files -z | xargs -0 -r git rm -q --
+          cp -R "$RUNNER_TEMP/pages/." .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Wiki already up to date."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Update from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+          git push origin HEAD
+          echo "Wiki updated: https://github.com/${GITHUB_REPOSITORY}/wiki"

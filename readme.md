@@ -14,7 +14,7 @@ It was built for people who keep their apps and plugins on GitHub, each with its
 ---
 
 🌐 **Website: [ghpages.cielocloud.org](https://ghpages.cielocloud.org/)**  
-📖 **New to the plugin? Read the [User Guide](docs/USER_GUIDE.md).**  
+📖 **New to the plugin? Read the [User Guide](docs/USER_GUIDE.md)**, also on the **[wiki](https://github.com/qrussell/integrate-github-pages/wiki)**.  
 📝 **What changed in each version: [Changelog](CHANGELOG.md) · [Releases](https://github.com/qrussell/integrate-github-pages/releases)**
 
 ---
@@ -141,11 +141,14 @@ integrate-github-pages/
 │   ├── USER_GUIDE.md            # User guide
 │   ├── WEBSITE.md               # The project website (GitHub Pages)
 │   └── RELEASING.md             # How releases are built and published
+├── bin/                         # Release scripts, and build-wiki.py (docs → GitHub wiki)
 ├── tests/                       # PHPUnit tests (composer install && composer test)
 └── .wordpress-org/blueprints/   # WordPress Playground blueprint
 ```
 
 ## 🤝 Contributing
+
+The [wiki](https://github.com/qrussell/integrate-github-pages/wiki) is built from the files in `docs/` (and `CHANGELOG.md`) on every update of `main`, so to improve the documentation, change those files rather than the wiki.
 
 Issues, ideas and pull requests are welcome on GitHub. This repository is a mirror of the main (private) repository, so accepted pull requests are applied there with you credited and arrive here with the next sync. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for setup and tests.
 
