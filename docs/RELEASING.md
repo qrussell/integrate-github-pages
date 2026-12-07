@@ -71,3 +71,17 @@ Under **Settings → Repository → Mirroring repositories**:
 - Password: a GitHub fine-grained token for that repo with **Contents: Read and write** and **Workflows: Read and write**. Without the Workflows permission, GitHub rejects pushes that change `.github/workflows/`.
 
 On GitHub, make sure Actions are enabled for the repository (**Settings → Actions → General**). The workflows use the built-in `GITHUB_TOKEN`, so they need no secrets.
+
+### GitHub wiki
+
+The [wiki](https://github.com/qrussell/integrate-github-pages/wiki) is a copy of the docs, never edited by hand. On every push to `main` that changes `docs/`, `CHANGELOG.md` or the wiki tooling, the **Wiki** workflow (`.github/workflows/wiki.yml`) runs `bin/build-wiki.py` and replaces the wiki's pages with the result: one page per file (`docs/USER_GUIDE.md` → *User-Guide*, `CHANGELOG.md` → *Changelog*, and so on), plus Home, a sidebar and a footer. Links between docs become wiki links, links to other files point at the repository, and images (screenshots) load from the same commit on `raw.githubusercontent.com`, so use ordinary relative paths in the docs. This is the one thing pushed to GitHub directly; the wiki is a separate repository that the mirror doesn't touch.
+
+One time, before the first run:
+
+1. **Settings → General → Features:** tick **Wikis**, and keep **Restrict editing to collaborators only** ticked so visitors can't edit it.
+2. Open the **Wiki** tab and **Create the first page** (any text; it is replaced). GitHub creates the wiki's repository only then.
+3. Run the workflow once from the **Actions** tab (**Wiki → Run workflow**), or wait for the next merge.
+
+The workflow pushes with the built-in token (`contents: write`). If GitHub refuses that push, add a repository secret `WIKI_TOKEN` holding a fine-grained token for this repository with **Contents: Read and write**; the workflow uses it when it exists.
+
+To preview the pages locally: `bin/build-wiki.py /tmp/wiki` and open the files in `/tmp/wiki`.
