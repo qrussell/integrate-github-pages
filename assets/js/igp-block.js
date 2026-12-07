@@ -14,6 +14,46 @@
 	var Placeholder = wp.components.Placeholder;
 	var ServerSideRender = wp.serverSideRender;
 	var data = window.igpBlock || { sources: [], addUrl: '' };
+	var useRef = wp.element.useRef;
+	var useEffect = wp.element.useEffect;
+
+	// The server renders Isolated embeds as declarative Shadow DOM
+	// (<template shadowrootmode>), which browsers only turn into a shadow root
+	// while parsing a page. The editor inserts the preview with innerHTML, so
+	// attach the shadow roots here, each time the preview changes.
+	function attachShadows( root ) {
+		var list = root.querySelectorAll( '.igp-embed--shadow > template[shadowrootmode]' );
+		for ( var i = 0; i < list.length; i++ ) {
+			var host = list[ i ].parentNode;
+			if ( ! host.shadowRoot && host.attachShadow ) {
+				host.attachShadow( { mode: 'open' } ).appendChild( list[ i ].content.cloneNode( true ) );
+			}
+		}
+	}
+
+	function Preview( props ) {
+		var ref = useRef( null );
+		useEffect( function () {
+			var node = ref.current;
+			if ( ! node ) {
+				return;
+			}
+			attachShadows( node );
+			var Observer = node.ownerDocument.defaultView.MutationObserver || window.MutationObserver;
+			var observer = new Observer( function () {
+				attachShadows( node );
+			} );
+			observer.observe( node, { childList: true, subtree: true } );
+			return function () {
+				observer.disconnect();
+			};
+		}, [] );
+		return el(
+			'div',
+			{ ref: ref, className: 'igp-block-preview' },
+			el( ServerSideRender, { block: 'integrate-github-pages/github-page', attributes: props.attributes } )
+		);
+	}
 
 	var sourceOptions = [ { value: 0, label: __( '— Choose a saved page —', 'integrate-github-pages' ) } ].concat(
 		data.sources.map( function ( s ) {
@@ -95,7 +135,7 @@
 				'div',
 				blockProps,
 				controls,
-				el( ServerSideRender, { block: 'integrate-github-pages/github-page', attributes: a } )
+				el( Preview, { attributes: a } )
 			);
 		},
 		save: function () {

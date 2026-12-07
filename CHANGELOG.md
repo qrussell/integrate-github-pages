@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixes
+
+- **Frames shrink to fit short pages.** Auto-height only ever made a Seamless iframe or Mirrored app taller, so a short app sat in a frame as tall as the *Height* setting, with empty space below. The frame now fits the page's content both ways.
+- **Shortcode, block and module options that change the content work.** `site_menu="section"`, `site_menu="show"`, `menu="…"` (and the same choices in the block, modules and widget) were ignored on Isolated and Blended inline embeds, because every embed used the saved page's stored copy. Such an embed now gets its own stored copy, made in the background the first time it is shown; until then it looks like the saved page.
+- **The block editor shows the site.** The GitHub Page block's preview showed only the section menu as a bulleted list. It now shows the embed as on the page, with the plugin's styles.
+- **The shortcode shows in full in the Saved pages list,** instead of being cut off.
+
 ### Documentation
 
 - **User guide brought up to date with 0.2.9.** It now explains how Auto chooses an engine, the option that keeps the site's menu bar in view, recipes for each kind of site, and troubleshooting for a missing or scrolling menu bar, a frame that doesn't grow, and Divi headers. The readme, the `readme.txt` FAQ and the project website point to it.

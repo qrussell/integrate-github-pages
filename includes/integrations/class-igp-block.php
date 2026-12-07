@@ -73,6 +73,22 @@ class IGP_Block {
 		);
 
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_data' ) );
+		add_action( 'enqueue_block_assets', array( __CLASS__, 'editor_styles' ) );
+	}
+
+	/**
+	 * The embed's styles inside the editor (its content is in an iframe of its
+	 * own, which only gets block assets), so the preview's section menu and
+	 * frames look as on the page.
+	 */
+	public static function editor_styles() {
+		if ( ! is_admin() ) {
+			return;
+		}
+		if ( ! wp_style_is( 'igp-embed', 'registered' ) ) {
+			IGP_Embed::register_assets();
+		}
+		wp_enqueue_style( 'igp-embed' );
 	}
 
 	/**
