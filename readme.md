@@ -164,6 +164,7 @@ integrate-github-pages/
 ├── docs/
 │   ├── USER_GUIDE.md            # User guide
 │   ├── images/                  # Screenshots used by the docs and the website
+│   ├── wiki/                    # Wiki-only pages: Home and Screenshots
 │   ├── WEBSITE.md               # The project website (GitHub Pages)
 │   └── RELEASING.md             # How releases are built and published
 ├── bin/                         # Release scripts, and build-wiki.py (docs → GitHub wiki)

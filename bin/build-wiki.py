@@ -8,7 +8,10 @@ result to the GitHub wiki on every push to main, so the wiki never drifts.
     bin/build-wiki.py OUT_DIR [--repo owner/name] [--ref SHA] [--link-ref main]
 
 Each published file becomes a page named after it (docs/USER_GUIDE.md ->
-User-Guide). Links are rewritten so they work in the wiki:
+User-Guide). Pages that exist only for the wiki live in docs/wiki/: Home.md
+(the front page, with pictures) and Screenshots.md (the gallery). Write them
+like any other doc, linking to ../USER_GUIDE.md and ../images/*.png, so they
+also read correctly in the repository. Links are rewritten so they work in the wiki:
 
 - links to another published file      -> that wiki page (anchors kept)
 - images (Markdown or <img>)           -> raw.githubusercontent.com at --ref,
@@ -16,7 +19,8 @@ User-Guide). Links are rewritten so they work in the wiki:
 - links to any other file or folder    -> github.com/<repo>/blob|tree/<link-ref>/...
 - web links, mailto: and #anchors      -> unchanged
 
-It also writes Home.md, _Sidebar.md and _Footer.md. Text inside code blocks
+It also writes _Sidebar.md and _Footer.md, and a plain Home.md if
+docs/wiki/Home.md is missing. Text inside code blocks
 and inline code is left alone. Python 3 standard library only.
 """
 
@@ -29,11 +33,16 @@ import sys
 # Published files, in sidebar order: (repository path, wiki page name).
 # Any other top-level docs/*.md is published too, after these.
 PAGES = [
+    ("docs/wiki/Home.md", "Home"),
     ("docs/USER_GUIDE.md", "User-Guide"),
+    ("docs/wiki/Screenshots.md", "Screenshots"),
     ("CHANGELOG.md", "Changelog"),
-    ("docs/WEBSITE.md", "Website"),
+    ("docs/WEBSITE.md", "Website-Setup"),
     ("docs/RELEASING.md", "Releasing"),
 ]
+# Sidebar sections: pages listed under "For maintainers" instead of the docs.
+MAINTAINER_PAGES = ("docs/WEBSITE.md", "docs/RELEASING.md")
+WEBSITE = "https://ghpages.cielocloud.org/"
 
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif")
 
@@ -57,10 +66,12 @@ def page_name(path):
 
 def published_files(root):
     files = [p for p, _ in PAGES if os.path.isfile(os.path.join(root, p))]
-    docs = os.path.join(root, "docs")
-    if os.path.isdir(docs):
-        for f in sorted(os.listdir(docs)):
-            p = "docs/" + f
+    for folder in ("docs", "docs/wiki"):
+        full = os.path.join(root, folder)
+        if not os.path.isdir(full):
+            continue
+        for f in sorted(os.listdir(full)):
+            p = folder + "/" + f
             if f.lower().endswith(".md") and p not in files and os.path.isfile(os.path.join(root, p)):
                 files.append(p)
     return files
@@ -185,22 +196,20 @@ def main():
             fh.write(rw.file(p).rstrip("\n") + "\n")
 
     repo_url = "https://github.com/" + a.repo
-    listing = "\n".join("- [%s](%s)" % (title_of(a.root, p), pages[p]) for p in files)
-    home = [
-        "# Integrate GitHub Pages wiki",
-        "",
-        "Embed GitHub Pages, or any website, seamlessly in WordPress.",
-        "",
-        listing,
-        "",
-        "Website: https://ghpages.cielocloud.org/ · Code and downloads: [%s](%s) · [Latest release](%s/releases/latest)"
-        % (a.repo, repo_url, repo_url),
-    ]
-    with open(os.path.join(a.out, "Home.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(home) + "\n")
+    if "Home" not in pages.values():
+        write_home(a, files, pages, repo_url)
 
-    sidebar = ["**[Home](Home)**", ""] + ["- [%s](%s)" % (pages[p].replace("-", " "), pages[p]) for p in files]
-    sidebar += ["", "[Repository](%s) · [Releases](%s/releases)" % (repo_url, repo_url)]
+    docs = [p for p in files if pages[p] != "Home" and p not in MAINTAINER_PAGES]
+    maint = [p for p in files if p in MAINTAINER_PAGES]
+    label = lambda p: pages[p].replace("-", " ")
+    sidebar = ["**[🏠 Home](Home)**", "", "**[🌐 Website](%s)**" % WEBSITE, ""]
+    sidebar += ["- [%s](%s)" % (label(p), pages[p]) for p in docs]
+    if maint:
+        sidebar += ["", "**For maintainers**", ""] + ["- [%s](%s)" % (label(p), pages[p]) for p in maint]
+    sidebar += [
+        "",
+        "[⬇️ Download](%s/releases/latest) · [Repository](%s) · [Issues](%s/issues)" % (repo_url, repo_url, repo_url),
+    ]
     with open(os.path.join(a.out, "_Sidebar.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(sidebar) + "\n")
 
@@ -212,7 +221,25 @@ def main():
     with open(os.path.join(a.out, "_Footer.md"), "w", encoding="utf-8") as fh:
         fh.write(footer + "\n")
 
-    print("Wrote %d pages to %s: %s" % (len(files) + 1, a.out, ", ".join(["Home"] + [pages[p] for p in files])))
+    names = [pages[p] for p in files] + ([] if "Home" in pages.values() else ["Home"])
+    print("Wrote %d pages to %s: %s" % (len(names), a.out, ", ".join(names)))
+
+
+def write_home(a, files, pages, repo_url):
+    """A plain Home page, used only when docs/wiki/Home.md is missing."""
+    listing = "\n".join("- [%s](%s)" % (title_of(a.root, p), pages[p]) for p in files)
+    home = [
+        "# Integrate GitHub Pages wiki",
+        "",
+        "Embed GitHub Pages, or any website, seamlessly in WordPress.",
+        "",
+        listing,
+        "",
+        "Website: " + WEBSITE + " · Code and downloads: [%s](%s) · [Latest release](%s/releases/latest)"
+        % (a.repo, repo_url, repo_url),
+    ]
+    with open(os.path.join(a.out, "Home.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(home) + "\n")
 
 
 if __name__ == "__main__":
