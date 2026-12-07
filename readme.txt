@@ -101,10 +101,13 @@ Deleting the plugin removes all of this, on every site of a multisite network. D
 
 == Screenshots ==
 
-1. A saved page's settings: engine, blend level, light and dark mode and the site's own menu.
-2. The "Use it on a page" box with the shortcode, HTML snippet, PHP line and Create page.
-3. Compare side by side: the embed next to the original site.
-4. GitHub Pages → Settings.
+1. GitHub Pages → Saved pages: every saved page with its shortcode, address, engine and the state of its stored copy. Hover a row for Preview and Sync now.
+2. Adding a saved page: a name, the site's address and the engine. Auto suits most sites.
+3. The "Use it on a page" box: the shortcode, HTML snippet and PHP line with Copy buttons, Create page, Preview, Compare side by side and Sync now.
+4. A GitHub Pages site on a WordPress page: one menu, the theme's fonts and a section menu that scrolls to each part.
+5. Compare side by side: the embed next to the original site, with links to try every blend level and engine.
+6. The GitHub Page block in the block editor, with the saved page, engine and section menu in the sidebar.
+7. GitHub Pages → Settings: defaults for blending, light and dark mode and the section menu.
 
 == Changelog ==
 

@@ -7,6 +7,7 @@ https://qrussell.github.io/integrate-github-pages/ redirects there once Pages is
 |---|---|
 | `docs/index.html` | The whole site in one file: hero, features, engines, resilience, section menu, builders, light and dark mode, get started, FAQ. Styles and scripts are inline. |
 | `docs/CNAME` | The custom domain, `ghpages.cielocloud.org` (see below) |
+| `docs/images/` | Screenshots of the plugin, used by the site's *Get started* section, the readme and the User Guide |
 | `docs/.nojekyll` | Tells GitHub Pages to serve the files as they are, without Jekyll |
 | `docs/USER_GUIDE.md`, `docs/RELEASING.md`, `docs/WEBSITE.md` | Documentation. GitHub Pages serves them too, but the site doesn't link to them as pages. |
 

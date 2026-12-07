@@ -449,6 +449,12 @@
         .gp-step::before { counter-increment: step; content: counter(step); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font: 700 15px/1 var(--gp-mono); color: #fff; background: linear-gradient(135deg, var(--gp-accent), var(--gp-accent-2)); }
         .gp-step h3 { margin: 16px 0 6px; font-size: 18px; }
         .gp-step p { margin: 0; color: var(--gp-muted); font-size: 15px; }
+        .gp-shot { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--gp-border-strong); background: #fff; }
+        .gp-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 40px; align-items: start; }
+        .gp-shots figure { margin: 0; padding: 14px; border-radius: var(--gp-radius); background: var(--gp-surface); border: 1px solid var(--gp-border); }
+        .gp-shots .gp-shot { margin: 0 0 10px; }
+        .gp-shots figcaption { font-size: 14px; color: var(--gp-muted); }
+        @media (max-width: 860px) { .gp-shots { grid-template-columns: 1fr; } }
         .gp-step code { font-size: 13px; padding: 2px 6px; border-radius: 6px; background: var(--gp-surface-2); border: 1px solid var(--gp-border); }
 
         .gp-ref { width: 100%; border-collapse: collapse; margin-top: 40px; font-size: 14.5px; border-radius: 16px; overflow: hidden; background: var(--gp-surface); border: 1px solid var(--gp-border); }
@@ -952,6 +958,13 @@
                 <div class="gp-step gp-reveal"><h3>Install the plugin</h3><p>Download the zip from GitHub, then <em>Plugins → Add New → Upload Plugin</em> and activate.</p></div>
                 <div class="gp-step gp-reveal"><h3>Add a page</h3><p>Under <em>GitHub Pages → Add page</em>, give it a name and the URL. Auto is a good engine to start with.</p></div>
                 <div class="gp-step gp-reveal"><h3>Place it</h3><p>Copy <code>[ghpages id="3"]</code> into any page, use the module for your builder, or click <em>Create page</em> for a full-width page.</p></div>
+            </div>
+
+            <div class="gp-shots">
+                <figure class="gp-reveal"><img class="gp-shot" src="images/before-original-site.png" alt="An example project site on its own, with its own header, menu and footer" width="1280" height="860" loading="lazy"><figcaption><b>Before:</b> the project's site on GitHub Pages, with its own header and footer.</figcaption></figure>
+                <figure class="gp-reveal"><img class="gp-shot" src="images/after-embedded-page.png" alt="The same site on a WordPress page, in the theme's fonts, with a section menu" width="1280" height="1080" loading="lazy"><figcaption><b>After:</b> the same site on a WordPress page. One menu, the theme's fonts, and a section menu.</figcaption></figure>
+                <figure class="gp-reveal"><img class="gp-shot" src="images/saved-pages.png" alt="GitHub Pages, Saved pages: each saved page with its shortcode, address, engine and status" width="1280" height="560" loading="lazy"><figcaption>Every site you showcase in one list, with its shortcode and the state of its stored copy.</figcaption></figure>
+                <figure class="gp-reveal"><img class="gp-shot" src="images/compare-side-by-side.png" alt="Compare side by side: the embed on the WordPress page next to the original site" width="1282" height="1050" loading="lazy"><figcaption>Compare side by side, and try every blend level and engine before you choose.</figcaption></figure>
             </div>
 
             <table class="gp-ref gp-reveal">

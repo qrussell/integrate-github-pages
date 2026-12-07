@@ -43,11 +43,26 @@ A **GitHub Pages** menu appears in the admin, with **Saved pages**, **Add page**
 
 1. Go to **GitHub Pages → Add page**.
 2. Type a name, for example *My App*, and paste the address into **GitHub Pages URL**: `https://example.github.io/my-app/`.
+
+   ![Add GitHub Pages URL: the name My App, the address and the engine choices](images/add-page.png)
+
 3. Leave everything else as it is and click **Publish**. The plugin loads the site straight away and keeps a copy.
 4. In the **Use it on a page** box on the right, click **Copy** next to the shortcode, for example `[ghpages id="3"]`.
+
+   <img src="images/use-it-on-a-page.png" alt="The Use it on a page box: shortcode, HTML snippet and PHP line with Copy buttons, Create page, Preview, Compare side by side and Sync now" width="260">
+
 5. Edit any WordPress page, paste the shortcode into a Shortcode block (or a Divi Text or Code module, or your builder's shortcode element) and update the page.
 
+   ![The shortcode in a Shortcode block in the block editor](images/shortcode-block.png)
+
+
 That's it. The rest of this guide explains how to make the embed look exactly the way you want.
+
+| The site on its own | The same site on your WordPress page |
+|---|---|
+| ![The example site with its own header, menu and footer](images/before-original-site.png) | ![The same site on a WordPress page: the theme's header and fonts, the site's menu hidden and a Pills section menu above it](images/after-embedded-page.png) |
+
+On the right, the engine is Auto (it became Isolated, as the site has no scripts), the blend level is Balanced and the section menu is Automatic with the Pills style.
 
 ---
 
@@ -65,6 +80,8 @@ Every site you embed is a **saved page**: a name, an address and its settings. S
 - **Status:** whether its stored copy is up to date, and the last error, if any.
 
 Hover over a row for **Preview** and **Sync now** next to the usual Edit and Trash links.
+
+![Saved pages: two saved pages with their shortcodes, addresses, engines and status; the row links Edit, Trash, Preview and Sync now show on hover](images/saved-pages.png)
 
 ### Editing a saved page
 
@@ -106,6 +123,8 @@ The engine decides how the site gets onto your page. Leave it on **Auto** unless
 | **Seamless iframe** | The page runs as it does on its own site, in a frame that sizes itself and takes on the theme (with the script from [section 11](#11-setting-up-the-embedded-site) in the site). | Interactive apps you don't want copied |
 | **Mirrored app** | A copy of the site is kept on your WordPress site and runs unchanged in a seamless frame, from your own address. No script is needed in the embedded site. Needs **Trust this site's scripts**. | Interactive apps, demos and tools |
 
+![The Engine setting with its five choices; Mirrored app is selected](images/engine-choices.png)
+
 ### How Auto chooses
 
 Auto looks at the stored copy of the page each time it is shown:
@@ -127,6 +146,8 @@ Good to know:
 
 **Trust this site's scripts** lets the site's JavaScript run on your WordPress site's own address (Blended inline and Mirrored app). Only turn it on for sites you control: their scripts run with the same access as your own WordPress pages. Only users who can publish unfiltered HTML (administrators on a normal single site) can change it.
 
+![The Scripts setting with Trust this site's scripts ticked](images/trust-scripts.png)
+
 ### The Mirrored app
 
 The Mirrored app engine copies the site's pages, scripts, styles, images and fonts into `wp-content/uploads/ghpages/` and shows that copy in a seamless frame.
@@ -136,6 +157,8 @@ The Mirrored app engine copies the site's pages, scripts, styles, images and fon
 - Limits per site: 400 files, 40 HTML pages, 15 MB per file, 100 MB in total and 2 minutes per copy. Files over the limits, or missing, load from the original site instead, and the status box says how many.
 - The status box shows the number of files, the size and when it was last checked, or the last mirror error.
 - Until the first copy is ready, the site is shown from its own address in an iframe.
+
+![A calculator app shown as a Mirrored app on a WordPress page, with its own header and footer (Show everything) and the Original blend level](images/mirrored-app.png)
 
 ### Recipes: which setup for which site
 
@@ -180,6 +203,8 @@ Most sites have a header, a menu and a footer. On your WordPress page those woul
 
 Page banners (a header with the page title) always stay. Links to other websites open in the whole browser window instead of inside the frame.
 
+![The site's own menu setting: Hide it, Use it as this page's section menu, Show everything, and the sticky menu bar checkbox](images/site-menu-and-section-menu.png)
+
 A Seamless iframe needs the script from [section 11](#11-setting-up-the-embedded-site) in the embedded site for this; Isolated, Blended inline and Mirrored app embeds handle it on their own.
 
 ---
@@ -194,6 +219,8 @@ The section menu is a menu above the embed whose links smoothly scroll to each s
 - **The page's main headings (h2).**
 
 It needs at least two sections. When the site's own menu is used as the section menu (see [above](#5-the-sites-own-menu)), no second menu is added.
+
+![A Pills section menu kept at the top while scrolling, with Features highlighted as the current section](images/section-menu.png)
 
 Options next to it:
 
@@ -228,6 +255,8 @@ For sites that have both a light and a dark look, **Light and dark mode** choose
 - **Follow the visitor's device, with a light/dark button on the page.** A round button in the bottom-right corner switches the look, and remembers each visitor's choice in their browser.
 - **Always light.**
 - **Always dark.**
+
+![The example site in its dark look on a WordPress page, with the round light/dark button in the bottom-right corner](images/light-dark-mode.png)
 
 Each saved page can choose, or use **Default**, which follows the site-wide setting under **GitHub Pages → Settings** (*As the site designs it* to begin with).
 
@@ -277,6 +306,10 @@ Add the **GitHub Page** module, choose the **Saved page**, and optionally a **Di
 
 Add the **GitHub Page** block (in the *Embed* group), and choose the saved page, display mode and section menu in the block settings. The editor shows a live preview.
 
+| Find the block | Choose the saved page |
+|---|---|
+| ![Typing /GitHub Page in the editor offers the GitHub Page block](images/block-inserter.png) | ![The GitHub Page block showing a preview of My App, with its settings in the sidebar: saved page, display mode and section menu](images/block-editor.png) |
+
 ### Elementor
 
 Add the **GitHub Page** widget and choose the saved page, display mode and section menu.
@@ -308,6 +341,8 @@ The second argument takes the shortcode's options as array keys (`mode`, `blend`
 
 The new page contains `[ghpages id="3" blend="original" site_menu="show"]`, so the site looks exactly as on its own site, menu included. Edit the shortcode to change that, for example to `site_menu="hide"` to rely on your WordPress menu. Publish the page when you're happy with it. Pages created this way are listed under the button. The template can also be chosen for any page under **Page → Template**.
 
+![A full-width page made with Create page: the theme's header, then the app across the whole browser width](images/full-width-page.png)
+
 ---
 
 ## 9. Preview and compare
@@ -316,6 +351,8 @@ The new page contains `[ghpages id="3" blend="original" site_menu="show"]`, so t
 - **Compare side by side** shows **On your WordPress page** next to **Original on GitHub Pages**. Links at the top switch between the blend levels and the engines. They only change the preview; save your choice on the saved page.
 
 Both buttons are in the **Use it on a page** box, and Preview is also a row link in the list. Preview links are only for administrators and expire after a while; open them again from the admin if they do.
+
+![Compare side by side: On your WordPress page next to Original on GitHub Pages, with links to switch blend level and engine at the top](images/compare-side-by-side.png)
 
 ---
 
@@ -338,6 +375,8 @@ Visitors never wait for the embedded site. Each saved page keeps its **last good
 | **The page can't be loaded; visitors see it from GitHub Pages in an iframe.** | There is no good copy yet, so the iframe fallback is used. |
 | **Mirror: … files, … , checked …** | The Mirrored app's copy, for saved pages that use one. |
 | **Mirror error: …** | The last mirror copy failed; the previous copy is still used. |
+
+![After Sync now: the notice Synced. Visitors now get the fresh copy, above the saved page's settings](images/sync-now.png)
 
 ### Notices on the page
 
@@ -408,6 +447,8 @@ If the embedded site sends `X-Frame-Options: DENY` or a `Content-Security-Policy
 ## 12. Settings
 
 **GitHub Pages → Settings** holds the defaults for every saved page. Each saved page can change them.
+
+![GitHub Pages settings: refresh interval, iframe height, blend level, theme values, light and dark mode and the default section menu style](images/settings.png)
 
 | Setting | Default | What it does |
 |---|---|---|
