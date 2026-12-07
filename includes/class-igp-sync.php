@@ -36,6 +36,22 @@ class IGP_Sync {
 	const ERROR_AT = '_igp_last_sync_error_time';
 
 	/**
+	 * Variants: stored copies for embeds whose own options change what is stored
+	 * (a shortcode, block or module with site_menu="section" or menu="headings",
+	 * for example). VARIANTS lists the option sets asked for, VARIANT_KEYS the
+	 * meta keys of the copies made from them, and each copy is in VARIANT . key.
+	 */
+	const VARIANTS     = '_igp_variants';
+	const VARIANT_KEYS = '_igp_variant_keys';
+	const VARIANT      = '_igp_variant_';
+
+	/** Most option sets kept per saved page. */
+	const MAX_VARIANTS = 8;
+
+	/** The settings an embed can change that also change the stored copy. */
+	const VARIANT_FIELDS = array( 'hide_chrome', 'site_nav', 'section_menu' );
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -222,7 +238,77 @@ class IGP_Sync {
 		}
 		update_post_meta( $id, self::SYNCED, time() );
 		IGP_Sources::record_status( $id, '' );
+		self::sync_variants( $source );
 		return true;
+	}
+
+	/**
+	 * The stored copy for an embed whose own options change what is stored, or
+	 * null to use the saved page's copy. A variant that hasn't been made yet is
+	 * asked for, and made in the background with the next refresh of the page;
+	 * until then the saved page's copy is used. Nothing is fetched here.
+	 *
+	 * @param array $source The embed's settings (the saved page's, with its overrides).
+	 * @param array $saved  The saved page's own settings.
+	 * @return array|null
+	 */
+	public static function variant( array $source, array $saved ) {
+		$key = self::key( $source );
+		if ( self::key( $saved ) === $key ) {
+			return null;
+		}
+		$id   = (int) $saved['id'];
+		$data = get_post_meta( $id, self::VARIANT . $key, true );
+		if ( is_array( $data ) && isset( $data['html'] ) && '' !== $data['html'] ) {
+			return $data;
+		}
+
+		$wanted = array_intersect_key( $source, array_flip( self::VARIANT_FIELDS ) );
+		ksort( $wanted );
+		$list = get_post_meta( $id, self::VARIANTS, true );
+		$list = is_array( $list ) ? $list : array();
+		if ( ! in_array( $wanted, $list, true ) ) {
+			$list[] = $wanted;
+			update_post_meta( $id, self::VARIANTS, array_slice( $list, -self::MAX_VARIANTS ) );
+		}
+		self::queue( $id );
+		return null;
+	}
+
+	/**
+	 * Make the variants of a saved page asked for by its embeds, and remove the
+	 * ones no longer made. A variant that fails keeps its last good copy.
+	 *
+	 * @param array $source Saved page settings.
+	 */
+	private static function sync_variants( array $source ) {
+		$id   = (int) $source['id'];
+		$list = get_post_meta( $id, self::VARIANTS, true );
+		$list = is_array( $list ) ? $list : array();
+		$base = self::key( IGP_Embed::site_nav( $source ) );
+		$made = array();
+		foreach ( $list as $wanted ) {
+			if ( ! is_array( $wanted ) ) {
+				continue;
+			}
+			$variant = IGP_Embed::site_nav( array_merge( $source, array_intersect_key( $wanted, array_flip( self::VARIANT_FIELDS ) ) ) );
+			$key     = self::key( $variant );
+			if ( $key === $base || isset( $made[ $key ] ) ) {
+				continue;
+			}
+			$made[ $key ] = true;
+			$data         = IGP_Embed::build_inline( $variant );
+			if ( '' === $data['error'] ) {
+				update_post_meta( $id, self::VARIANT . $key, wp_slash( $data ) );
+			}
+		}
+		$old = get_post_meta( $id, self::VARIANT_KEYS, true );
+		foreach ( is_array( $old ) ? $old : array() as $key ) {
+			if ( ! isset( $made[ $key ] ) ) {
+				delete_post_meta( $id, self::VARIANT . $key );
+			}
+		}
+		update_post_meta( $id, self::VARIANT_KEYS, array_keys( $made ) );
 	}
 
 	/**

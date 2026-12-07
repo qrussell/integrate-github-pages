@@ -258,6 +258,8 @@ Paste it into a Shortcode block, a Divi Text or Code module, an Elementor Shortc
 | `height` | Pixels, e.g. `900` | A fixed iframe height (turns auto-height off). |
 | `class` | A CSS class name | An extra class on the wrapper, for your own CSS. |
 
+`site_menu` and `menu` change what is stored for the page, so a placement that uses them gets a stored copy of its own. It is made in the background the first time the page is shown (or at the next **Sync now**); until then the placement looks like the saved page. The same goes for the block, module and widget settings.
+
 Examples:
 
 ```text

@@ -250,6 +250,12 @@ class IGP_Embed {
 			if ( $saved && IGP_Sync::is_due( $saved ) ) {
 				IGP_Sync::queue( $source['id'] );
 			}
+			// An embed whose own options change what is stored (such as
+			// site_menu="section") gets its own copy once it has been made.
+			$variant = $saved ? IGP_Sync::variant( $source, IGP_Embed::site_nav( $saved ) ) : null;
+			if ( $variant ) {
+				$data = $variant;
+			}
 			return array_merge(
 				array(
 					'imports'     => array(),

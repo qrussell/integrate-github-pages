@@ -160,15 +160,24 @@
 
 	var last = 0;
 
+	// The height of the page's content. The <html> element's scrollHeight is never
+	// less than the frame's own height, so measuring it alone lets a frame grow
+	// but never shrink to fit a short page. Measure the body instead (with its
+	// margins), and use <html> only when the content really overflows the frame
+	// (for example absolutely positioned parts outside the body).
 	function height() {
 		var b = document.body;
 		var h = document.documentElement;
-		return Math.max(
-			b ? b.scrollHeight : 0,
-			b ? b.offsetHeight : 0,
-			h.scrollHeight,
-			h.offsetHeight
-		);
+		if ( ! b ) {
+			return h.scrollHeight;
+		}
+		var cs = window.getComputedStyle( b );
+		var content = Math.max( b.scrollHeight, b.offsetHeight ) +
+			( parseFloat( cs.marginTop ) || 0 ) + ( parseFloat( cs.marginBottom ) || 0 );
+		if ( h.scrollHeight > h.clientHeight + 1 ) {
+			content = Math.max( content, h.scrollHeight );
+		}
+		return Math.ceil( content );
 	}
 
 	function report( force ) {

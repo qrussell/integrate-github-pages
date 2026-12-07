@@ -341,11 +341,13 @@ class IGP_Admin {
 	 * A read-only text field with a copy button.
 	 *
 	 * @param string $text Text.
+	 * @param bool   $fit  Size the field to show all of the text (short texts, such as the shortcode in the list).
 	 */
-	private static function copy_field( $text ) {
+	private static function copy_field( $text, $fit = false ) {
+		$style = $fit ? 'flex:0 0 auto;width:calc(' . ( strlen( $text ) + 1 ) . 'ch + 16px);max-width:100%;' : 'flex:1;min-width:0;';
 		?>
-		<span class="igp-copy" style="display:flex;gap:4px;">
-			<input type="text" readonly class="code" style="flex:1;min-width:0;" value="<?php echo esc_attr( $text ); ?>" onfocus="this.select();">
+		<span class="igp-copy" style="display:flex;flex-wrap:wrap;gap:4px;">
+			<input type="text" readonly class="code" style="<?php echo esc_attr( $style ); ?>" value="<?php echo esc_attr( $text ); ?>" onfocus="this.select();">
 			<button type="button" class="button igp-copy-btn"><?php esc_html_e( 'Copy', 'integrate-github-pages' ); ?></button>
 		</span>
 		<?php
@@ -473,7 +475,7 @@ class IGP_Admin {
 		switch ( $column ) {
 			case 'igp_shortcode':
 				if ( 'publish' === get_post_status( $post_id ) ) {
-					self::copy_field( IGP_Shortcode::for_source( $post_id ) );
+					self::copy_field( IGP_Shortcode::for_source( $post_id ), true );
 				}
 				break;
 			case 'igp_url':
