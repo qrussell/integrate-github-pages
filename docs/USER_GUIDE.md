@@ -308,7 +308,7 @@ Add the **GitHub Page** block (in the *Embed* group), and choose the saved page,
 
 | Find the block | Choose the saved page |
 |---|---|
-| ![Typing /GitHub Page in the editor offers the GitHub Page block](images/block-inserter.png) | ![The GitHub Page block with its settings in the sidebar: saved page, display mode and section menu](images/block-editor.png) |
+| ![Typing /GitHub Page in the editor offers the GitHub Page block](images/block-inserter.png) | ![The GitHub Page block showing a preview of My App, with its settings in the sidebar: saved page, display mode and section menu](images/block-editor.png) |
 
 ### Elementor
 
