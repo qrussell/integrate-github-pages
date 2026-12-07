@@ -12,6 +12,7 @@
 ### Documentation
 
 - **User guide brought up to date with 0.2.9.** It now explains how Auto chooses an engine, the option that keeps the site's menu bar in view, recipes for each kind of site, and troubleshooting for a missing or scrolling menu bar, a frame that doesn't grow, and Divi headers. The readme, the `readme.txt` FAQ and the project website point to it.
+- **Screenshots.** The readme, the User Guide and the project website now show the plugin's screens: adding a saved page, the list of saved pages, the *Use it on a page* box, engines, the block editor, Compare side by side, Sync now, Settings, and a site before and after it is embedded. `readme.txt` lists seven screenshots, stored in `.wordpress-org/`.
 
 ## 0.2.9 (2026-12-06)
 

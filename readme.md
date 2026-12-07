@@ -32,6 +32,24 @@ It was built for people who keep their apps and plugins on GitHub, each with its
 
 ---
 
+## 📸 Screenshots
+
+| Before: the site on GitHub Pages | After: the same site on a WordPress page |
+|---|---|
+| ![An example project site with its own header, menu and footer](docs/images/before-original-site.png) | ![The same site on a WordPress page in the theme's fonts, with a section menu](docs/images/after-embedded-page.png) |
+
+| Every saved page in one list | Copy the shortcode, preview, compare and sync |
+|---|---|
+| ![GitHub Pages, Saved pages, with each page's shortcode, address, engine and status](docs/images/saved-pages.png) | <img src="docs/images/use-it-on-a-page.png" alt="The Use it on a page box with the shortcode, HTML snippet, PHP line and buttons" width="220"> |
+
+| Compare side by side | An interactive app as a Mirrored app |
+|---|---|
+| ![The embed next to the original site, with links to try each blend level and engine](docs/images/compare-side-by-side.png) | ![A calculator app running on a WordPress page](docs/images/mirrored-app.png) |
+
+More screenshots, step by step, are in the **[User Guide](docs/USER_GUIDE.md)**.
+
+---
+
 ## 🧩 Core Features
 
 ### Saved pages and shortcodes
@@ -81,9 +99,15 @@ Site-wide defaults live under **GitHub Pages → Settings**: refresh interval, i
 ## 🧰 How to Use
 
 1. **Add a site:** go to **GitHub Pages → Add page**, give it a name (for example *My App*) and enter its address, such as `https://example.github.io/my-app/`.
+
+   ![Adding a saved page: a name, the site's address and the engine](docs/images/add-page.png)
+
 2. **Choose how it looks:** leave **Engine** on *Auto* and **Blend with the theme** on *Default* to start, then **Publish**.
 3. **Copy the shortcode** from the **Use it on a page** box, for example `[ghpages id="3"]`.
 4. **Place it:** paste it into a page, a Divi Text or Code module, or any builder's shortcode element. Or use the **GitHub Page** module, block or widget and pick the saved page.
+
+   ![The GitHub Page block in the block editor, with the saved page chosen in the sidebar](docs/images/block-editor.png)
+
 5. **Check it:** click **Compare side by side** to see the embed next to the original and try other blend levels and engines.
 6. **Fine-tune:** decide what happens to the site's own menu, turn on a section menu, or set light and dark mode.
 
@@ -139,11 +163,12 @@ integrate-github-pages/
 ├── templates/                   # Full-width and preview templates
 ├── docs/
 │   ├── USER_GUIDE.md            # User guide
+│   ├── images/                  # Screenshots used by the docs and the website
 │   ├── WEBSITE.md               # The project website (GitHub Pages)
 │   └── RELEASING.md             # How releases are built and published
 ├── bin/                         # Release scripts, and build-wiki.py (docs → GitHub wiki)
 ├── tests/                       # PHPUnit tests (composer install && composer test)
-└── .wordpress-org/blueprints/   # WordPress Playground blueprint
+└── .wordpress-org/              # Playground blueprint and readme.txt screenshots (screenshot-N.png)
 ```
 
 ## 🤝 Contributing
