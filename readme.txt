@@ -91,7 +91,7 @@ What the embedded site does with requests is governed by that site's own terms. 
 
 = Plugin updates from GitHub =
 
-The plugin checks for new versions on GitHub, in the public repository https://github.com/qrussell/integrate-github-pages, when WordPress checks for updates (about twice a day) and when you open Dashboard → Updates. It asks the GitHub API for the latest release and, when you update, downloads integrate-github-pages.zip from that release. Only the request itself is sent, with your server's IP address and, as for any request WordPress makes, your WordPress version and site address. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
+The plugin checks for new versions on GitHub, in the public repository https://github.com/qrussell/integrate-github-pages, when WordPress checks for updates (about twice a day) and when you open Dashboard → Updates. It asks the GitHub API for the latest release and, when you update, downloads integrate-github-pages.zip from that release. When an administrator opens View details for the plugin, it also loads this readme and the screenshots, banner and icon from raw.githubusercontent.com. Only the request itself is sent, with your server's (or the administrator's browser's) IP address and, as for any request WordPress makes, your WordPress version and site address. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
 
 == Privacy ==
 
