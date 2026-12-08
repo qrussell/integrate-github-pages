@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changes
+
+- **The author link on the Plugins screen goes to cielocloud.org.** "By Quentin Russell" now links to https://cielocloud.org instead of the GitHub profile.
+
 ### Fixes
 
 - **Frames shrink to fit short pages.** Auto-height only ever made a Seamless iframe or Mirrored app taller, so a short app sat in a frame as tall as the *Height* setting, with empty space below. The frame now fits the page's content both ways.
