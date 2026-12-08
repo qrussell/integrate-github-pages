@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New
+
+- **A complete View details listing.** Plugins → View details now shows the same tabs as a plugin from WordPress.org: Description, Installation, FAQ, Screenshots with pictures, and Changelog, with the plugin's banner, icon, requirements and contributors. It is built from the released readme.txt and the images in the repository. (Reviews and ratings only exist for plugins hosted on WordPress.org.)
+
 ### Changes
 
 - **The author link on the Plugins screen goes to cielocloud.org.** "By Quentin Russell" now links to https://cielocloud.org instead of the GitHub profile.

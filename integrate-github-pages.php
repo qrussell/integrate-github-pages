@@ -128,4 +128,8 @@ if ( file_exists( IGP_DIR . 'plugin-update-checker/plugin-update-checker.php' ) 
 	);
 	$igp_update_checker->setBranch( 'main' );
 	$igp_update_checker->getVcsApi()->enableReleaseAssets( '/integrate-github-pages\.zip$/' );
+
+	// Fills Plugins → View details (tabs, screenshots, banner, icon) from readme.txt and .wordpress-org/.
+	require_once IGP_DIR . 'includes/class-igp-update-details.php';
+	IGP_Update_Details::init( $igp_update_checker );
 }
