@@ -4,7 +4,7 @@ Tags: github pages, embed, iframe, shortcode, divi
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.2.9
+Stable tag: 0.2.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,13 @@ Deleting the plugin removes all of this, on every site of a multisite network. D
 
 The full changelog, with every change explained, is at https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md.
 
+= 0.2.10 =
+* Feature: Plugins → View details shows Description, Installation, FAQ, Screenshots and Changelog tabs with the plugin's banner and icon.
+* Change: The author link on the Plugins screen goes to cielocloud.org.
+* Fix: Seamless iframes and Mirrored apps shrink to fit short pages.
+* Fix: Shortcode, block and module options such as site_menu and menu now work on Isolated and Blended inline embeds.
+* Fix: The block editor previews the embedded site, and the Saved pages list shows the whole shortcode.
+
 = 0.2.9 =
 * Fix: Blended inline and Isolated embeds keep the site's menu bar when it sits outside the main content and is set to be kept, shown or kept in view.
 * Fix: Mirrored apps get the helper script (auto-height, menu options) even when the site's text mentions it.
@@ -134,6 +141,9 @@ The full changelog, with every change explained, is at https://github.com/qrusse
 * First public test release.
 
 == Upgrade Notice ==
+
+= 0.2.10 =
+Adds a full View details listing with screenshots, and fixes frames that stayed too tall and embed options that were ignored.
 
 = 0.2.9 =
 Fixes missing menu bars in Blended inline and Isolated embeds, and Mirrored apps of sites that mention the plugin.

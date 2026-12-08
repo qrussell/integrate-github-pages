@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.10 (2026-12-08)
+
+A complete View details listing on the Plugins screen, frames that fit short pages, and embed options that now work everywhere.
 
 ### New
 
