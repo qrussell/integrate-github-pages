@@ -4,7 +4,7 @@ Tags: github pages, embed, iframe, shortcode, divi
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.12
+Stable tag: 0.2.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ Deleting the plugin removes all of this, on every site of a multisite network. D
 
 The full changelog, with every change explained, is at https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md.
 
+= 0.2.13 =
+* Change: the author name is spelled "Cielo Cloud Plugins", as on the website.
+
 = 0.2.12 =
 * Change: the plugin is listed as by CieloCloud Plugins, linked to https://cielocloud.org/, and its plugin page is https://ghpages.cielocloud.org/.
 
@@ -148,6 +151,9 @@ The full changelog, with every change explained, is at https://github.com/qrusse
 * First public test release.
 
 == Upgrade Notice ==
+
+= 0.2.13 =
+Spells the author name "Cielo Cloud Plugins", as on cielocloud.org.
 
 = 0.2.12 =
 Shows the plugin as by CieloCloud Plugins, with links to cielocloud.org and the plugin's website.

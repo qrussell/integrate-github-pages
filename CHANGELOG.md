@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.13 (2026-12-09)
+
+The author name is spelled as on the website.
+
+### Changes
+
+- **"By Cielo Cloud Plugins".** The Plugins screen, View details and the Divi module now spell the author "Cielo Cloud Plugins", two words, as on https://cielocloud.org/. The link is unchanged.
+
 ## 0.2.12 (2026-12-09)
 
 The plugin is listed as by CieloCloud Plugins, with links to cielocloud.org and the plugin's website.
