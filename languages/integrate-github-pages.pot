@@ -1,4 +1,4 @@
-# Copyright (C) 2026 CieloCloud Plugins
+# Copyright (C) 2026 Cielo Cloud Plugins
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
@@ -31,7 +31,7 @@ msgstr ""
 
 #. Author of the plugin
 #: integrate-github-pages.php:9
-msgid "CieloCloud Plugins"
+msgid "Cielo Cloud Plugins"
 msgstr ""
 
 #. Author URI of the plugin
