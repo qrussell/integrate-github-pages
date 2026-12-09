@@ -3,10 +3,11 @@
     "description": "Show GitHub Pages sites on WordPress pages.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
+    "homepage": "https://ghpages.cielocloud.org/",
     "authors": [
         {
-            "name": "cielocloud.org",
-            "homepage": "https://cielocloud.org"
+            "name": "CieloCloud Plugins",
+            "homepage": "https://cielocloud.org/"
         }
     ],
     "require": {

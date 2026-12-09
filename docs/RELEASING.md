@@ -13,15 +13,18 @@ On merge requests and `main`, GitLab also runs the checks: PHP syntax, the PHPUn
 
 The plugin's updater (plugin-update-checker, in `integrate-github-pages.php`) reads the latest GitHub release and installs its `integrate-github-pages.zip` asset.
 
+## Previews
+
+A preview uses `X.Y.Z-beta.N` or `X.Y.Z-rc.N` in every version place, its own CHANGELOG section and the tag `vX.Y.Z-beta.N`. Never use `-preview`: PHP's `version_compare()` reads the `p` as a patch level, so `1.0.0-preview` counts as newer than `1.0.0`. GitHub publishes any tag with a `-` as a pre-release, so the updater, which only reads the latest full release, never offers a preview to sites on a stable version.
+
 ## Cutting a release
 
 All code changes for the release must already be merged. Do the bump in a `release/X.Y.Z` branch with one commit, "Release X.Y.Z: <headline>", through a merge request.
 
-1. Bump the version in three places:
+1. Bump the version in these places:
    - `Version:` and `IGP_VERSION` in `integrate-github-pages.php`
    - `Stable tag:` in `readme.txt` (and `Tested up to:` once the plugin has been tested on a newer WordPress: major version only, for example `7.0`)
    - the "It covers version" line at the top of `docs/USER_GUIDE.md`
-   - the `data-version` label in `docs/index.html` (the project website)
 2. Write the release notes in two places, with the same changes in each:
    - a `## X.Y.Z (YYYY-MM-DD)` section at the top of `CHANGELOG.md`: a one-line summary, then `### New`, `### Security`, `### Fixes`, `### Under the hood`, `### Upgrading` as needed. This section becomes the release notes on **both** GitLab and GitHub, word for word, so write for site owners and use full links (not `docs/...` paths).
    - a short `= X.Y.Z =` entry under `== Changelog ==` in `readme.txt`, for WordPress, and a one- or two-line `= X.Y.Z =` entry under `== Upgrade Notice ==` saying why to update (shown in the WordPress updates screen; keep it under 300 characters).

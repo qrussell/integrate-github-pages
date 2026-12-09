@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       Integrate GitHub Pages
- * Plugin URI:        https://github.com/qrussell/integrate-github-pages
+ * Plugin URI:        https://ghpages.cielocloud.org/
  * Description:       Show GitHub Pages sites on WordPress pages, inline so they blend with your theme or in an iframe. Save a URL, copy the shortcode, and place it with any builder.
  * Version:           0.2.11
  * Requires at least: 6.4
  * Requires PHP:      7.4
- * Author:            cielocloud.org
- * Author URI:        https://cielocloud.org
+ * Author:            CieloCloud Plugins
+ * Author URI:        https://cielocloud.org/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       integrate-github-pages
