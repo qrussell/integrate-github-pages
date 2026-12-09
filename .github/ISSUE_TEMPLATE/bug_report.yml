@@ -63,7 +63,7 @@ body:
     id: wp-version
     attributes:
       label: WordPress version and theme
-      placeholder: "6.9, Twenty Twenty-Five"
+      placeholder: "7.2, Twenty Twenty-Five"
     validations:
       required: true
   - type: input

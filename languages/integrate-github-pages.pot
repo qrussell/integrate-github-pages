@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Quentin Russell
+# Copyright (C) 2026 cielocloud.org
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
@@ -31,12 +31,12 @@ msgstr ""
 
 #. Author of the plugin
 #: integrate-github-pages.php:9
-msgid "Quentin Russell"
+msgid "cielocloud.org"
 msgstr ""
 
 #. Author URI of the plugin
 #: integrate-github-pages.php:10
-msgid "https://github.com/qrussell"
+msgid "https://cielocloud.org"
 msgstr ""
 
 #: admin/class-igp-admin.php:43

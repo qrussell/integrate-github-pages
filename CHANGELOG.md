@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.11 (2026-12-09)
+
+Tested with WordPress 7, and the plugin is now listed as by cielocloud.org.
+
+### Changes
+
+- **Tested with WordPress 7.0, 7.1 and 7.2.** `Tested up to` is now 7.2, so the Plugins screen no longer warns that the plugin hasn't been tested with your version of WordPress. Saving pages, Sync now, Settings, the GitHub Page block and every engine (Isolated, Blended inline, Seamless iframe, Mirrored app and Auto) were checked on WordPress 7.0, 7.1 and 7.2 with no errors or notices; no code changes were needed.
+- **The plugin is listed as by cielocloud.org.** The Plugins screen, View details and the Divi module now show "By cielocloud.org" instead of "By Quentin Russell". The link still goes to https://cielocloud.org.
+
 ## 0.2.10 (2026-12-08)
 
 A complete View details listing on the Plugins screen, frames that fit short pages, and embed options that now work everywhere.

@@ -2,9 +2,9 @@
 Contributors: qrussell
 Tags: github pages, embed, iframe, shortcode, divi
 Requires at least: 6.4
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.10
+Stable tag: 0.2.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,10 @@ Deleting the plugin removes all of this, on every site of a multisite network. D
 
 The full changelog, with every change explained, is at https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md.
 
+= 0.2.11 =
+* Compatibility: tested with WordPress 7.0, 7.1 and 7.2.
+* Change: the Plugins screen shows the plugin as "By cielocloud.org".
+
 = 0.2.10 =
 * Feature: Plugins → View details shows Description, Installation, FAQ, Screenshots and Changelog tabs with the plugin's banner and icon.
 * Change: The author link on the Plugins screen goes to cielocloud.org.
@@ -141,6 +145,9 @@ The full changelog, with every change explained, is at https://github.com/qrusse
 * First public test release.
 
 == Upgrade Notice ==
+
+= 0.2.11 =
+Tested with WordPress 7.2. Removes the "not tested with your version of WordPress" warning.
 
 = 0.2.10 =
 Adds a full View details listing with screenshots, and fixes frames that stayed too tall and embed options that were ignored.

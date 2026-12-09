@@ -47,7 +47,7 @@ class IGP_Divi4_Module extends ET_Builder_Module {
 	 */
 	protected $module_credits = array(
 		'module_uri' => 'https://github.com/qrussell/integrate-github-pages',
-		'author'     => 'Quentin Russell',
+		'author'     => 'cielocloud.org',
 	);
 
 	/**
