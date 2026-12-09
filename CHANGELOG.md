@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.12 (2026-12-09)
+
+The plugin is listed as by CieloCloud Plugins, with links to cielocloud.org and the plugin's website.
+
+### Changes
+
+- **Listed as by CieloCloud Plugins.** The Plugins screen, View details and the Divi module show "By CieloCloud Plugins", linked to https://cielocloud.org/.
+- **The plugin's own link goes to its website.** The plugin's address in its header and in the Divi module is now https://ghpages.cielocloud.org/ instead of the GitHub repository, matching the plugin homepage link in View details.
+
+### Under the hood
+
+- **Previews are published as pre-releases.** A preview version (for example `1.0.0-beta.1`) becomes a GitHub pre-release, so sites on a stable version are never offered it.
+
 ## 0.2.11 (2026-12-09)
 
 Tested with WordPress 7, and the plugin is now listed as by cielocloud.org.

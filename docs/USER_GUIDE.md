@@ -1,6 +1,6 @@
 # 🧩 Integrate GitHub Pages: User Guide
 
-This guide is for the people who add and look after embedded sites on a WordPress site. It covers version 0.2.11. New here? Read [Getting started](#1-getting-started), then [Recipes: which setup for which site](#recipes-which-setup-for-which-site). Something not right? Go straight to [Troubleshooting](#14-troubleshooting). If you also maintain the site being embedded (for example your project's GitHub Pages site), read [Setting up the embedded site](#11-setting-up-the-embedded-site) too. Developers will find hooks and the REST endpoint under [For developers](#for-developers) at the end.
+This guide is for the people who add and look after embedded sites on a WordPress site. It covers version 0.2.12. New here? Read [Getting started](#1-getting-started), then [Recipes: which setup for which site](#recipes-which-setup-for-which-site). Something not right? Go straight to [Troubleshooting](#14-troubleshooting). If you also maintain the site being embedded (for example your project's GitHub Pages site), read [Setting up the embedded site](#11-setting-up-the-embedded-site) too. Developers will find hooks and the REST endpoint under [For developers](#for-developers) at the end.
 
 The examples use `https://example.github.io/my-app/` for the embedded site and `https://www.example.com` for your WordPress site. Use your own addresses instead.
 
