@@ -35,11 +35,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          # A preview tag (v1.0.0-beta.1, v1.0.0-rc.1) is published as a GitHub
+          # pre-release, which the updater's releases/latest check never offers
+          # to sites on a stable version.
+          PRE=""
+          case "$TAG" in *-*) PRE="--prerelease" ;; esac
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/integrate-github-pages.zip --clobber
           else
             gh release create "$TAG" dist/integrate-github-pages.zip \
               --title "Integrate GitHub Pages $TAG" \
               --notes-file dist/release-notes.md \
-              --verify-tag
+              --verify-tag $PRE
           fi
