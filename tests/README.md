@@ -57,9 +57,19 @@ class MyTest extends IGP_TestCase {
 }
 ```
 
-Divi and Elementor aren't installed in the test site. `tests/Integration/stubs/builders.php`
+Divi and Elementor aren't installed in the test site by default. `tests/Integration/stubs/builders.php`
 provides just enough of their base classes to check the plugin's modules: the settings they
-offer and what they render. Check changes to the modules in the builders themselves too.
+offer and what they render.
+
+**Real Divi.** Divi is a paid theme, so it is kept out of this repository (which mirrors to
+public GitHub), in the private GitLab project
+[lab/wp-test-fixtures](https://gitlab.cielocloud.dev/lab/wp-test-fixtures) as
+`themes/divi/Divi.zip`. The GitLab job `integration-divi` clones that project with its own job
+token (this project is on its CI/CD job token allowlist, so no token is stored), installs Divi
+into the test WordPress and runs the whole suite with Divi active, including
+`tests/Integration/DiviTest.php`. GitHub has no access, so its CI uses the stand-ins only. To
+run it locally, unzip Divi into `vendor/johnpbloch/wordpress-core/wp-content/themes/` and run
+`IGP_TEST_THEME=Divi composer test:integration`. Without Divi, `DiviTest` is skipped.
 
 ## Browser script tests
 

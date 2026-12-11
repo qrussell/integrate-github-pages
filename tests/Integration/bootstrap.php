@@ -21,6 +21,17 @@ define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', $igp_root . '/vendor/yoast/phpunit-po
 
 require_once $igp_root . '/vendor/wp-phpunit/wp-phpunit/includes/functions.php';
 
+// A real theme for the tests, such as Divi (the integration-divi CI job installs
+// it from the private test fixtures repository): IGP_TEST_THEME=Divi.
+$igp_theme = getenv( 'IGP_TEST_THEME' );
+if ( $igp_theme ) {
+	$igp_use_theme = static function () use ( $igp_theme ) {
+		return $igp_theme;
+	};
+	tests_add_filter( 'pre_option_template', $igp_use_theme );
+	tests_add_filter( 'pre_option_stylesheet', $igp_use_theme );
+}
+
 tests_add_filter(
 	'muplugins_loaded',
 	static function () use ( $igp_root ) {
