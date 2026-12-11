@@ -1,0 +1,15 @@
+{
+  "name": "integrate-github-pages-tests",
+  "private": true,
+  "description": "Browser script tests for the Integrate GitHub Pages plugin (no build step; the plugin ships its scripts as written).",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "test": "node --test \"tests/js/*.test.js\""
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0"
+  },
+  "engines": {
+    "node": ">=22.22"
+  }
+}

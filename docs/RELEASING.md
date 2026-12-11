@@ -9,7 +9,7 @@ GitLab (`gitlab.cielocloud.dev/lab/integrate-github-pages`) is the main reposito
 
 Both run `bin/build-zip.sh`, so the zips have the same contents, and both publish `bin/release-notes.sh`, so the notes match.
 
-On merge requests and `main`, GitLab also runs the checks: PHP syntax, the PHPUnit tests and the blocking PHPCS rules in `phpcs.xml.dist`, each on PHP 7.4, 8.3 and 8.5, and a full WordPress Coding Standards report that is allowed to fail. GitHub runs the same checks on the same PHP versions (`.github/workflows/ci.yml`) on every mirrored push to `main`, and again on the tag before it releases. **Keep the PHP lists in `.gitlab-ci.yml` and `ci.yml` the same**: when they differed (GitLab tested only the newest PHP, GitHub 8.3), a test that failed only on 8.3 went unnoticed until the GitHub release of 0.2.5 failed after tagging. Before tagging, check that GitHub's CI run for the `main` commit you are about to tag passed.
+On merge requests and `main`, GitLab also runs the checks: PHP syntax, the PHPUnit unit tests and the blocking PHPCS rules in `phpcs.xml.dist`, each on PHP 7.4, 8.3 and 8.5; the integration tests in a real WordPress with a MariaDB service on the same PHP versions, once as a multisite network and once on the oldest supported WordPress (6.4); the browser script tests (`npm test`); and a full WordPress Coding Standards report that is allowed to fail. The release job needs all of them except the report (see [tests/README.md](../tests/README.md)). GitHub runs the same checks on the same PHP versions (`.github/workflows/ci.yml`) on every mirrored push to `main`, and again on the tag before it releases. **Keep the PHP lists in `.gitlab-ci.yml` and `ci.yml` the same**: when they differed (GitLab tested only the newest PHP, GitHub 8.3), a test that failed only on 8.3 went unnoticed until the GitHub release of 0.2.5 failed after tagging. Before tagging, check that GitHub's CI run for the `main` commit you are about to tag passed.
 
 The plugin's updater (plugin-update-checker, in `integrate-github-pages.php`) reads the latest GitHub release and installs its `integrate-github-pages.zip` asset.
 
@@ -49,7 +49,7 @@ All code changes for the release must already be merged. Do the bump in a `relea
 
 The build fails if the tag doesn't match the `Version:` header, `IGP_VERSION` or the `Stable tag`.
 
-To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows. To run the checks: `composer install`, then `composer test`, `composer lint` and `composer lint:wpcs`.
+To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows. To run the checks: `composer install`, then `composer test`, `composer lint` and `composer lint:wpcs`; `composer test:integration` with a test database, and `npm ci && npm test` (see [tests/README.md](../tests/README.md)).
 
 ## Verifying
 

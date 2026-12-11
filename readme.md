@@ -168,7 +168,7 @@ integrate-github-pages/
 │   ├── WEBSITE.md               # The project website (GitHub Pages)
 │   └── RELEASING.md             # How releases are built and published
 ├── bin/                         # Release scripts, and build-wiki.py (docs → GitHub wiki)
-├── tests/                       # PHPUnit tests (composer install && composer test)
+├── tests/                       # Unit, integration (real WordPress) and browser script tests: see tests/README.md
 └── .wordpress-org/              # Playground blueprint and readme.txt screenshots (screenshot-N.png)
 ```
 

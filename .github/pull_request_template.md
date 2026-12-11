@@ -7,6 +7,9 @@
 <!-- WordPress and PHP versions, theme and builder, the engines you tried, and what you clicked through. -->
 
 - [ ] `composer test` passes
+- [ ] `composer test:integration` passes (see tests/README.md)
+- [ ] `npm test` passes (for changes to assets/js)
+- [ ] Added a test for the change (a fix comes with a test that fails without it)
 - [ ] `composer lint` passes
 - [ ] Checked the engines the change affects (Isolated, Blended inline, Seamless iframe, Mirrored app)
 - [ ] Checked in light and dark mode and on a phone (for changes to what visitors see)

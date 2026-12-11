@@ -19,6 +19,10 @@
 /composer.lock   export-ignore
 /dist            export-ignore
 /phpunit.xml.dist export-ignore
+/phpunit-integration.xml.dist export-ignore
+/package.json    export-ignore
+/package-lock.json export-ignore
+/node_modules    export-ignore
 /phpcs.xml.dist  export-ignore
 /bin             export-ignore
 /build-zip.ps1   export-ignore

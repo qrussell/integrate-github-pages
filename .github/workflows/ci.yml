@@ -39,3 +39,64 @@ jobs:
           composer install --no-interaction --no-progress
           composer test
           composer lint
+
+  # The plugin inside a real WordPress with a MySQL database (tests/Integration).
+  # Same versions as the integration jobs in .gitlab-ci.yml.
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: "7.4", wp: "", multisite: "0" }
+          - { php: "8.3", wp: "", multisite: "0" }
+          - { php: "8.5", wp: "", multisite: "0" }
+          - { php: "8.3", wp: "", multisite: "1" }
+          - { php: "8.3", wp: "6.4", multisite: "0" }
+    services:
+      mysql:
+        image: mariadb:11
+        env:
+          MARIADB_DATABASE: wordpress_test
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_TESTS_DB_HOST: 127.0.0.1
+      WP_TESTS_DB_NAME: wordpress_test
+      WP_TESTS_DB_USER: root
+      WP_TESTS_DB_PASS: root
+      WP_MULTISITE: ${{ matrix.multisite }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          extensions: mysqli
+          coverage: none
+
+      - name: Install
+        run: |
+          composer install --no-interaction --no-progress
+          if [ -n "${{ matrix.wp }}" ]; then
+            composer require --dev --no-interaction --no-progress --update-with-all-dependencies "johnpbloch/wordpress-core:${{ matrix.wp }}.*" "wp-phpunit/wp-phpunit:${{ matrix.wp }}.*"
+          fi
+
+      - name: Integration tests
+        run: |
+          php tests/Integration/wait-for-db.php
+          composer test:integration
+
+  # The browser scripts (assets/js) in jsdom.
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test

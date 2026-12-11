@@ -69,6 +69,81 @@ test:
     - php vendor/bin/phpunit
     - php vendor/bin/phpcs
 
+# Integration tests: the plugin inside a real WordPress (installed by Composer:
+# johnpbloch/wordpress-core and the official test suite, wp-phpunit/wp-phpunit)
+# with a MariaDB database. On the oldest and newest PHP and the one most hosts
+# run, single site, and once as a multisite network. See tests/README.md.
+integration:
+  stage: check
+  extends: .on_mr_main_tags
+  image: php:${PHP}-cli
+  needs: [composer]
+  services:
+    - name: mariadb:11
+      alias: mysql
+  variables:
+    MARIADB_DATABASE: wordpress_test
+    MARIADB_ROOT_PASSWORD: root
+    WP_TESTS_DB_HOST: mysql
+    WP_TESTS_DB_NAME: wordpress_test
+    WP_TESTS_DB_USER: root
+    WP_TESTS_DB_PASS: root
+  parallel:
+    matrix:
+      - PHP: ["7.4", "8.3", "8.5"]
+        WP_MULTISITE: ["0"]
+      - PHP: ["8.3"]
+        WP_MULTISITE: ["1"]
+  before_script:
+    - docker-php-ext-install mysqli > /dev/null
+    - php tests/Integration/wait-for-db.php
+  script:
+    - php -v | head -n1
+    - php vendor/bin/phpunit -c phpunit-integration.xml.dist
+
+# The same tests on the oldest WordPress the plugin supports ("Requires at
+# least" in the plugin header).
+integration-wp-min:
+  stage: check
+  extends: .on_mr_main_tags
+  image: composer:2
+  needs: []
+  services:
+    - name: mariadb:11
+      alias: mysql
+  variables:
+    MARIADB_DATABASE: wordpress_test
+    MARIADB_ROOT_PASSWORD: root
+    WP_TESTS_DB_HOST: mysql
+    WP_TESTS_DB_NAME: wordpress_test
+    WP_TESTS_DB_USER: root
+    WP_TESTS_DB_PASS: root
+    WP_MIN: "6.4"
+  cache:
+    key: composer
+    paths: [.composer-cache/]
+    policy: pull
+  before_script:
+    - docker-php-ext-install mysqli > /dev/null
+  script:
+    - composer config cache-dir .composer-cache
+    - composer require --dev --no-progress --update-with-all-dependencies "johnpbloch/wordpress-core:${WP_MIN}.*" "wp-phpunit/wp-phpunit:${WP_MIN}.*"
+    - php tests/Integration/wait-for-db.php
+    - php vendor/bin/phpunit -c phpunit-integration.xml.dist
+
+# Tests of the browser scripts (assets/js) in jsdom, with Node's test runner.
+js-test:
+  stage: check
+  extends: .on_mr_main_tags
+  image: node:22-bookworm
+  needs: []
+  cache:
+    key: npm
+    paths: [.npm/]
+  script:
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+    - npm test
+
 # Full WordPress Coding Standards report. Informational: allowed to fail.
 wpcs-report:
   stage: check
@@ -119,6 +194,9 @@ release:
   needs:
     - job: php-syntax
     - job: test
+    - job: integration
+    - job: integration-wp-min
+    - job: js-test
     - job: build
       artifacts: true
   script:

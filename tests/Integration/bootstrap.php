@@ -1,0 +1,33 @@
+<?php
+/**
+ * Bootstrap for the integration tests: a real WordPress (the official test
+ * suite from wp-phpunit/wp-phpunit) with the plugin loaded as an active plugin.
+ *
+ * Run with: composer test:integration (needs a MySQL or MariaDB database, see
+ * tests/Integration/wp-tests-config.php and tests/README.md).
+ *
+ * @package IntegrateGitHubPages
+ */
+
+$igp_root = dirname( __DIR__, 2 );
+
+if ( ! file_exists( $igp_root . '/vendor/wp-phpunit/wp-phpunit/includes/functions.php' ) ) {
+	fwrite( STDERR, "The WordPress test suite is missing. Run composer install first.\n" );
+	exit( 1 );
+}
+
+putenv( 'WP_PHPUNIT__TESTS_CONFIG=' . __DIR__ . '/wp-tests-config.php' );
+define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', $igp_root . '/vendor/yoast/phpunit-polyfills' );
+
+require_once $igp_root . '/vendor/wp-phpunit/wp-phpunit/includes/functions.php';
+
+tests_add_filter(
+	'muplugins_loaded',
+	static function () use ( $igp_root ) {
+		require $igp_root . '/integrate-github-pages.php';
+	}
+);
+
+require $igp_root . '/vendor/wp-phpunit/wp-phpunit/includes/bootstrap.php';
+
+require_once __DIR__ . '/class-igp-testcase.php';

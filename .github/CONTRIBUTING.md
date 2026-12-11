@@ -24,9 +24,14 @@ You need PHP 7.4 or later, with the DOM extension, and [Composer](https://getcom
 
 ```sh
 composer install
-composer test        # PHPUnit tests
+composer test        # PHPUnit unit tests
 composer lint        # PHP_CodeSniffer rules in phpcs.xml.dist
+composer test:integration   # The plugin in a real WordPress (needs a MySQL/MariaDB database)
+npm ci && npm test          # The browser scripts in assets/js (Node 22+)
 ```
+
+[tests/README.md](../tests/README.md) explains the three test suites and how to run the
+integration tests against a database.
 
 To try the plugin, copy or symlink the folder into a WordPress site's
 `wp-content/plugins/` (WordPress 6.4 or later) and activate it. Add a saved page under
@@ -54,8 +59,10 @@ wp i18n make-pot . languages/integrate-github-pages.pot \
   logged-in editors why.
 - Check changes with each engine (Isolated, Blended inline, Seamless iframe, Mirrored app),
   in at least one builder, and in light and dark mode.
-- Add or update a test in `tests/` when you change the renderer, CSS scoping, URL handling
-  or the theme bridge.
+- Add or update a test with every change: `tests/Unit/` for the renderer, CSS scoping, URL
+  handling and the theme bridge, `tests/Integration/` for anything that uses WordPress (saved
+  pages, sync, mirrors, engines, shortcodes, blocks, modules, REST, admin), `tests/js/` for
+  the scripts in `assets/js/`. A bug fix comes with a test that fails without the fix.
 - Write commit messages in the imperative, in sentence case ("Keep the section menu below the admin bar").
 - Note user-facing changes for the changelog in your pull request description.
 - Use example addresses (`example.com`, `example.github.io`) in docs, tests and issues.
