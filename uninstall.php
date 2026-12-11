@@ -54,10 +54,19 @@ function igp_uninstall_site() {
 	delete_option( 'igp_cache_version' );
 
 	// Locks and cached copies (transients, when they live in the options table).
+	// Found with a query, removed with the options API, so a persistent object
+	// cache forgets them too (a lock left in the cache would hold up the
+	// background refresh if the plugin were installed again).
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'igp\\_lock\\_%'" );
-	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_igp\\_%' OR option_name LIKE '\\_transient\\_timeout\\_igp\\_%'" );
+	$igp_names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'igp\\_lock\\_%' OR option_name LIKE '\\_transient\\_igp\\_%'" );
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery
+	foreach ( $igp_names as $igp_name ) {
+		if ( 0 === strpos( $igp_name, '_transient_' ) ) {
+			delete_transient( substr( $igp_name, strlen( '_transient_' ) ) );
+		} else {
+			delete_option( $igp_name );
+		}
+	}
 }
 
 if ( is_multisite() ) {

@@ -5,3 +5,6 @@
 /dist/
 wpcs-report.txt
 __pycache__/
+/node_modules/
+/.npm/
+/.composer-cache/
