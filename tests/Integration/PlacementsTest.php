@@ -171,6 +171,9 @@ class PlacementsTest extends IGP_TestCase {
 	}
 
 	public function test_divi4_module() {
+		if ( class_exists( 'ET_Builder_Module' ) && ! isset( ET_Builder_Module::$made ) ) {
+			$this->markTestSkipped( 'Real Divi is active: see DiviTest.' );
+		}
 		require_once __DIR__ . '/stubs/builders.php';
 		require_once IGP_DIR . 'includes/divi/class-igp-divi4-module.php';
 		$module = new IGP_Divi4_Module();
