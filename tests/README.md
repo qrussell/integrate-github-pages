@@ -64,9 +64,9 @@ offer and what they render.
 **Real Divi.** Divi is a paid theme, so it is kept out of this repository (which mirrors to
 public GitHub), in the private GitLab project
 [lab/wp-test-fixtures](https://gitlab.cielocloud.dev/lab/wp-test-fixtures) as
-`themes/divi/Divi.zip`. The GitLab job `integration-divi` clones that project with its own job
-token (this project is on its CI/CD job token allowlist, so no token is stored), installs Divi
-into the test WordPress and runs the whole suite with Divi active, including
+`themes/divi4/Divi.zip` (Divi 4) and `themes/divi5/Divi.zip` (Divi 5). The GitLab job `integration-divi` clones that project with its own job
+token (this project is on its CI/CD job token allowlist, so no token is stored), installs each Divi
+into the test WordPress and runs the whole suite with it active (one job per version), including
 `tests/Integration/DiviTest.php`. GitHub has no access, so its CI uses the stand-ins only. To
 run it locally, unzip Divi into `vendor/johnpbloch/wordpress-core/wp-content/themes/` and run
 `IGP_TEST_THEME=Divi composer test:integration`. Without Divi, `DiviTest` is skipped.

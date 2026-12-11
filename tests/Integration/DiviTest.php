@@ -3,7 +3,7 @@
  * The Divi modules in the real Divi theme. Runs only when Divi is installed in
  * the test site and active (IGP_TEST_THEME=Divi), which the integration-divi
  * CI job does with the zip from the private test fixtures repository
- * (gitlab.cielocloud.dev/lab/wp-test-fixtures, themes/divi/Divi.zip).
+ * (gitlab.cielocloud.dev/lab/wp-test-fixtures, themes/divi4/ and themes/divi5/).
  * Elsewhere these tests are skipped, and PlacementsTest checks the modules
  * against small stand-ins for Divi.
  *

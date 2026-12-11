@@ -132,16 +132,18 @@ integration-wp-min:
     - php vendor/bin/phpunit -c phpunit-integration.xml.dist
 
 # The integration tests with the real Divi theme active (tests/Integration/
-# DiviTest.php, and the rest of the suite under Divi). Divi is a paid theme, so
-# it lives in the private project lab/wp-test-fixtures (themes/divi/Divi.zip),
-# which this project's job token may clone (its CI/CD job token allowlist). No
-# token is stored here. Skipped when the zip isn't there. Allowed to fail until
-# it has passed against real Divi once.
+# DiviTest.php, and the rest of the suite under Divi), once with Divi 4 and once
+# with Divi 5. Divi is a paid theme, so it lives in the private project
+# lab/wp-test-fixtures (themes/divi4/Divi.zip, themes/divi5/Divi.zip), which
+# this project's job token may clone (its CI/CD job token allowlist). No token
+# is stored here. Skipped when a zip isn't there.
 integration-divi:
   stage: check
   image: php:8.3-cli
   needs: [composer]
-  allow_failure: true
+  parallel:
+    matrix:
+      - DIVI: ["divi4", "divi5"]
   rules:
     - if: $CI_PROJECT_PATH != "lab/integrate-github-pages"
       when: never
@@ -165,11 +167,11 @@ integration-divi:
   script:
     - git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/wp-test-fixtures.git" /tmp/fixtures
     - |
-      if [ ! -f /tmp/fixtures/themes/divi/Divi.zip ]; then
-        echo "No themes/divi/Divi.zip in lab/wp-test-fixtures yet: nothing to test."
+      if [ ! -f "/tmp/fixtures/themes/${DIVI}/Divi.zip" ]; then
+        echo "No themes/${DIVI}/Divi.zip in lab/wp-test-fixtures: nothing to test."
         exit 0
       fi
-    - unzip -q /tmp/fixtures/themes/divi/Divi.zip -d vendor/johnpbloch/wordpress-core/wp-content/themes/
+    - unzip -q "/tmp/fixtures/themes/${DIVI}/Divi.zip" -d vendor/johnpbloch/wordpress-core/wp-content/themes/
     - grep -m1 "^Version" vendor/johnpbloch/wordpress-core/wp-content/themes/Divi/style.css
     - php tests/Integration/wait-for-db.php
     - php vendor/bin/phpunit -c phpunit-integration.xml.dist
