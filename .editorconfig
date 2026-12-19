@@ -20,5 +20,5 @@ trim_trailing_whitespace = false
 [{*.txt,*.pot}]
 end_of_line = lf
 
-[plugin-update-checker/**]
+[includes/class-igp-license-client.php]
 indent_style = unset

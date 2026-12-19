@@ -14,7 +14,7 @@
  * - requirements, author, contributors and homepage in the sidebar.
  *
  * The Reviews tab and star ratings only exist for plugins on WordPress.org.
- * Only shipped in the GitHub/GitLab release zip, next to the updater.
+ * The update itself comes from the license client (includes/license.php).
  *
  * @package IntegrateGitHubPages
  */
@@ -44,24 +44,89 @@ class IGP_Update_Details {
 	const ICON_2X     = 'icon-256x256.png';
 
 	/**
-	 * Hooks in after the updater (priority 20), so its answer can be completed.
-	 *
-	 * @param object|null $checker plugin-update-checker instance, if the plugin uses one:
-	 *                             its update offers then carry the icon too (Dashboard → Updates).
+	 * Hooks in. The license client (includes/license.php) offers the update;
+	 * this class adds the icon to its entries, lists the plugin under no_update
+	 * when there is none (WordPress shows "View details" only then), and builds
+	 * the details popup.
 	 */
-	public static function init( $checker = null ) {
+	public static function init() {
+		add_filter( 'site_transient_update_plugins', array( __CLASS__, 'update_entry' ) );
+		add_filter( 'plugins_api', array( __CLASS__, 'base' ), 20, 3 );
 		add_filter( 'plugins_api', array( __CLASS__, 'filter' ), 30, 3 );
-		if ( is_object( $checker ) && method_exists( $checker, 'addResultFilter' ) ) {
-			$checker->addResultFilter(
-				function ( $info ) {
-					if ( is_object( $info ) ) {
-						$info->icons   = self::icons();
-						$info->banners = self::banners();
-					}
-					return $info;
-				}
-			);
+	}
+
+	/**
+	 * The plugin's basename, such as integrate-github-pages/integrate-github-pages.php.
+	 *
+	 * @return string
+	 */
+	private static function basename() {
+		return plugin_basename( IGP_FILE );
+	}
+
+	/**
+	 * Adds the icon to this plugin's update entries and, when it has none, a
+	 * no_update entry with the installed version. No network request.
+	 *
+	 * @param mixed $transient Value of the update_plugins transient.
+	 * @return mixed
+	 */
+	public static function update_entry( $transient ) {
+		if ( ! is_object( $transient ) ) {
+			return $transient;
 		}
+		$file = self::basename();
+		foreach ( array( 'response', 'no_update' ) as $list ) {
+			if ( isset( $transient->{$list}[ $file ] ) && is_object( $transient->{$list}[ $file ] ) && empty( $transient->{$list}[ $file ]->icons ) ) {
+				$transient->{$list}[ $file ]->icons = self::icons();
+			}
+		}
+		if ( isset( $transient->response[ $file ] ) || isset( $transient->no_update[ $file ] ) ) {
+			return $transient;
+		}
+		if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+			$transient->no_update = array();
+		}
+		$transient->no_update[ $file ] = (object) array(
+			'id'          => $file,
+			'slug'        => self::SLUG,
+			'plugin'      => $file,
+			'new_version' => IGP_VERSION,
+			'url'         => self::HOMEPAGE,
+			'package'     => '',
+			'icons'       => self::icons(),
+		);
+		return $transient;
+	}
+
+	/**
+	 * The plugin_information answer for this plugin, before filter() completes
+	 * it: the version and download the update check found (the license server's
+	 * answer), else the installed version. No network request.
+	 *
+	 * @param false|object|array $res    The answer so far.
+	 * @param string             $action plugins_api action.
+	 * @param object             $args   Request arguments.
+	 * @return false|object|array
+	 */
+	public static function base( $res, $action, $args ) {
+		if ( 'plugin_information' !== $action || ! isset( $args->slug ) || self::SLUG !== $args->slug || is_object( $res ) ) {
+			return $res;
+		}
+		$updates = get_site_transient( 'update_plugins' );
+		$file    = self::basename();
+		$offer   = ( is_object( $updates ) && isset( $updates->response[ $file ] ) && is_object( $updates->response[ $file ] ) ) ? $updates->response[ $file ] : null;
+
+		$res                 = new stdClass();
+		$res->name           = 'Integrate GitHub Pages';
+		$res->slug           = self::SLUG;
+		$res->version        = $offer && ! empty( $offer->new_version ) ? (string) $offer->new_version : IGP_VERSION;
+		$res->download_link  = $offer && ! empty( $offer->package ) ? (string) $offer->package : '';
+		$res->author         = '<a href="https://cielocloud.org/">Cielo Cloud Plugins</a>';
+		$res->author_profile = 'https://cielocloud.org/';
+		$res->homepage       = self::HOMEPAGE;
+		$res->sections       = array();
+		return $res;
 	}
 
 	/**
