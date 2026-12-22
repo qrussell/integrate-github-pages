@@ -463,6 +463,12 @@ If the embedded site sends `X-Frame-Options: DENY` or a `Content-Security-Policy
 | **Background colour** | White | Behind a menu that stays visible while scrolling. |
 | **Refresh all saved pages in the background** | | Queues every saved page for a refresh, a few at a time. |
 
+### License (optional)
+
+At the bottom of the settings page, administrators see a **License** box. A license is optional: the plugin works the same, updates included, with or without one. **Get license** asks for an email address and sends a confirm link; once you click it, the free license is activated on this site by itself. If you already have a key, enter it with its email under *Already have a key?*. One license works on one site at a time: to move it, click **Deactivate** on the old site first. While no license is active, the Plugins screen shows an **Add license (optional)** link under the plugin's name.
+
+Updates come through Cielo Cloud's license server for every site. Without a license, WordPress's update check (at most every 12 hours) sends only this site's domain, the plugin's slug and its version; with one, it also sends the license email and key. See *External services* in `readme.txt` for the details.
+
 ---
 
 ## 13. Who can do what
@@ -579,12 +585,14 @@ What the plugin stores, all of it about the embedded sites and none of it about 
 | Post meta | `_igp_last_success`, `_igp_last_error`, `_igp_last_sync_error`, `_igp_mirror_error` (each with `_time`) | Status shown in the admin |
 | Option | `igp_settings` | Site-wide settings |
 | Option | `igp_cache_version` | Bumped to empty the cache |
+| Option | `igp_license` | The optional license: email, key and the license server's last signed answer |
+| Transients | `cls_client_*` | The license server's last answer, kept for 12 hours |
 | Options | `igp_lock_*` | Short-lived locks, so two refreshes of one page never run at once |
 | Transients | `igp_*` | Cached embed markup |
 | Files | `wp-content/uploads/ghpages/<id>/` | Mirrored app copies (static files only; PHP is never copied) |
 | Visitor's browser | `localStorage` `igp-scheme`, `sessionStorage` `igp_scheme` | The light/dark choice. No cookies. |
 
-- Deactivating the plugin stops the background job and keeps everything. **Deleting** the plugin from the Plugins screen removes all saved pages, their stored copies, the `uploads/ghpages/` folder and the settings. Your own WordPress pages are kept, so remove the shortcodes, blocks and modules from them first, or the shortcode text will show on the page.
+- Deactivating the plugin stops the background job and keeps everything. **Deleting** the plugin from the Plugins screen removes all saved pages, their stored copies, the `uploads/ghpages/` folder and the settings, and frees the license (if any) on the license server so it can be used on another site. Your own WordPress pages are kept, so remove the shortcodes, blocks and modules from them first, or the shortcode text will show on the page.
 
 On a multisite network each site keeps its own saved pages and settings. Deleting the plugin from the network removes the data from every site.
 

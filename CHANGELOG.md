@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+An optional license from Cielo Cloud. The plugin works the same, updates included, with or without one.
+
+### New
+
+- **Optional license.** GitHub Pages → Settings has a License box: Get license emails a confirm link and activates a free license on this site. The Plugins screen shows "Add license (optional)" until one is active. Nothing in the plugin needs a license.
+
+### Under the hood
+
+- **Updates come through Cielo Cloud's license server** (https://cielocloud.org/) for every site, with or without a license, instead of the bundled plugin-update-checker. The server points the plugin at the same GitHub release zip, which is checked against GitHub's SHA-256 digest before it is installed. Without a license the update check sends only the site's domain, the plugin's slug and its version.
+- **`cielo-license.json`** at the repository root lets the license server set up this product from the GitHub link.
+
 ## 0.2.13 (2026-12-09)
 
 The author name is spelled as on the website.

@@ -12,7 +12,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       integrate-github-pages
  * Domain Path:       /languages
- * Update URI:        https://github.com/qrussell/integrate-github-pages
+ * Update URI:        https://ghpages.cielocloud.org/
  *
  * @package IntegrateGitHubPages
  */
@@ -116,20 +116,14 @@ function igp_render( $id, $args = array() ) {
 	return IGP_Embed::render( $id, is_array( $args ) ? $args : array() );
 }
 
-// GitHub update checker: installs the integrate-github-pages.zip asset of the
-// latest GitHub release (built by bin/build-zip.sh in .github/workflows/release.yml).
-if ( file_exists( IGP_DIR . 'plugin-update-checker/plugin-update-checker.php' ) ) {
-	require_once IGP_DIR . 'plugin-update-checker/plugin-update-checker.php';
-
-	$igp_update_checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
-		'https://github.com/qrussell/integrate-github-pages/',
-		__FILE__,
-		'integrate-github-pages'
-	);
-	$igp_update_checker->setBranch( 'main' );
-	$igp_update_checker->getVcsApi()->enableReleaseAssets( '/integrate-github-pages\.zip$/' );
-
-	// Fills Plugins → View details (tabs, screenshots, banner, icon) from readme.txt and .wordpress-org/.
-	require_once IGP_DIR . 'includes/class-igp-update-details.php';
-	IGP_Update_Details::init( $igp_update_checker );
+// Optional license (includes/license.php): the plugin works the same without one.
+// Updates for every site, licensed or not, come through the Cielo License Server,
+// which names where to download them (this plugin's GitHub releases). Guarded so
+// a build without the license files still loads.
+if ( file_exists( IGP_DIR . 'includes/license.php' ) ) {
+	require_once IGP_DIR . 'includes/license.php';
 }
+
+// Fills Plugins → View details (tabs, screenshots, banner, icon) from readme.txt and .wordpress-org/.
+require_once IGP_DIR . 'includes/class-igp-update-details.php';
+IGP_Update_Details::init();

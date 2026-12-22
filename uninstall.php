@@ -50,6 +50,16 @@ function igp_uninstall_site() {
 	wp_clear_scheduled_hook( 'igp_sync_tick' );
 	wp_unschedule_hook( 'igp_sync_one' );
 
+	// The optional license: free it on the license server so it can be used on
+	// another site, then forget it.
+	if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
+		if ( ! defined( 'IGP_FILE' ) ) {
+			define( 'IGP_FILE', __DIR__ . '/integrate-github-pages.php' );
+		}
+		require_once __DIR__ . '/includes/license.php';
+		igp_license_client()->deactivate();
+	}
+	delete_option( 'igp_license' );
 	delete_option( 'igp_settings' );
 	delete_option( 'igp_cache_version' );
 

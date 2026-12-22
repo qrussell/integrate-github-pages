@@ -78,7 +78,7 @@ Yes. Deleting the plugin removes all saved pages, their stored copies, mirrored 
 
 == External services ==
 
-This plugin connects to websites that an administrator chooses. It does not connect to any service of its own, collect statistics or send data about your site anywhere.
+This plugin connects to websites that an administrator chooses, to GitHub for the details of new versions, and to Cielo Cloud's license server for updates (below). It collects no statistics about your visitors or content.
 
 = The websites you embed =
 
@@ -89,13 +89,19 @@ Each saved page has an address (for example a GitHub Pages site such as https://
 
 What the embedded site does with requests is governed by that site's own terms. For sites hosted on GitHub Pages, see the GitHub Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and the GitHub Privacy Statement (https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-= Plugin updates from GitHub =
+= Updates and the optional license (Cielo Cloud) =
 
-The plugin checks for new versions on GitHub, in the public repository https://github.com/qrussell/integrate-github-pages, when WordPress checks for updates (about twice a day) and when you open Dashboard → Updates. It asks the GitHub API for the latest release and, when you update, downloads integrate-github-pages.zip from that release. When an administrator opens View details for the plugin, it also loads this readme and the screenshots, banner and icon from raw.githubusercontent.com. Only the request itself is sent, with your server's (or the administrator's browser's) IP address and, as for any request WordPress makes, your WordPress version and site address. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
+Cielo Cloud's license server at https://cielocloud.org/ tells the plugin about new versions and where to download them, for every site, with or without a license. A license is optional: the plugin works the same, updates included, without one.
+
+* Without a license, when WordPress checks for updates (at most every 12 hours), your server sends this site's domain, the plugin's slug (integrate-github-pages) and the installed version, with no key or email.
+* With a license, the same check, and an administrator's Activate, Check now or Deactivate on the settings page, and deleting the plugin, also send the license email and key. Get license sends the email for the license and this site's domain, then asks every few seconds whether the email link was confirmed.
+* When the license server says the new version is on GitHub, your server fetches the release list from https://api.github.com/ and, when you update, the zip from https://github.com/, with a plain request that carries nothing about your site. When an administrator opens View details, the plugin also loads this readme and the screenshots, banner and icon from raw.githubusercontent.com.
+
+Answers from the license server are accepted only when signed with Cielo Cloud's key, and a download is installed only when its checksum matches. Nothing about your site's users, visitors or pages is sent. "Lifetime updates" means for as long as Cielo Cloud offers updates; Cielo Cloud may stop support or updates for Integrate GitHub Pages at its sole discretion, after giving license holders at least one year's notice. Cielo Cloud terms and privacy: https://cielocloud.org/. GitHub Terms of Service: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. GitHub Privacy Statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
 
 == Privacy ==
 
-The plugin stores only what administrators enter and copies of the embedded sites: saved pages (a private post type) with their settings and stored copies, site-wide settings, short-lived locks and cache entries, and Mirrored app copies in wp-content/uploads/ghpages/. It stores no personal data about visitors and sets no cookies. A visitor's light/dark choice made with the plugin's button is kept in their own browser (localStorage and sessionStorage), never sent to your server.
+The plugin stores only what administrators enter and copies of the embedded sites: saved pages (a private post type) with their settings and stored copies, site-wide settings, short-lived locks and cache entries, and Mirrored app copies in wp-content/uploads/ghpages/, and, if you add one, the license email, key and the license server's last answer (option igp_license). It stores no personal data about visitors and sets no cookies. A visitor's light/dark choice made with the plugin's button is kept in their own browser (localStorage and sessionStorage), never sent to your server.
 
 Deleting the plugin removes all of this, on every site of a multisite network. Deactivating keeps it.
 

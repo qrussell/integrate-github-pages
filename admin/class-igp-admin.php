@@ -722,6 +722,12 @@ class IGP_Admin {
 
 			<h2><?php esc_html_e( 'Refresh', 'integrate-github-pages' ); ?></h2>
 			<p><a class="button" href="<?php echo esc_url( self::clear_url( 0 ) ); ?>"><?php esc_html_e( 'Refresh all saved pages in the background', 'integrate-github-pages' ); ?></a></p>
+
+			<?php
+			if ( function_exists( 'igp_render_license_box' ) ) {
+				igp_render_license_box();
+			}
+			?>
 		</div>
 		<?php
 	}
