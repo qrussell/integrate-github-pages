@@ -33,7 +33,7 @@
     "scripts": {
         "test": "phpunit",
         "lint": "phpcs",
-        "lint:wpcs": "phpcs --standard=WordPress-Extra --report=summary --report-full=wpcs-report.txt --runtime-set ignore_warnings_on_exit 1 --ignore=*/class-igp-license-client.php,*/vendor/*,*/node_modules/*,*/tests/*,*/dist/* --extensions=php .",
+        "lint:wpcs": "phpcs --standard=WordPress-Extra --report=summary --report-full=wpcs-report.txt --runtime-set ignore_warnings_on_exit 1 --ignore=*/cielo-license/*,*/vendor/*,*/node_modules/*,*/tests/*,*/dist/* --extensions=php .",
         "test:integration": "phpunit -c phpunit-integration.xml.dist",
         "test:all": [
             "@test",

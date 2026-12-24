@@ -14,7 +14,7 @@
     <description>Blocking PHP checks for the Integrate GitHub Pages plugin.</description>
 
     <file>.</file>
-    <exclude-pattern>/includes/class-igp-license-client.php</exclude-pattern>
+    <exclude-pattern>/cielo-license/*</exclude-pattern>
     <exclude-pattern>/vendor/*</exclude-pattern>
     <exclude-pattern>/node_modules/*</exclude-pattern>
     <exclude-pattern>/tests/*</exclude-pattern>

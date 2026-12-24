@@ -18,10 +18,12 @@ Copy-Item -Path ".\integrate-github-pages.php" -Destination $PluginFolder
 Copy-Item -Path ".\uninstall.php" -Destination $PluginFolder
 Copy-Item -Path ".\readme.txt" -Destination $PluginFolder
 Copy-Item -Path ".\LICENSE" -Destination $PluginFolder
+Copy-Item -Path ".\cielo-license.json" -Destination $PluginFolder
 Copy-Item -Path ".\admin" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\assets" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\includes" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\templates" -Destination $PluginFolder -Recurse
+Copy-Item -Path ".\cielo-license" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\languages" -Destination $PluginFolder -Recurse -ErrorAction SilentlyContinue
 
 Write-Host "Manually compiling Linux-friendly ZIP headers..." -ForegroundColor Cyan

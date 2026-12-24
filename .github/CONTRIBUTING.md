@@ -47,7 +47,7 @@ string with a placeholder. After changing strings, regenerate the template with
 
 ```sh
 wp i18n make-pot . languages/integrate-github-pages.pot \
-  --exclude=vendor,tests,docs,bin,dist \
+  --exclude=cielo-license,vendor,tests,docs,bin,dist \
   --headers='{"Report-Msgid-Bugs-To":"https://github.com/qrussell/integrate-github-pages/issues"}'
 ```
 

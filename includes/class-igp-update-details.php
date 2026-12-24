@@ -14,7 +14,7 @@
  * - requirements, author, contributors and homepage in the sidebar.
  *
  * The Reviews tab and star ratings only exist for plugins on WordPress.org.
- * The update itself comes from the license client (includes/license.php).
+ * The update itself comes from the license SDK (cielo-license/).
  *
  * @package IntegrateGitHubPages
  */
@@ -44,14 +44,14 @@ class IGP_Update_Details {
 	const ICON_2X     = 'icon-256x256.png';
 
 	/**
-	 * Hooks in. The license client (includes/license.php) offers the update;
-	 * this class adds the icon to its entries, lists the plugin under no_update
-	 * when there is none (WordPress shows "View details" only then), and builds
-	 * the details popup.
+	 * Hooks in. The license SDK (cielo-license/) offers the update and answers
+	 * View details with the version and release notes; this class adds the icon
+	 * to the update entries, lists the plugin under no_update when there is none
+	 * (WordPress shows "View details" only then), and completes the popup with
+	 * the readme's tabs, screenshots, banner and icon.
 	 */
 	public static function init() {
 		add_filter( 'site_transient_update_plugins', array( __CLASS__, 'update_entry' ) );
-		add_filter( 'plugins_api', array( __CLASS__, 'base' ), 20, 3 );
 		add_filter( 'plugins_api', array( __CLASS__, 'filter' ), 30, 3 );
 	}
 
@@ -97,36 +97,6 @@ class IGP_Update_Details {
 			'icons'       => self::icons(),
 		);
 		return $transient;
-	}
-
-	/**
-	 * The plugin_information answer for this plugin, before filter() completes
-	 * it: the version and download the update check found (the license server's
-	 * answer), else the installed version. No network request.
-	 *
-	 * @param false|object|array $res    The answer so far.
-	 * @param string             $action plugins_api action.
-	 * @param object             $args   Request arguments.
-	 * @return false|object|array
-	 */
-	public static function base( $res, $action, $args ) {
-		if ( 'plugin_information' !== $action || ! isset( $args->slug ) || self::SLUG !== $args->slug || is_object( $res ) ) {
-			return $res;
-		}
-		$updates = get_site_transient( 'update_plugins' );
-		$file    = self::basename();
-		$offer   = ( is_object( $updates ) && isset( $updates->response[ $file ] ) && is_object( $updates->response[ $file ] ) ) ? $updates->response[ $file ] : null;
-
-		$res                 = new stdClass();
-		$res->name           = 'Integrate GitHub Pages';
-		$res->slug           = self::SLUG;
-		$res->version        = $offer && ! empty( $offer->new_version ) ? (string) $offer->new_version : IGP_VERSION;
-		$res->download_link  = $offer && ! empty( $offer->package ) ? (string) $offer->package : '';
-		$res->author         = '<a href="https://cielocloud.org/">Cielo Cloud Plugins</a>';
-		$res->author_profile = 'https://cielocloud.org/';
-		$res->homepage       = self::HOMEPAGE;
-		$res->sections       = array();
-		return $res;
 	}
 
 	/**
