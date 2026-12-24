@@ -86,3 +86,16 @@ frame's parent is a second window whose `postMessage` is recorded.
 
 Not covered here: the block editor script (`igp-block.js`) and the Divi 5 builder script
 (`igp-divi5.js`), which run inside those editors.
+
+## License conformance test kit
+
+The optional license comes from the Cielo License SDK (`cielo-license/`, never edited). `tests/Integration/LicenseTest.php` checks how the plugin uses it. The SDK's behaviour against the store is checked by the license server's conformance test kit, from a checkout of the server tag that matches the SDK version (`cielo-license/cielo-license.php`; 1.2.6 = server `v1.4.9`). Run it on the built zip, before every release:
+
+```sh
+bin/build-zip.sh && unzip -q dist/integrate-github-pages.zip -d /tmp/kit
+php <server checkout>/test-kit/check-files.php /tmp/kit/integrate-github-pages
+# A throwaway WordPress site with the plugin installed and active (the kit runs uninstall.php):
+php <server checkout>/test-kit/play-store.php --wp=/path/to/wordpress --plugin=integrate-github-pages --test-site
+```
+
+Expected warnings in `check-files.php`: one server address (the store's License API is on its own site, so there is no separate fallback) and `class-igp-update-details.php` (it only completes View details and offers no downloads).

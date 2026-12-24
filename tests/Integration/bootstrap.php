@@ -32,17 +32,6 @@ if ( $igp_theme ) {
 	tests_add_filter( 'pre_option_stylesheet', $igp_use_theme );
 }
 
-// The license tests' pretend license server signs with this key pair (LicenseTest).
-define( 'IGP_TEST_LICENSE_KID', 'testkey000000001' );
-tests_add_filter(
-	'igp_license_public_keys',
-	static function ( $keys ) {
-		$pair                           = sodium_crypto_sign_seed_keypair( str_repeat( 'k', SODIUM_CRYPTO_SIGN_SEEDBYTES ) );
-		$keys[ IGP_TEST_LICENSE_KID ] = base64_encode( sodium_crypto_sign_publickey( $pair ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-		return $keys;
-	}
-);
-
 tests_add_filter(
 	'muplugins_loaded',
 	static function () use ( $igp_root ) {

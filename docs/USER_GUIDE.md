@@ -467,7 +467,7 @@ If the embedded site sends `X-Frame-Options: DENY` or a `Content-Security-Policy
 
 At the bottom of the settings page, administrators see a **License** box. A license is optional: the plugin works the same, updates included, with or without one. **Get license** asks for an email address and sends a confirm link; once you click it, the free license is activated on this site by itself. If you already have a key, enter it with its email under *Already have a key?*. One license works on one site at a time: to move it, click **Deactivate** on the old site first. While no license is active, the Plugins screen shows an **Add license (optional)** link under the plugin's name.
 
-Updates come through Cielo Cloud's license server for every site. Without a license, WordPress's update check (at most every 12 hours) sends only this site's domain, the plugin's slug and its version; with one, it also sends the license email and key. See *External services* in `readme.txt` for the details.
+Updates come through Cielo Cloud's license server for every site, with or without a license. The plugin's row on the Plugins screen has a **Check for updates** link that asks at once. About twice a day the update check sends this site's domain, the plugin's slug and version, the WordPress and PHP versions and a short system report (tick *Send only the minimum* in the License box to leave the report out); with a license it also sends the license email and key. See *External services* in `readme.txt` for the details.
 
 ---
 
@@ -586,7 +586,7 @@ What the plugin stores, all of it about the embedded sites and none of it about 
 | Option | `igp_settings` | Site-wide settings |
 | Option | `igp_cache_version` | Bumped to empty the cache |
 | Option | `igp_license` | The optional license: email, key and the license server's last signed answer |
-| Transients | `cls_client_*` | The license server's last answer, kept for 12 hours |
+| Options and transients | `cls_client_*`, `cielo_license_*` | The license code's cached answers and settings |
 | Options | `igp_lock_*` | Short-lived locks, so two refreshes of one page never run at once |
 | Transients | `igp_*` | Cached embed markup |
 | Files | `wp-content/uploads/ghpages/<id>/` | Mirrored app copies (static files only; PHP is never copied) |

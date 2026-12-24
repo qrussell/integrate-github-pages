@@ -51,13 +51,10 @@ function igp_uninstall_site() {
 	wp_unschedule_hook( 'igp_sync_one' );
 
 	// The optional license: free it on the license server so it can be used on
-	// another site, then forget it.
-	if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
-		if ( ! defined( 'IGP_FILE' ) ) {
-			define( 'IGP_FILE', __DIR__ . '/integrate-github-pages.php' );
-		}
-		require_once __DIR__ . '/includes/license.php';
-		igp_license_client()->deactivate();
+	// another site, and forget it (the SDK removes the option).
+	if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
+		require_once __DIR__ . '/cielo-license/cielo-license.php';
+		cielo_license_uninstall( 'integrate-github-pages' );
 	}
 	delete_option( 'igp_license' );
 	delete_option( 'igp_settings' );

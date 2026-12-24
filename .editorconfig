@@ -20,5 +20,5 @@ trim_trailing_whitespace = false
 [{*.txt,*.pot}]
 end_of_line = lf
 
-[includes/class-igp-license-client.php]
+[cielo-license/**]
 indent_style = unset

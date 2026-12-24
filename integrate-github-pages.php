@@ -116,11 +116,22 @@ function igp_render( $id, $args = array() ) {
 	return IGP_Embed::render( $id, is_array( $args ) ? $args : array() );
 }
 
-// Optional license (includes/license.php): the plugin works the same without one.
-// Updates for every site, licensed or not, come through the Cielo License Server,
-// which names where to download them (this plugin's GitHub releases). Guarded so
-// a build without the license files still loads.
-if ( file_exists( IGP_DIR . 'includes/license.php' ) ) {
+// Optional license through the Cielo License SDK (cielo-license/ and cielo-license.json):
+// the plugin works the same without one. Updates for every site, licensed or not,
+// come through Cielo Cloud's license server, which names where to download them
+// (this plugin's GitHub releases). The License box is on GitHub Pages > Settings
+// (includes/license.php), so no License page from the SDK. Guarded so a build
+// without the SDK still loads.
+if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
+	require_once __DIR__ . '/cielo-license/cielo-license.php';
+	cielo_license_register(
+		__FILE__,
+		array(
+			// Keeps a license saved by a test build of the earlier client.
+			'option'       => 'igp_license',
+			'license_page' => false,
+		)
+	);
 	require_once IGP_DIR . 'includes/license.php';
 }
 
