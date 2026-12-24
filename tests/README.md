@@ -89,7 +89,7 @@ Not covered here: the block editor script (`igp-block.js`) and the Divi 5 builde
 
 ## License conformance test kit
 
-The optional license comes from the Cielo License SDK (`cielo-license/`, never edited). `tests/Integration/LicenseTest.php` checks how the plugin uses it. The SDK's behaviour against the store is checked by the license server's conformance test kit, from a checkout of the server tag that matches the SDK version (`cielo-license/cielo-license.php`; 1.2.5 = server `v1.4.8`). Run it on the built zip, before every release:
+The optional license comes from the Cielo License SDK (`cielo-license/`, never edited). `tests/Integration/LicenseTest.php` checks how the plugin uses it. The SDK's behaviour against the store is checked by the license server's conformance test kit, from a checkout of the server tag that matches the SDK version (`cielo-license/cielo-license.php`; 1.2.6 = server `v1.4.9`). Run it on the built zip, before every release:
 
 ```sh
 bin/build-zip.sh && unzip -q dist/integrate-github-pages.zip -d /tmp/kit

@@ -11,7 +11,7 @@ An optional license from Cielo Cloud. The plugin works the same, updates include
 
 ### Under the hood
 
-- **Updates come through Cielo Cloud's license server** (https://cielocloud.org/) for every site, with or without a license, through Cielo Cloud's license code (SDK 1.2.5, in `cielo-license/`), instead of the bundled plugin-update-checker. Checks run in the background, so no page waits for the server. The server points the plugin at the same GitHub release zip, which is checked against GitHub's SHA-256 digest before it is installed. Without a license the update check sends only the site's domain, the plugin's slug and its version.
+- **Updates come through Cielo Cloud's license server** (https://cielocloud.org/) for every site, with or without a license, through Cielo Cloud's license code (SDK 1.2.6, in `cielo-license/`), instead of the bundled plugin-update-checker. Checks run in the background, so no page waits for the server. An update the server already allowed still installs when the server can't be reached, for up to 30 days. The server points the plugin at the same GitHub release zip, which is checked against GitHub's SHA-256 digest before it is installed. Without a license the update check sends only the site's domain, the plugin's slug and its version.
 - **`cielo-license.json`** holds the license server's address and public key for the license code, and lets the server set up this product from the GitHub link.
 
 ## 0.2.13 (2026-12-09)
