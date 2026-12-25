@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (2026-12-25)
+
+Frames stop flickering on sites with an edge margin, and the plugin's labels say "website" where any website works.
 
 ### Changed
 
@@ -9,6 +11,10 @@
 ### Fixed
 
 - **Frames no longer flicker on sites whose content starts or ends with a margin.** A Seamless iframe or Mirrored app with auto-height kept switching between two heights (32 px apart on a page whose `<main>` had `margin: 32px auto`), so the WordPress page below it jumped several times a second. A margin that collapses through the edge of the site's `<body>` now counts in the height.
+
+### Under the hood
+
+- **`cielo-license.json` is the license store's own download** for this plugin, instead of a hand-built copy. The license server address and key are unchanged.
 
 ## 0.3.0 (2026-12-24)
 
