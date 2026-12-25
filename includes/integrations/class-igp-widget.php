@@ -21,7 +21,7 @@ class IGP_Widget extends WP_Widget {
 		parent::__construct(
 			'igp_github_page',
 			__( 'GitHub Page', 'integrate-github-pages' ),
-			array( 'description' => __( 'A saved GitHub Pages site, inline or in an iframe.', 'integrate-github-pages' ) )
+			array( 'description' => __( 'A saved website (GitHub Pages or any other site), inline or in an iframe.', 'integrate-github-pages' ) )
 		);
 	}
 

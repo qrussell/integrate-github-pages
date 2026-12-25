@@ -21,7 +21,7 @@ It was built for people who keep their apps and plugins on GitHub, each with its
 
 ## ✨ Highlights
 
-- **🔌 One shortcode per site:** add a URL under **GitHub Pages → Add page**, publish, and copy `[ghpages id="3"]`.
+- **🔌 One shortcode per site:** add a URL under **GitHub Pages → Add a website**, publish, and copy `[ghpages id="3"]`.
 - **🧪 Five engines:** *Isolated*, *Blended inline*, *Seamless iframe*, *Mirrored app*, and *Auto*, which picks the right one for each page.
 - **🎨 Blend with your theme:** *Original*, *Balanced* (your theme's fonts) or *Theme* (fonts, text, heading and link colours, and background).
 - **🧭 No double menus:** the site's own header, menu and footer are hidden, or its menu bar becomes the page's **section menu**.
@@ -88,7 +88,7 @@ More screenshots, step by step, are in the **[User Guide](docs/USER_GUIDE.md)**.
 1. Download `integrate-github-pages.zip` from the [latest release](https://github.com/qrussell/integrate-github-pages/releases/latest).  
 2. In your WordPress Admin, go to **Plugins → Add New → Upload Plugin**.  
 3. Upload `integrate-github-pages.zip` and click **Install Now**, then **Activate**.  
-4. A **GitHub Pages** menu appears in the admin, with **Saved pages**, **Add page** and **Settings**.
+4. A **GitHub Pages** menu appears in the admin, with **Saved pages**, **Add a website** and **Settings**.
 
 *(Note: the plugin needs the PHP DOM extension, which almost every host has. Only administrators can add and change saved pages.)*
 
@@ -98,7 +98,7 @@ Site-wide defaults live under **GitHub Pages → Settings**: refresh interval, i
 
 ## 🧰 How to Use
 
-1. **Add a site:** go to **GitHub Pages → Add page**, give it a name (for example *My App*) and enter its address, such as `https://example.github.io/my-app/`.
+1. **Add a site:** go to **GitHub Pages → Add a website**, give it a name (for example *My App*) and enter its address, such as `https://example.github.io/my-app/`.
 
    ![Adding a saved page: a name, the site's address and the engine](docs/images/add-page.png)
 

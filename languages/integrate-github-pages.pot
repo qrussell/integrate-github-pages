@@ -96,11 +96,11 @@ msgid "Mirrored app"
 msgstr ""
 
 #: admin/class-igp-admin.php:105
-msgid "GitHub Pages URL"
+msgid "Website URL"
 msgstr ""
 
 #: admin/class-igp-admin.php:108
-msgid "Any GitHub Pages address, including a custom domain."
+msgid "Any website address: GitHub Pages, a custom domain or any other host."
 msgstr ""
 
 #: admin/class-igp-admin.php:112
@@ -124,11 +124,11 @@ msgid "the page becomes part of the WordPress page with its styles limited to th
 msgstr ""
 
 #: admin/class-igp-admin.php:118
-msgid "the page runs as it does on GitHub Pages, in a frame that sizes itself and takes on the theme (with the script below in the site)."
+msgid "the page runs as it does on its own site, in a frame that sizes itself and takes on the theme (with the script below in the site)."
 msgstr ""
 
 #: admin/class-igp-admin.php:119
-msgid "a copy of the site is kept on this WordPress site and runs unchanged in a seamless frame, with no script needed in the GitHub Pages site. Needs \"Trust this site's scripts\" below."
+msgid "a copy of the site is kept on this WordPress site and runs unchanged in a seamless frame, with no script needed in the embedded site. Needs \"Trust this site's scripts\" below."
 msgstr ""
 
 #: admin/class-igp-admin.php:120
@@ -187,7 +187,7 @@ msgid "Show everything"
 msgstr ""
 
 #: admin/class-igp-admin.php:169
-msgid "the site's header, menu and footer as on GitHub Pages."
+msgid "the site's header, menu and footer as on the original site."
 msgstr ""
 
 #: admin/class-igp-admin.php:170
@@ -195,7 +195,7 @@ msgid "With \"Show everything\": keep the site's menu bar in view while scrollin
 msgstr ""
 
 #: admin/class-igp-admin.php:171
-msgid "Page banners (a header with the page title) always stay. A Seamless iframe needs the script below in the GitHub Pages site for this; a Mirrored app has it already."
+msgid "Page banners (a header with the page title) always stay. A Seamless iframe needs the script below in the embedded site for this; a Mirrored app has it already."
 msgstr ""
 
 #: admin/class-igp-admin.php:176
@@ -226,7 +226,7 @@ msgid "The page's main headings (h2)"
 msgstr ""
 
 #: admin/class-igp-admin.php:184
-msgid "A menu above the embed whose links smoothly scroll to each section of the page. It needs at least two sections. Its look is set under GitHub Pages > Settings. In iframe mode it needs the script below in the GitHub Pages site."
+msgid "A menu above the embed whose links smoothly scroll to each section of the page. It needs at least two sections. Its look is set under GitHub Pages > Settings. In iframe mode it needs the script below in the embedded site."
 msgstr ""
 
 #: admin/class-igp-admin.php:185
@@ -320,7 +320,7 @@ msgid "hours"
 msgstr ""
 
 #: admin/class-igp-admin.php:269
-msgid "Visitors always get the stored copy, so pages load fast and stay up if GitHub Pages is down. A background job refreshes it this often (a few pages per hourly run); a failed refresh keeps the last good copy. Saving this form refreshes it now."
+msgid "Visitors always get the stored copy, so pages load fast and stay up if the original site is down. A background job refreshes it this often (a few pages per hourly run); a failed refresh keeps the last good copy. Saving this form refreshes it now."
 msgstr ""
 
 #: admin/class-igp-admin.php:274
@@ -336,7 +336,7 @@ msgid "Fit the frame to the page (auto-height)"
 msgstr ""
 
 #: admin/class-igp-admin.php:282
-msgid "Auto-height needs one line in the GitHub Pages site, because browsers don't let WordPress measure another site's page. Until it is added, the height above is used:"
+msgid "Auto-height needs one line in the embedded site, because browsers don't let WordPress measure another site's page. Until it is added, the height above is used:"
 msgstr ""
 
 #: admin/class-igp-admin.php:298
@@ -373,7 +373,7 @@ msgid "Full-width page (no builder)"
 msgstr ""
 
 #: admin/class-igp-admin.php:317
-msgid "Creates a draft WordPress page that shows this site across the whole browser width, between your theme's header and footer, as it looks on GitHub Pages."
+msgid "Creates a draft WordPress page that shows this site across the whole browser width, between your theme's header and footer, as it looks on its own site."
 msgstr ""
 
 #: admin/class-igp-admin.php:318
@@ -407,7 +407,7 @@ msgid "The last refresh failed; visitors get the last good copy."
 msgstr ""
 
 #: admin/class-igp-admin.php:372
-msgid "The page can't be loaded; visitors see it from GitHub Pages in an iframe."
+msgid "The page can't be loaded; visitors see it from the original site in an iframe."
 msgstr ""
 
 #. translators: %s: date and time.
@@ -435,7 +435,7 @@ msgstr ""
 #. translators: %d: number of files.
 #: admin/class-igp-admin.php:400
 #, php-format
-msgid "%d files were not copied (missing or over the limits); they load from GitHub Pages."
+msgid "%d files were not copied (missing or over the limits); they load from the original site."
 msgstr ""
 
 #. translators: 1: error message, 2: date and time.
@@ -595,7 +595,7 @@ msgid "On your WordPress page"
 msgstr ""
 
 #: admin/class-igp-admin.php:818
-msgid "Original on GitHub Pages"
+msgid "Original site"
 msgstr ""
 
 #: admin/class-igp-admin.php:819
@@ -647,7 +647,7 @@ msgid "The site hasn't been copied yet; it is copied in the background."
 msgstr ""
 
 #: includes/class-igp-embed.php:231
-msgid "It is shown from GitHub Pages in an iframe meanwhile."
+msgid "It is shown from the original site in an iframe meanwhile."
 msgstr ""
 
 #: includes/class-igp-embed.php:277
@@ -764,7 +764,7 @@ msgid "Publish the saved page first."
 msgstr ""
 
 #: includes/class-igp-settings.php:100
-msgid "Original: the site looks exactly as on GitHub Pages"
+msgid "Original: the site looks exactly as on its own site"
 msgstr ""
 
 #: includes/class-igp-settings.php:101
@@ -863,15 +863,12 @@ msgid "Saved pages"
 msgstr ""
 
 #: includes/class-igp-sources.php:68
-msgid "Add page"
-msgstr ""
-
 #: includes/class-igp-sources.php:69
-msgid "Add GitHub Pages URL"
+msgid "Add a website"
 msgstr ""
 
 #: includes/class-igp-sources.php:70
-msgid "Edit GitHub Pages URL"
+msgid "Edit website"
 msgstr ""
 
 #: includes/class-igp-sources.php:71
@@ -883,7 +880,7 @@ msgid "Search saved pages"
 msgstr ""
 
 #: includes/class-igp-sources.php:73
-msgid "No saved pages yet. Add a GitHub Pages URL to get a shortcode."
+msgid "No saved pages yet. Add a website to get a shortcode."
 msgstr ""
 
 #: includes/class-igp-sources.php:74
@@ -952,7 +949,7 @@ msgid "Choose a saved GitHub page in the module settings."
 msgstr ""
 
 #: includes/integrations/class-igp-block.php:42
-msgid "Show a saved GitHub Pages site, inline or in an iframe."
+msgid "Show a saved website (GitHub Pages or any other site), inline or in an iframe."
 msgstr ""
 
 #: includes/integrations/class-igp-block.php:98
@@ -969,7 +966,7 @@ msgid "Choose a saved GitHub page in the widget settings."
 msgstr ""
 
 #: includes/integrations/class-igp-widget.php:24
-msgid "A saved GitHub Pages site, inline or in an iframe."
+msgid "A saved website (GitHub Pages or any other site), inline or in an iframe."
 msgstr ""
 
 #: includes/integrations/class-igp-widget.php:68
@@ -989,5 +986,5 @@ msgid "Section menu:"
 msgstr ""
 
 #: assets/js/igp-block.js:89
-msgid "Add a GitHub Pages URL first"
+msgid "Add a website first"
 msgstr ""
