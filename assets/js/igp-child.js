@@ -165,15 +165,50 @@
 	// but never shrink to fit a short page. Measure the body instead (with its
 	// margins), and use <html> only when the content really overflows the frame
 	// (for example absolutely positioned parts outside the body).
+	//
+	// A first or last child's margin (such as <main style="margin:32px auto">)
+	// can collapse through the body's edge: it then sits outside the body's
+	// box, so the body alone measures too short. The frame was then sized too
+	// small, <html> overflowed, the next measure was the full height, and the
+	// frame kept switching between the two heights (flicker). Count the margin
+	// that collapses through each edge, so the height is the same at both sizes.
+	function inFlow( el ) {
+		var cs = window.getComputedStyle( el );
+		return 'none' !== cs.display && 'absolute' !== cs.position && 'fixed' !== cs.position;
+	}
+
+	function collapsedMargin( b, side ) {
+		var edge = 'top' === side ? 'Top' : 'Bottom';
+		var cs = window.getComputedStyle( b );
+		var margin = parseFloat( cs[ 'margin' + edge ] ) || 0;
+		var el = b;
+		for ( var depth = 0; depth < 20; depth++ ) {
+			var s = window.getComputedStyle( el );
+			if ( ( parseFloat( s[ 'padding' + edge ] ) || 0 ) > 0 ||
+				( parseFloat( s[ 'border' + edge + 'Width' ] ) || 0 ) > 0 ||
+				-1 === [ 'block', 'list-item' ].indexOf( s.display ) ||
+				( el !== b && 'visible' !== s.overflow && '' !== s.overflow ) ) {
+				break;
+			}
+			var kids = Array.prototype.filter.call( el.children, inFlow );
+			var next = 'top' === side ? kids[ 0 ] : kids[ kids.length - 1 ];
+			if ( ! next ) {
+				break;
+			}
+			margin = Math.max( margin, parseFloat( window.getComputedStyle( next )[ 'margin' + edge ] ) || 0 );
+			el = next;
+		}
+		return margin;
+	}
+
 	function height() {
 		var b = document.body;
 		var h = document.documentElement;
 		if ( ! b ) {
 			return h.scrollHeight;
 		}
-		var cs = window.getComputedStyle( b );
 		var content = Math.max( b.scrollHeight, b.offsetHeight ) +
-			( parseFloat( cs.marginTop ) || 0 ) + ( parseFloat( cs.marginBottom ) || 0 );
+			collapsedMargin( b, 'top' ) + collapsedMargin( b, 'bottom' );
 		if ( h.scrollHeight > h.clientHeight + 1 ) {
 			content = Math.max( content, h.scrollHeight );
 		}

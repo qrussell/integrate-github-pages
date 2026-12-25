@@ -140,6 +140,30 @@ test( 'body margins count', async () => {
 	assert.equal( sent.of( 'igp:height' ).pop().height, 450 );
 } );
 
+test( 'regression 0.3.0: a margin that collapses through the body counts, so the frame keeps one height', async () => {
+	// <main style="margin:32px auto"> as the last box: its bottom margin sits
+	// outside the body. Before the fix the reported height switched between
+	// 450 (frame at 482) and 482 (frame at 450) for ever, and the page flickered.
+	const html = '<body style="margin:0"><header>App</header><main style="margin:32px auto">x</main><footer style="display:none">f</footer><script></script></body>';
+	for ( const frame of [ 450, 482 ] ) {
+		const { sent } = await child( '', { html, before: layout( 450, frame, 482 ) } );
+		assert.equal( sent.of( 'igp:height' ).pop().height, 482, 'frame at ' + frame );
+	}
+} );
+
+test( 'a top margin collapses through the body too, but not through padding', async () => {
+	const collapsed = await child( '', {
+		html: '<body style="margin:0"><main style="margin:40px 0 0">x</main></body>',
+		before: layout( 300, 800 ),
+	} );
+	assert.equal( collapsed.sent.of( 'igp:height' ).pop().height, 340 );
+	const padded = await child( '', {
+		html: '<body style="margin:0;padding:1px 0"><main style="margin:40px 0">x</main></body>',
+		before: layout( 300, 800 ),
+	} );
+	assert.equal( padded.sent.of( 'igp:height' ).pop().height, 300, 'inside the padding the margin is part of the body' );
+} );
+
 test( 'a ping from the parent reports again; messages from others are ignored', async () => {
 	const { win, parent, sent } = await child( '' );
 	const before = sent.of( 'igp:height' ).length;

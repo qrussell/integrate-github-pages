@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Frames no longer flicker on sites whose content starts or ends with a margin.** A Seamless iframe or Mirrored app with auto-height kept switching between two heights (32 px apart on a page whose `<main>` had `margin: 32px auto`), so the WordPress page below it jumped several times a second. A margin that collapses through the edge of the site's `<body>` now counts in the height.
+
 ## 0.3.0 (2026-12-24)
 
 An optional license from Cielo Cloud. The plugin works the same, updates included, with or without one.
