@@ -37,14 +37,14 @@ The examples use `https://example.github.io/my-app/` for the embedded site and `
 1. Download `integrate-github-pages.zip` from the [latest release](https://github.com/qrussell/integrate-github-pages/releases/latest). Use the attached zip, not GitHub's "Source code" download.
 2. In WordPress, go to **Plugins → Add New → Upload Plugin**, choose the zip, click **Install Now**, then **Activate**.
 
-A **GitHub Pages** menu appears in the admin, with **Saved pages**, **Add page** and **Settings**. New versions show up in **Dashboard → Updates** like any other plugin.
+A **GitHub Pages** menu appears in the admin, with **Saved pages**, **Add a website** and **Settings**. New versions show up in **Dashboard → Updates** like any other plugin.
 
 ### Your first embed in five minutes
 
-1. Go to **GitHub Pages → Add page**.
-2. Type a name, for example *My App*, and paste the address into **GitHub Pages URL**: `https://example.github.io/my-app/`.
+1. Go to **GitHub Pages → Add a website**.
+2. Type a name, for example *My App*, and paste the address into **Website URL**: `https://example.github.io/my-app/`.
 
-   ![Add GitHub Pages URL: the name My App, the address and the engine choices](images/add-page.png)
+   ![Add a website: the name My App, the address and the engine choices](images/add-page.png)
 
 3. Leave everything else as it is and click **Publish**. The plugin loads the site straight away and keeps a copy.
 4. In the **Use it on a page** box on the right, click **Copy** next to the shortcode, for example `[ghpages id="3"]`.
@@ -91,7 +91,7 @@ The edit screen has two boxes.
 
 | Setting | What it does | Read more |
 |---|---|---|
-| **GitHub Pages URL** | The address to show. Any GitHub Pages address, including a custom domain, or any other public website. | |
+| **Website URL** | The address to show: any public website, on GitHub Pages (custom domains too) or any other host. | |
 | **Engine** | How the site is put on the page: Auto, Isolated, Blended inline, Seamless iframe or Mirrored app. | [Choosing an engine](#3-choosing-an-engine) |
 | **Blend with the theme** | How much of your theme the site takes on. | [Blending](#4-blending-with-your-theme) |
 | **Light and dark mode** | Which look to use, for sites that have both. | [Light and dark mode](#7-light-and-dark-mode) |
@@ -348,11 +348,11 @@ The new page contains `[ghpages id="3" blend="original" site_menu="show"]`, so t
 ## 9. Preview and compare
 
 - **Preview** opens the saved page on your site's front end, inside your theme's header and footer, as visitors will see it.
-- **Compare side by side** shows **On your WordPress page** next to **Original on GitHub Pages**. Links at the top switch between the blend levels and the engines. They only change the preview; save your choice on the saved page.
+- **Compare side by side** shows **On your WordPress page** next to **Original site**. Links at the top switch between the blend levels and the engines. They only change the preview; save your choice on the saved page.
 
 Both buttons are in the **Use it on a page** box, and Preview is also a row link in the list. Preview links are only for administrators and expire after a while; open them again from the admin if they do.
 
-![Compare side by side: On your WordPress page next to Original on GitHub Pages, with links to switch blend level and engine at the top](images/compare-side-by-side.png)
+![Compare side by side: On your WordPress page next to the original site, with links to switch blend level and engine at the top](images/compare-side-by-side.png)
 
 ---
 

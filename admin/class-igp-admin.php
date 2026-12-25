@@ -102,10 +102,10 @@ class IGP_Admin {
 		?>
 		<table class="form-table" role="presentation">
 			<tr>
-				<th scope="row"><label for="igp_url"><?php esc_html_e( 'GitHub Pages URL', 'integrate-github-pages' ); ?></label></th>
+				<th scope="row"><label for="igp_url"><?php esc_html_e( 'Website URL', 'integrate-github-pages' ); ?></label></th>
 				<td>
 					<input type="url" class="large-text" id="igp_url" name="igp[url]" value="<?php echo esc_attr( $v['url'] ); ?>" placeholder="https://username.github.io/project/" required>
-					<p class="description"><?php esc_html_e( 'Any GitHub Pages address, including a custom domain.', 'integrate-github-pages' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Any website address: GitHub Pages, a custom domain or any other host.', 'integrate-github-pages' ); ?></p>
 				</td>
 			</tr>
 			<tr>
@@ -115,8 +115,8 @@ class IGP_Admin {
 						<label><input type="radio" name="igp[mode]" value="auto" <?php checked( 'auto', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Auto (recommended)', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'pages with scripts become a Mirrored app (if you trust the site\'s scripts) or a Seamless iframe; the rest are Isolated.', 'integrate-github-pages' ); ?></label><br>
 						<label><input type="radio" name="igp[mode]" value="shadow" <?php checked( 'shadow', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Isolated', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page becomes part of the WordPress page, sealed off so neither its styles nor the theme\'s can change the other. Scripts don\'t run.', 'integrate-github-pages' ); ?></label><br>
 						<label><input type="radio" name="igp[mode]" value="inline" <?php checked( 'inline', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Blended inline', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page becomes part of the WordPress page with its styles limited to the embed; the theme\'s styles can reach it. Can run the site\'s scripts.', 'integrate-github-pages' ); ?></label><br>
-						<label><input type="radio" name="igp[mode]" value="iframe" <?php checked( 'iframe', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Seamless iframe', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page runs as it does on GitHub Pages, in a frame that sizes itself and takes on the theme (with the script below in the site).', 'integrate-github-pages' ); ?></label><br>
-						<label><input type="radio" name="igp[mode]" value="mirror" <?php checked( 'mirror', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Mirrored app', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'a copy of the site is kept on this WordPress site and runs unchanged in a seamless frame, with no script needed in the GitHub Pages site. Needs "Trust this site\'s scripts" below.', 'integrate-github-pages' ); ?></label>
+						<label><input type="radio" name="igp[mode]" value="iframe" <?php checked( 'iframe', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Seamless iframe', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the page runs as it does on its own site, in a frame that sizes itself and takes on the theme (with the script below in the site).', 'integrate-github-pages' ); ?></label><br>
+						<label><input type="radio" name="igp[mode]" value="mirror" <?php checked( 'mirror', $v['mode'] ); ?>> <strong><?php esc_html_e( 'Mirrored app', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'a copy of the site is kept on this WordPress site and runs unchanged in a seamless frame, with no script needed in the embedded site. Needs "Trust this site\'s scripts" below.', 'integrate-github-pages' ); ?></label>
 						<p class="description"><?php esc_html_e( 'Isolated and Blended inline content counts as part of the WordPress page for search engines; iframe content does not. If loading fails, the page is shown with the iframe method instead, and logged-in editors see a notice saying why.', 'integrate-github-pages' ); ?></p>
 					</fieldset>
 				</td>
@@ -166,9 +166,9 @@ class IGP_Admin {
 					<fieldset>
 						<label><input type="radio" name="igp[site_nav]" value="hide" <?php checked( 'hide', $v['site_nav'] ); ?>> <strong><?php esc_html_e( 'Hide it', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'only your WordPress menu shows (with the optional section menu below).', 'integrate-github-pages' ); ?></label><br>
 						<label><input type="radio" name="igp[site_nav]" value="section" <?php checked( 'section', $v['site_nav'] ); ?>> <strong><?php esc_html_e( 'Use it as this page\'s section menu', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the site\'s menu bar stays at the top of the embed, just below your WordPress menu, and its links scroll this page. Your WordPress menu goes to other pages; this one moves around this page.', 'integrate-github-pages' ); ?></label><br>
-						<label><input type="radio" name="igp[site_nav]" value="show" <?php checked( 'show', $v['site_nav'] ); ?>> <strong><?php esc_html_e( 'Show everything', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the site\'s header, menu and footer as on GitHub Pages.', 'integrate-github-pages' ); ?></label>
+						<label><input type="radio" name="igp[site_nav]" value="show" <?php checked( 'show', $v['site_nav'] ); ?>> <strong><?php esc_html_e( 'Show everything', 'integrate-github-pages' ); ?></strong> &ndash; <?php esc_html_e( 'the site\'s header, menu and footer as on the original site.', 'integrate-github-pages' ); ?></label>
 						<br><label style="margin-left:1.6em"><input type="checkbox" name="igp[sticky_header]" value="1" <?php checked( ! empty( $v['sticky_header'] ) ); ?>> <?php esc_html_e( 'With "Show everything": keep the site\'s menu bar in view while scrolling (sticky), even if the site doesn\'t make it sticky itself', 'integrate-github-pages' ); ?></label>
-						<p class="description"><?php esc_html_e( 'Page banners (a header with the page title) always stay. A Seamless iframe needs the script below in the GitHub Pages site for this; a Mirrored app has it already.', 'integrate-github-pages' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Page banners (a header with the page title) always stay. A Seamless iframe needs the script below in the embedded site for this; a Mirrored app has it already.', 'integrate-github-pages' ); ?></p>
 					</fieldset>
 				</td>
 			</tr>
@@ -181,7 +181,7 @@ class IGP_Admin {
 						<option value="menu" <?php selected( 'menu', $v['section_menu'] ); ?>><?php esc_html_e( 'The site menu\'s section links only', 'integrate-github-pages' ); ?></option>
 						<option value="headings" <?php selected( 'headings', $v['section_menu'] ); ?>><?php esc_html_e( 'The page\'s main headings (h2)', 'integrate-github-pages' ); ?></option>
 					</select>
-					<p class="description"><?php esc_html_e( 'A menu above the embed whose links smoothly scroll to each section of the page. It needs at least two sections. Its look is set under GitHub Pages > Settings. In iframe mode it needs the script below in the GitHub Pages site.', 'integrate-github-pages' ); ?></p>
+					<p class="description"><?php esc_html_e( 'A menu above the embed whose links smoothly scroll to each section of the page. It needs at least two sections. Its look is set under GitHub Pages > Settings. In iframe mode it needs the script below in the embedded site.', 'integrate-github-pages' ); ?></p>
 					<p><label><input type="checkbox" name="igp[sticky_menu]" value="1" <?php checked( $v['sticky_menu'] ); ?>> <?php esc_html_e( 'Keep the menu visible while scrolling', 'integrate-github-pages' ); ?></label></p>
 					<p><label><?php esc_html_e( 'Extra space above a section when scrolling to it:', 'integrate-github-pages' ); ?> <input type="number" min="0" max="500" class="small-text" name="igp[scroll_offset]" value="<?php echo esc_attr( $v['scroll_offset'] ); ?>"> px</label></p>
 					<p class="description"><?php esc_html_e( 'Fixed headers (such as Divi\'s) and the admin bar are allowed for automatically.', 'integrate-github-pages' ); ?></p>
@@ -266,7 +266,7 @@ class IGP_Admin {
 				<th scope="row"><label for="igp_cache_hours"><?php esc_html_e( 'Refresh', 'integrate-github-pages' ); ?></label></th>
 				<td>
 					<?php esc_html_e( 'Every', 'integrate-github-pages' ); ?> <input type="number" min="1" max="720" class="small-text" id="igp_cache_hours" name="igp[cache_hours]" value="<?php echo esc_attr( max( 1, (int) $v['cache_hours'] ) ); ?>"> <?php esc_html_e( 'hours', 'integrate-github-pages' ); ?>
-					<p class="description"><?php esc_html_e( 'Visitors always get the stored copy, so pages load fast and stay up if GitHub Pages is down. A background job refreshes it this often (a few pages per hourly run); a failed refresh keeps the last good copy. Saving this form refreshes it now.', 'integrate-github-pages' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Visitors always get the stored copy, so pages load fast and stay up if the original site is down. A background job refreshes it this often (a few pages per hourly run); a failed refresh keeps the last good copy. Saving this form refreshes it now.', 'integrate-github-pages' ); ?></p>
 				</td>
 			</tr>
 		</table>
@@ -279,7 +279,7 @@ class IGP_Admin {
 					<input type="number" min="100" max="10000" class="small-text" id="igp_height" name="igp[height]" value="<?php echo esc_attr( $v['height'] ); ?>"> px
 					<p><label><input type="checkbox" name="igp[auto_height]" value="1" <?php checked( $v['auto_height'] ); ?>> <?php esc_html_e( 'Fit the frame to the page (auto-height)', 'integrate-github-pages' ); ?></label></p>
 					<p class="description">
-						<?php esc_html_e( 'Auto-height needs one line in the GitHub Pages site, because browsers don\'t let WordPress measure another site\'s page. Until it is added, the height above is used:', 'integrate-github-pages' ); ?><br>
+						<?php esc_html_e( 'Auto-height needs one line in the embedded site, because browsers don\'t let WordPress measure another site\'s page. Until it is added, the height above is used:', 'integrate-github-pages' ); ?><br>
 						<code>&lt;script src="<?php echo esc_html( IGP_URL . 'assets/js/igp-child.js' ); ?>" defer&gt;&lt;/script&gt;</code>
 					</p>
 				</td>
@@ -314,7 +314,7 @@ class IGP_Admin {
 		<?php self::copy_field( '<?php echo igp_render( ' . (int) $post->ID . ' ); ?>' ); ?>
 
 		<p><strong><?php esc_html_e( 'Full-width page (no builder)', 'integrate-github-pages' ); ?></strong></p>
-		<p class="description"><?php esc_html_e( 'Creates a draft WordPress page that shows this site across the whole browser width, between your theme\'s header and footer, as it looks on GitHub Pages.', 'integrate-github-pages' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Creates a draft WordPress page that shows this site across the whole browser width, between your theme\'s header and footer, as it looks on its own site.', 'integrate-github-pages' ); ?></p>
 		<p><a class="button" href="<?php echo esc_url( IGP_Page::create_url( $post->ID ) ); ?>"><?php esc_html_e( 'Create page', 'integrate-github-pages' ); ?></a></p>
 		<?php
 		$igp_pages = IGP_Page::pages_for( $post->ID );
@@ -371,7 +371,7 @@ class IGP_Admin {
 			$out .= '<p style="color:#b32d2e;"><strong>' . esc_html(
 				$has
 					? __( 'The last refresh failed; visitors get the last good copy.', 'integrate-github-pages' )
-					: __( 'The page can\'t be loaded; visitors see it from GitHub Pages in an iframe.', 'integrate-github-pages' )
+					: __( 'The page can\'t be loaded; visitors see it from the original site in an iframe.', 'integrate-github-pages' )
 			) . '</strong></p>';
 		} elseif ( $synced ) {
 			/* translators: %s: date and time. */
@@ -399,7 +399,7 @@ class IGP_Admin {
 			) . '</p>';
 			if ( ! empty( $mirror['skipped'] ) ) {
 				/* translators: %d: number of files. */
-				$out .= '<p class="description">' . esc_html( sprintf( __( '%d files were not copied (missing or over the limits); they load from GitHub Pages.', 'integrate-github-pages' ), (int) $mirror['skipped'] ) ) . '</p>';
+				$out .= '<p class="description">' . esc_html( sprintf( __( '%d files were not copied (missing or over the limits); they load from the original site.', 'integrate-github-pages' ), (int) $mirror['skipped'] ) ) . '</p>';
 			}
 		}
 		if ( $m_err && ( ! $mirror || $m_at >= (int) $mirror['time'] ) ) {
@@ -823,7 +823,7 @@ class IGP_Admin {
 			echo '<section><h3 style="margin:0 0 8px;font-size:15px;">' . esc_html__( 'On your WordPress page', 'integrate-github-pages' ) . '</h3>';
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- embed markup built and escaped in IGP_Embed.
 			echo $html;
-			echo '</section><section style="position:sticky;top:40px;"><h3 style="margin:0 0 8px;font-size:15px;">' . esc_html__( 'Original on GitHub Pages', 'integrate-github-pages' ) . '</h3>';
+			echo '</section><section style="position:sticky;top:40px;"><h3 style="margin:0 0 8px;font-size:15px;">' . esc_html__( 'Original site', 'integrate-github-pages' ) . '</h3>';
 			echo '<iframe src="' . esc_url( $source['url'] ) . '" title="' . esc_attr__( 'Original', 'integrate-github-pages' ) . '" style="display:block;width:100%;height:80vh;border:1px solid #c3c4c7;" loading="lazy"></iframe></section>';
 			echo '</div>';
 		} else {

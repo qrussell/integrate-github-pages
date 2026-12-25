@@ -97,7 +97,7 @@ class IGP_Settings {
 	 */
 	public static function blend_levels() {
 		return array(
-			'original' => __( 'Original: the site looks exactly as on GitHub Pages', 'integrate-github-pages' ),
+			'original' => __( 'Original: the site looks exactly as on its own site', 'integrate-github-pages' ),
 			'balanced' => __( 'Balanced: the site\'s layout and colours, with your theme\'s fonts', 'integrate-github-pages' ),
 			'theme'    => __( 'Theme: your theme\'s fonts, text, heading and link colours, and background', 'integrate-github-pages' ),
 		);

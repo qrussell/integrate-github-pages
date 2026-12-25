@@ -30,7 +30,7 @@ A full user guide, including hooks, the REST API and the data the plugin stores,
 == Installation ==
 
 1. Upload the plugin ZIP under Plugins → Add New → Upload Plugin, then activate it.
-2. Go to GitHub Pages → Add page, enter a name and the site's address (for example https://example.github.io/my-app/), and publish.
+2. Go to GitHub Pages → Add a website, enter a name and the site's address (for example https://example.github.io/my-app/), and publish.
 3. Copy the shortcode from the "Use it on a page" box, for example [ghpages id="3"], into a page or any builder's shortcode or text element.
 4. Or use the "GitHub Page" module (Divi 4 and Divi 5), block, Elementor widget or sidebar widget, the HTML snippet <div data-ghpages="3"></div>, or <?php echo igp_render( 3 ); ?> in theme templates.
 

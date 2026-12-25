@@ -39,7 +39,7 @@ class IGP_Block {
 			array(
 				'api_version'     => 3,
 				'title'           => __( 'GitHub Page', 'integrate-github-pages' ),
-				'description'     => __( 'Show a saved GitHub Pages site, inline or in an iframe.', 'integrate-github-pages' ),
+				'description'     => __( 'Show a saved website (GitHub Pages or any other site), inline or in an iframe.', 'integrate-github-pages' ),
 				'category'        => 'embed',
 				'icon'            => 'embed-generic',
 				'keywords'        => array( 'github', 'pages', 'embed', 'iframe' ),

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **Labels say "website" where any website works.** The address field is now **Website URL** ("Any website address: GitHub Pages, a custom domain or any other host"), the add screen and submenu are **Add a website**, Compare side by side shows **Original site**, and help texts say "the embedded site" or "the original site" instead of GitHub Pages. The plugin's name and its **GitHub Pages** admin menu stay as they are.
+
 ### Fixed
 
 - **Frames no longer flicker on sites whose content starts or ends with a margin.** A Seamless iframe or Mirrored app with auto-height kept switching between two heights (32 px apart on a page whose `<main>` had `margin: 32px auto`), so the WordPress page below it jumped several times a second. A margin that collapses through the edge of the site's `<body>` now counts in the height.

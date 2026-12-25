@@ -228,7 +228,7 @@ class IGP_Embed {
 				)
 				: __( 'The site hasn\'t been copied yet; it is copied in the background.', 'integrate-github-pages' );
 		}
-		return self::notice( $why . ' ' . __( 'It is shown from GitHub Pages in an iframe meanwhile.', 'integrate-github-pages' ), $source )
+		return self::notice( $why . ' ' . __( 'It is shown from the original site in an iframe meanwhile.', 'integrate-github-pages' ), $source )
 			. self::iframe( $source, $extra_class );
 	}
 

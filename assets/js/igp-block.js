@@ -126,7 +126,7 @@
 							options: sourceOptions,
 							onChange: function ( v ) { set( { source: parseInt( v, 10 ) || 0 } ); }
 						} ),
-						data.sources.length ? null : el( 'a', { href: data.addUrl, target: '_blank' }, __( 'Add a GitHub Pages URL first', 'integrate-github-pages' ) )
+						data.sources.length ? null : el( 'a', { href: data.addUrl, target: '_blank' }, __( 'Add a website first', 'integrate-github-pages' ) )
 					)
 				);
 			}
