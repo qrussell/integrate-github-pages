@@ -1,149 +1,149 @@
 WEBVTT
 
 1
-00:00:00.330 --> 00:00:09.375
+00:00:00.347 --> 00:00:09.392
 In this walkthrough, we'll take a website that isn't built with WordPress, and put it on a WordPress page in a couple of minutes. No copying, and no rebuilding.
 
 2
-00:00:10.760 --> 00:00:16.456
+00:00:10.770 --> 00:00:16.466
 Start with any website. It can be on GitHub Pages, on your own server, or on any static host.
 
 3
-00:00:17.150 --> 00:00:21.182
+00:00:17.153 --> 00:00:21.185
 Here's a small website on its own server, built with plain HTML.
 
 4
-00:00:21.470 --> 00:00:27.678
+00:00:21.462 --> 00:00:27.670
 It has its own header, menu, sections and footer. We want it on our WordPress site, without building it twice.
 
 5
-00:00:30.733 --> 00:00:33.400
+00:00:30.707 --> 00:00:33.374
 First, save the website's address in WordPress.
 
 6
-00:00:34.065 --> 00:00:36.817
+00:00:34.037 --> 00:00:36.789
 Open the plugin's menu in the WordPress admin,
 
 7
-00:00:37.074 --> 00:00:38.589
+00:00:37.066 --> 00:00:38.581
 and add a new saved page.
 
 8
-00:00:38.698 --> 00:00:40.255
+00:00:38.708 --> 00:00:40.265
 Give it a name you'll recognize,
 
 9
-00:00:40.717 --> 00:00:42.253
+00:00:40.766 --> 00:00:42.302
 and paste the website's address.
 
 10
-00:00:43.534 --> 00:00:53.177
+00:00:43.602 --> 00:00:53.245
 Leave the engine on Auto. A simple page like this becomes part of your WordPress page, so it picks up your theme, and search engines see its text as your content.
 
 11
-00:00:56.088 --> 00:00:59.736
+00:00:56.139 --> 00:00:59.787
 The site's own menu is hidden, so visitors don't see two menus.
 
 12
-00:01:00.026 --> 00:01:04.079
+00:01:00.071 --> 00:01:04.124
 Instead, turn on a section menu, with links to each part of the page.
 
 13
-00:01:06.492 --> 00:01:07.452
+00:01:06.543 --> 00:01:07.503
 Then save it.
 
 14
-00:01:08.049 --> 00:01:11.953
+00:01:08.071 --> 00:01:11.975
 That's it. You get a shortcode to paste into any page or page builder.
 
 15
-00:01:12.212 --> 00:01:23.007
+00:01:12.229 --> 00:01:23.024
 There's also an HTML snippet, a line of PHP for themes, a block, a widget, and modules for Divi and Elementor. So it fits however your site is built.
 
 16
-00:01:23.690 --> 00:01:25.183
+00:01:23.679 --> 00:01:25.172
 Next, add it to a page.
 
 17
-00:01:25.738 --> 00:01:27.743
+00:01:25.763 --> 00:01:27.768
 Create a new page in the block editor.
 
 18
-00:01:28.116 --> 00:01:29.439
+00:01:28.133 --> 00:01:29.456
 Add the plugin's block,
 
 19
-00:01:31.068 --> 00:01:32.476
+00:01:31.075 --> 00:01:32.483
 and pick the saved page.
 
 20
-00:01:34.085 --> 00:01:37.413
+00:01:34.090 --> 00:01:37.418
 The website appears right in the editor, so you see what you'll get.
 
 21
-00:01:37.704 --> 00:01:39.688
+00:01:37.707 --> 00:01:39.691
 Make it wide, like any other block.
 
 22
-00:01:43.858 --> 00:01:44.775
+00:01:43.882 --> 00:01:44.799
 And publish.
 
 23
-00:01:49.133 --> 00:01:50.285
+00:01:49.129 --> 00:01:50.281
 Here's the result.
 
 24
-00:01:50.852 --> 00:01:56.996
+00:01:50.858 --> 00:01:57.002
 Your theme's header and menu stay on top, and the website sits inside your page, as if it was built there.
 
 25
-00:01:57.282 --> 00:01:59.906
+00:01:57.266 --> 00:01:59.890
 The section menu scrolls smoothly to each part.
 
 26
-00:02:02.936 --> 00:02:11.960
+00:02:02.941 --> 00:02:11.965
 Visitors get a stored copy, so the page stays fast, even if the original website is down. And it refreshes on a schedule, so it stays current.
 
 27
-00:02:12.245 --> 00:02:20.245
+00:02:12.242 --> 00:02:20.242
 To fine tune the look, compare side by side shows your page next to the original, with links to try other blend levels and engines.
 
 28
-00:02:20.928 --> 00:02:22.464
+00:02:20.917 --> 00:02:22.453
 Interactive apps work too.
 
 29
-00:02:23.023 --> 00:02:27.674
+00:02:23.048 --> 00:02:27.699
 Here's a small calculator app on GitHub Pages. It needs its scripts to work.
 
 30
-00:02:27.964 --> 00:02:30.652
+00:02:27.984 --> 00:02:30.672
 Save it the same way, with a name and its address.
 
 31
-00:02:33.619 --> 00:02:40.318
+00:02:33.111 --> 00:02:39.810
 Tick Trust this site's scripts. Only do this for sites you control, because their scripts will run on your WordPress site.
 
 32
-00:02:40.581 --> 00:02:48.112
+00:02:40.078 --> 00:02:47.609
 With Auto, the app becomes a mirrored app. A copy runs from your own WordPress site, so nothing has to change in the app itself.
 
 33
-00:02:49.913 --> 00:02:54.564
+00:02:49.378 --> 00:02:54.029
 The copy is ready. If the app changes, one click on Sync now refreshes it.
 
 34
-00:02:54.825 --> 00:02:56.660
+00:02:54.316 --> 00:02:56.151
 This time, copy the shortcode,
 
 35
-00:02:56.769 --> 00:02:59.436
+00:02:56.264 --> 00:02:58.931
 and paste it into a shortcode block on a new page.
 
 36
-00:03:08.381 --> 00:03:14.802
+00:03:07.776 --> 00:03:14.197
 The app runs right on your page, scripts and all. The frame sizes itself to fit, with no scroll bars.
 
 37
-00:03:17.832 --> 00:03:26.109
+00:03:17.187 --> 00:03:25.464
 Integrate GitHub Pages. Any HTML website, right in WordPress. It's free and open source. The link is on screen.
