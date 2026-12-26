@@ -29,6 +29,11 @@ class TranslationsTest extends IGP_TestCase {
 			'Spanish' => array( 'es_ES', 'Páginas guardadas', 'Ajustes de GitHub Pages' ),
 			'French'  => array( 'fr_FR', 'Pages enregistrées', 'Réglages de GitHub Pages' ),
 			'German'  => array( 'de_DE', 'Gespeicherte Seiten', 'GitHub-Pages-Einstellungen' ),
+			'Spanish (Mexico)'    => array( 'es_MX', 'Páginas guardadas', 'Ajustes de GitHub Pages' ),
+			'Portuguese (Brazil)' => array( 'pt_BR', 'Páginas salvas', 'Configurações do GitHub Pages' ),
+			'Italian'             => array( 'it_IT', 'Pagine salvate', 'Impostazioni di GitHub Pages' ),
+			'Dutch'               => array( 'nl_NL', "Opgeslagen pagina's", 'GitHub Pages-instellingen' ),
+			'Japanese'            => array( 'ja', '保存済みページ', 'GitHub Pages の設定' ),
 		);
 	}
 
@@ -123,6 +128,58 @@ class TranslationsTest extends IGP_TestCase {
 		$data = json_decode( $json, true );
 		$this->assertArrayHasKey( 'Seamless iframe', $data['locale_data']['messages'] );
 		$this->assertNotSame( 'Seamless iframe', $data['locale_data']['messages']['Seamless iframe'][0] );
+	}
+
+	/**
+	 * Regional variants use the closest included language.
+	 *
+	 * @return array
+	 */
+	public static function variants() {
+		return array(
+			'Spanish (Argentina)' => array( 'es_AR', 'Agregar un sitio web', 'es_MX' ),
+			'Spanish (Spain)'     => array( 'es_ES', 'Añadir un sitio web', 'es_ES' ),
+			'French (Canada)'     => array( 'fr_CA', 'Ajouter un site web', 'fr_FR' ),
+			'German (formal)'     => array( 'de_DE_formal', 'Website hinzufügen', 'de_DE' ),
+			'German (Switzerland)' => array( 'de_CH', 'Website hinzufügen', 'de_DE' ),
+			'Portuguese (Portugal)' => array( 'pt_PT', 'Adicionar um site', 'pt_BR' ),
+			'Dutch (Belgium)'     => array( 'nl_BE', 'Een website toevoegen', 'nl_NL' ),
+			'English (UK)'        => array( 'en_GB', 'Add a website', '' ),
+			'Russian'             => array( 'ru_RU', 'Add a website', '' ),
+		);
+	}
+
+	/**
+	 * A site in a regional variant gets the closest language, in PHP and in the block editor.
+	 *
+	 * @dataProvider variants
+	 *
+	 * @param string $locale Site locale.
+	 * @param string $add    "Add a website" as the site should show it.
+	 * @param string $lang   Translation the block editor should get, or ''.
+	 */
+	public function test_regional_variants_use_the_closest_language( $locale, $add, $lang ) {
+		add_filter(
+			'determine_locale',
+			function () use ( $locale ) {
+				return $locale;
+			}
+		);
+		// What load_plugin_textdomain() asks for (the tests load the plugin
+		// from outside wp-content/plugins, so call it with the plugin's path).
+		unload_textdomain( self::DOMAIN );
+		load_textdomain( self::DOMAIN, IGP_DIR . 'languages/' . self::DOMAIN . '-' . $locale . '.mo', $locale );
+		$this->assertSame( $add, __( 'Add a website', 'integrate-github-pages' ) );
+
+		$script      = wp_scripts()->registered['igp-block-editor'];
+		$script->src = plugins_url( 'integrate-github-pages/assets/js/igp-block.js' );
+		$json        = load_script_textdomain( 'igp-block-editor', self::DOMAIN, IGP_DIR . 'languages' );
+		if ( '' === $lang ) {
+			$this->assertFalse( $json );
+		} else {
+			$this->assertIsString( $json );
+			$this->assertStringContainsString( '"lang":"' . $lang . '"', $json );
+		}
 	}
 
 	/**

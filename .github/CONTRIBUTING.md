@@ -45,7 +45,7 @@ Wrap every string people see in `__()`, `esc_html__()` or a sibling with the
 string with a placeholder. JavaScript uses `wp.i18n.__()`; register the script with
 `wp_set_script_translations()` so the block editor gets its texts.
 
-The plugin ships Spanish, French and German in `languages/`: a `.po` file per language
+The plugin ships Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese in `languages/`: a `.po` file per language
 (the one to edit), and the `.mo` and `.json` files WordPress reads, built from it. After
 changing strings, run [WP-CLI](https://wp-cli.org/)'s i18n command through:
 
@@ -61,7 +61,8 @@ translation or a translation changes a placeholder such as `%s` or `%1$s`.
 
 To add a language, copy the template to `languages/integrate-github-pages-<locale>.po`,
 set its `Language` and `Plural-Forms` headers, translate it, run the script and add the
-locale to `TranslationsTest::locales()`.
+locale to `TranslationsTest::locales()`. For a new language (not a variant of one already
+included), add it to `IGP_I18n::FALLBACKS` so the language's other variants use it too.
 
 ## Guidelines
 

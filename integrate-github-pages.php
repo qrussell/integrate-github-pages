@@ -45,8 +45,10 @@ require_once IGP_DIR . 'includes/class-igp-sync.php';
 require_once IGP_DIR . 'includes/integrations/class-igp-block.php';
 require_once IGP_DIR . 'includes/divi/class-igp-divi5.php';
 
+require_once IGP_DIR . 'includes/class-igp-i18n.php';
 require_once IGP_DIR . 'admin/class-igp-admin.php';
 
+IGP_I18n::init();
 add_action(
 	'init',
 	function () {

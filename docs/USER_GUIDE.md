@@ -598,9 +598,9 @@ On a multisite network each site keeps its own saved pages and settings. Deletin
 
 ### Translations
 
-The plugin's screens, the block, the widgets and the Divi and Elementor modules come in English, Spanish (`es_ES`), French (`fr_FR`) and German (`de_DE`). They follow the site language under **Settings > General**, or each user's own **Language** in their profile. The translations were made with AI and have not yet been checked by native speakers; corrections are welcome as [issues on GitHub](https://github.com/qrussell/integrate-github-pages/issues).
+The plugin's screens, the block, the widgets and the Divi and Elementor modules come in English, Spanish for Spain (`es_ES`), Spanish for Mexico and Latin America (`es_MX`), Brazilian Portuguese (`pt_BR`), French (`fr_FR`), German (`de_DE`), Italian (`it_IT`), Dutch (`nl_NL`) and Japanese (`ja`). They follow the site language under **Settings > General**, or each user's own **Language** in their profile. The translations were made with AI and have not yet been checked by native speakers; corrections are welcome as [issues on GitHub](https://github.com/qrussell/integrate-github-pages/issues).
 
-WordPress looks for the exact locale, so a site in another variant, such as Spanish (Mexico) `es_MX` or French (Canada) `fr_CA`, stays in English until a translation for that variant is added.
+A site in another variant of one of these languages gets the closest one instead of English: every other Spanish (such as Argentina `es_AR` or Colombia `es_CO`) gets the Latin American Spanish, Portuguese (Portugal) gets Brazilian Portuguese, French (Canada, Belgium) gets French, German (formal, Switzerland, Austria) gets German, Dutch (formal, Belgium) gets Dutch. German and Dutch use the informal "du" and "je" everywhere.
 
 The websites you embed are not translated: they show in the language they were written in. A visitor's browser can still offer to translate the WordPress page as it would any page. That covers Isolated and Blended inline embeds, which are part of the page; Seamless iframe and Mirrored app embeds are separate frames, which browsers may leave in the original language.
 
