@@ -6,7 +6,7 @@ Three suites. CI runs all of them on every merge request, on `main` and before a
 | Suite | Where | What it checks | Run it |
 |---|---|---|---|
 | Unit | `tests/Unit/` | The pure parts, with no WordPress: URL handling, CSS scoping, the inline renderer, mirror link rewriting, the theme bridge, embed markup, View details. | `composer test` |
-| Integration | `tests/Integration/` | The plugin inside a real WordPress with a real database: saved pages and Settings, fetching, background sync and stored copies, the Mirrored app, every engine and its fallbacks, shortcodes, the HTML snippet, the block, the classic widget, the REST API, the Divi and Elementor modules, the admin screens, the full-width template and uninstall. | `composer test:integration` |
+| Integration | `tests/Integration/` | The plugin inside a real WordPress with a real database: saved pages and Settings, fetching, background sync and stored copies, the Mirrored app, every engine and its fallbacks, shortcodes, the HTML snippet, the block, the classic widget, the REST API, the Divi and Elementor modules, the admin screens, the full-width template, uninstall, and the Spanish, French and German translations (complete, and loaded by the PHP screens, the block editor and the Divi 5 module). | `composer test:integration` |
 | Browser scripts | `tests/js/` | `assets/js/igp-frame.js` (the WordPress page), `igp-child.js` (inside the embedded site) and `igp-loader.js` (the HTML snippet), in [jsdom](https://github.com/jsdom/jsdom): auto-height, hiding the site's header and footer, menu bars kept in view, section menus, light and dark mode, the theme bridge and links that leave the frame. | `npm test` |
 
 Tests named "regression x.y.z" pin a bug fixed in that version, so it can't come back.

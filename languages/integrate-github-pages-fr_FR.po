@@ -1,0 +1,1026 @@
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr_FR\n"
+"Language-Team: French (France)\n"
+"Last-Translator: Cielo Cloud Plugins\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-26T19:38:30+00:00\n"
+"POT-Creation-Date: 2026-12-26T19:35:08+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Project-Id-Version: Integrate GitHub Pages 0.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/qrussell/integrate-github-pages/issues\n"
+"X-Domain: integrate-github-pages\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: integrate-github-pages.php:3
+msgid "Integrate GitHub Pages"
+msgstr "Integrate GitHub Pages"
+
+#. Plugin URI of the plugin
+#: integrate-github-pages.php:4
+msgid "https://ghpages.cielocloud.org/"
+msgstr "https://ghpages.cielocloud.org/"
+
+#. Description of the plugin
+#: integrate-github-pages.php:5
+msgid "Show GitHub Pages sites on WordPress pages, inline so they blend with your theme or in an iframe. Save a URL, copy the shortcode, and place it with any builder."
+msgstr "Affichez des sites GitHub Pages sur des pages WordPress, en ligne pour qu’ils se fondent dans votre thème ou dans une iframe. Enregistrez une URL, copiez le shortcode et placez-le avec n’importe quel constructeur de pages."
+
+#. Author of the plugin
+#: integrate-github-pages.php:9
+msgid "Cielo Cloud Plugins"
+msgstr "Cielo Cloud Plugins"
+
+#. Author URI of the plugin
+#: integrate-github-pages.php:10
+msgid "https://cielocloud.org/"
+msgstr "https://cielocloud.org/"
+
+#: admin/class-igp-admin.php:43
+msgid "Name, e.g. My Project Docs"
+msgstr "Nom, par ex. Documentation de mon projet"
+
+#: admin/class-igp-admin.php:53
+msgid "Page settings"
+msgstr "Réglages de la page"
+
+#: admin/class-igp-admin.php:54
+msgid "Use it on a page"
+msgstr "Utiliser sur une page"
+
+#: admin/class-igp-admin.php:85
+#: includes/divi/class-igp-divi4-module.php:104
+#: includes/divi/class-igp-divi5.php:138
+#: includes/integrations/class-igp-elementor-widget.php:68
+#: includes/integrations/class-igp-widget.php:84
+#: assets/js/igp-block.js:65
+msgid "Auto"
+msgstr "Auto"
+
+#: admin/class-igp-admin.php:86
+#: admin/class-igp-admin.php:116
+#: includes/divi/class-igp-divi4-module.php:105
+#: includes/divi/class-igp-divi5.php:139
+#: includes/integrations/class-igp-elementor-widget.php:69
+#: includes/integrations/class-igp-widget.php:85
+#: assets/js/igp-block.js:66
+msgid "Isolated"
+msgstr "Isolé"
+
+#: admin/class-igp-admin.php:87
+#: admin/class-igp-admin.php:117
+#: includes/divi/class-igp-divi4-module.php:106
+#: includes/divi/class-igp-divi5.php:140
+#: includes/integrations/class-igp-elementor-widget.php:70
+#: includes/integrations/class-igp-widget.php:86
+#: assets/js/igp-block.js:67
+msgid "Blended inline"
+msgstr "Intégré en ligne"
+
+#: admin/class-igp-admin.php:88
+#: admin/class-igp-admin.php:118
+#: includes/divi/class-igp-divi4-module.php:107
+#: includes/divi/class-igp-divi5.php:141
+#: includes/integrations/class-igp-elementor-widget.php:71
+#: includes/integrations/class-igp-widget.php:87
+#: assets/js/igp-block.js:68
+msgid "Seamless iframe"
+msgstr "Iframe transparente"
+
+#: admin/class-igp-admin.php:89
+#: admin/class-igp-admin.php:119
+#: includes/divi/class-igp-divi4-module.php:108
+#: includes/divi/class-igp-divi5.php:142
+#: includes/integrations/class-igp-elementor-widget.php:72
+#: includes/integrations/class-igp-widget.php:88
+#: assets/js/igp-block.js:69
+msgid "Mirrored app"
+msgstr "Application en miroir"
+
+#: admin/class-igp-admin.php:105
+msgid "Website URL"
+msgstr "URL du site web"
+
+#: admin/class-igp-admin.php:108
+msgid "Any website address: GitHub Pages, a custom domain or any other host."
+msgstr "N’importe quelle adresse web : GitHub Pages, un domaine personnalisé ou tout autre hébergeur."
+
+#: admin/class-igp-admin.php:112
+msgid "Engine"
+msgstr "Moteur"
+
+#: admin/class-igp-admin.php:115
+msgid "Auto (recommended)"
+msgstr "Auto (recommandé)"
+
+#: admin/class-igp-admin.php:115
+msgid "pages with scripts become a Mirrored app (if you trust the site's scripts) or a Seamless iframe; the rest are Isolated."
+msgstr "les pages avec des scripts deviennent une Application en miroir (si vous faites confiance aux scripts du site) ou une Iframe transparente ; les autres sont en mode Isolé."
+
+#: admin/class-igp-admin.php:116
+msgid "the page becomes part of the WordPress page, sealed off so neither its styles nor the theme's can change the other. Scripts don't run."
+msgstr "la page devient une partie de la page WordPress, cloisonnée pour que ni ses styles ni ceux du thème ne puissent modifier l’autre. Les scripts ne s’exécutent pas."
+
+#: admin/class-igp-admin.php:117
+msgid "the page becomes part of the WordPress page with its styles limited to the embed; the theme's styles can reach it. Can run the site's scripts."
+msgstr "la page devient une partie de la page WordPress, ses styles étant limités à l’intégration ; les styles du thème peuvent l’atteindre. Peut exécuter les scripts du site."
+
+#: admin/class-igp-admin.php:118
+msgid "the page runs as it does on its own site, in a frame that sizes itself and takes on the theme (with the script below in the site)."
+msgstr "la page fonctionne comme sur son propre site, dans un cadre qui s’ajuste à sa taille et adopte le thème (avec le script ci-dessous dans le site)."
+
+#: admin/class-igp-admin.php:119
+msgid "a copy of the site is kept on this WordPress site and runs unchanged in a seamless frame, with no script needed in the embedded site. Needs \"Trust this site's scripts\" below."
+msgstr "une copie du site est conservée sur ce site WordPress et fonctionne sans modification dans un cadre transparent, sans script à ajouter au site intégré. Nécessite « Faire confiance aux scripts de ce site » ci-dessous."
+
+#: admin/class-igp-admin.php:120
+msgid "Isolated and Blended inline content counts as part of the WordPress page for search engines; iframe content does not. If loading fails, the page is shown with the iframe method instead, and logged-in editors see a notice saying why."
+msgstr "Le contenu Isolé et Intégré en ligne compte comme faisant partie de la page WordPress pour les moteurs de recherche ; le contenu en iframe non. Si le chargement échoue, la page est affichée avec la méthode iframe et les éditeurs connectés voient un avis expliquant pourquoi."
+
+#: admin/class-igp-admin.php:125
+#: admin/class-igp-admin.php:633
+msgid "Blend with the theme"
+msgstr "S’adapter au thème"
+
+#. translators: %s: the default chosen on the Settings page.
+#: admin/class-igp-admin.php:135
+#: admin/class-igp-admin.php:153
+#: admin/class-igp-admin.php:197
+#: admin/class-igp-admin.php:211
+#, php-format
+msgid "Default (%s)"
+msgstr "Par défaut (%s)"
+
+#: admin/class-igp-admin.php:142
+msgid "How much of your theme the page takes on. The site's layout, colours and features are always kept below Theme. Use the side-by-side preview to compare."
+msgstr "La part de votre thème que la page adopte. La mise en page, les couleurs et les fonctions du site sont toujours conservées en dessous de Thème. Utilisez l’aperçu côte à côte pour comparer."
+
+#: admin/class-igp-admin.php:146
+#: admin/class-igp-admin.php:667
+msgid "Light and dark mode"
+msgstr "Mode clair et sombre"
+
+#: admin/class-igp-admin.php:160
+msgid "For sites that have both a light and a dark look. The plugin tells the site which to show: class \"dark\" or \"light\", data-theme and color-scheme on its <html> element (Tailwind: darkMode: 'class'). Works with the Mirrored app and Seamless iframe engines; the button remembers each visitor's choice."
+msgstr "Pour les sites qui ont à la fois une apparence claire et une sombre. L’extension indique au site laquelle afficher : classe \"dark\" ou \"light\", data-theme et color-scheme sur son élément <html> (Tailwind : darkMode: 'class'). Fonctionne avec les moteurs Application en miroir et Iframe transparente ; le bouton mémorise le choix de chaque visiteur."
+
+#: admin/class-igp-admin.php:164
+msgid "The site's own menu"
+msgstr "Le menu propre au site"
+
+#: admin/class-igp-admin.php:167
+msgid "Hide it"
+msgstr "Le masquer"
+
+#: admin/class-igp-admin.php:167
+msgid "only your WordPress menu shows (with the optional section menu below)."
+msgstr "seul votre menu WordPress s’affiche (avec le menu des sections facultatif ci-dessous)."
+
+#: admin/class-igp-admin.php:168
+msgid "Use it as this page's section menu"
+msgstr "L’utiliser comme menu des sections de cette page"
+
+#: admin/class-igp-admin.php:168
+msgid "the site's menu bar stays at the top of the embed, just below your WordPress menu, and its links scroll this page. Your WordPress menu goes to other pages; this one moves around this page."
+msgstr "la barre de menu du site reste en haut de l’intégration, juste sous votre menu WordPress, et ses liens font défiler cette page. Votre menu WordPress mène à d’autres pages ; celui-ci se déplace dans cette page."
+
+#: admin/class-igp-admin.php:169
+msgid "Show everything"
+msgstr "Tout afficher"
+
+#: admin/class-igp-admin.php:169
+msgid "the site's header, menu and footer as on the original site."
+msgstr "l’en-tête, le menu et le pied de page du site, comme sur le site d’origine."
+
+#: admin/class-igp-admin.php:170
+msgid "With \"Show everything\": keep the site's menu bar in view while scrolling (sticky), even if the site doesn't make it sticky itself"
+msgstr "Avec « Tout afficher » : garder la barre de menu du site visible pendant le défilement (fixe), même si le site ne la fixe pas lui-même"
+
+#: admin/class-igp-admin.php:171
+msgid "Page banners (a header with the page title) always stay. A Seamless iframe needs the script below in the embedded site for this; a Mirrored app has it already."
+msgstr "Les bannières de page (un en-tête avec le titre de la page) restent toujours. Une Iframe transparente a besoin pour cela du script ci-dessous dans le site intégré ; une Application en miroir l’a déjà."
+
+#: admin/class-igp-admin.php:176
+#: includes/divi/class-igp-divi4-module.php:114
+#: includes/divi/class-igp-divi5.php:143
+#: includes/integrations/class-igp-elementor-widget.php:80
+#: assets/js/igp-block.js:108
+msgid "Section menu"
+msgstr "Menu des sections"
+
+#: admin/class-igp-admin.php:179
+#: includes/divi/class-igp-divi4-module.php:118
+#: includes/divi/class-igp-divi5.php:145
+#: includes/integrations/class-igp-elementor-widget.php:84
+#: includes/integrations/class-igp-widget.php:95
+#: assets/js/igp-block.js:73
+msgid "Off"
+msgstr "Désactivé"
+
+#: admin/class-igp-admin.php:180
+msgid "Automatic: the site menu's section links, or the headings"
+msgstr "Automatique : les liens de section du menu du site, ou les titres"
+
+#: admin/class-igp-admin.php:181
+msgid "The site menu's section links only"
+msgstr "Uniquement les liens de section du menu du site"
+
+#: admin/class-igp-admin.php:182
+msgid "The page's main headings (h2)"
+msgstr "Les titres principaux de la page (h2)"
+
+#: admin/class-igp-admin.php:184
+msgid "A menu above the embed whose links smoothly scroll to each section of the page. It needs at least two sections. Its look is set under GitHub Pages > Settings. In iframe mode it needs the script below in the embedded site."
+msgstr "Un menu au-dessus de l’intégration dont les liens défilent en douceur vers chaque section de la page. Il faut au moins deux sections. Son apparence se règle dans GitHub Pages > Réglages. En mode iframe, il a besoin du script ci-dessous dans le site intégré."
+
+#: admin/class-igp-admin.php:185
+msgid "Keep the menu visible while scrolling"
+msgstr "Garder le menu visible pendant le défilement"
+
+#: admin/class-igp-admin.php:186
+msgid "Extra space above a section when scrolling to it:"
+msgstr "Espace supplémentaire au-dessus d’une section lors du défilement :"
+
+#: admin/class-igp-admin.php:187
+msgid "Fixed headers (such as Divi's) and the admin bar are allowed for automatically."
+msgstr "Les en-têtes fixes (comme celui de Divi) et la barre d’administration sont pris en compte automatiquement."
+
+#: admin/class-igp-admin.php:189
+msgid "Menu style:"
+msgstr "Style du menu :"
+
+#: admin/class-igp-admin.php:206
+msgid "Alignment:"
+msgstr "Alignement :"
+
+#: admin/class-igp-admin.php:220
+msgid "Accent colour:"
+msgstr "Couleur d’accent :"
+
+#: admin/class-igp-admin.php:222
+msgid "Empty uses the default from Settings."
+msgstr "Vide utilise la valeur par défaut des Réglages."
+
+#: admin/class-igp-admin.php:228
+msgid "Isolated and inline options"
+msgstr "Options Isolé et en ligne"
+
+#: admin/class-igp-admin.php:231
+msgid "Content to show"
+msgstr "Contenu à afficher"
+
+#: admin/class-igp-admin.php:234
+msgid "A CSS selector such as main, #content or .page. Leave empty to use the page's <main> element, or the whole body if it has none."
+msgstr "Un sélecteur CSS comme main, #content ou .page. Laissez vide pour utiliser l’élément <main> de la page, ou tout le body s’il n’en a pas."
+
+#: admin/class-igp-admin.php:238
+msgid "Leave out"
+msgstr "Exclure"
+
+#: admin/class-igp-admin.php:241
+msgid "Comma-separated selectors of anything else to remove."
+msgstr "Sélecteurs séparés par des virgules de tout autre élément à retirer."
+
+#: admin/class-igp-admin.php:245
+msgid "Styling"
+msgstr "Styles"
+
+#: admin/class-igp-admin.php:248
+msgid "Keep the site's styles, limited to the embed so they can't change the rest of the page"
+msgstr "Conserver les styles du site, limités à l’intégration pour qu’ils ne modifient pas le reste de la page"
+
+#: admin/class-igp-admin.php:249
+msgid "Use only the theme's styles"
+msgstr "Utiliser uniquement les styles du thème"
+
+#: admin/class-igp-admin.php:254
+msgid "Scripts"
+msgstr "Scripts"
+
+#: admin/class-igp-admin.php:256
+msgid "Trust this site's scripts: run them on your WordPress site's address (Blended inline and Mirrored app)"
+msgstr "Faire confiance aux scripts de ce site : les exécuter à l’adresse de votre site WordPress (Intégré en ligne et Application en miroir)"
+
+#: admin/class-igp-admin.php:258
+msgid "Needed for interactive pages. Only turn this on for sites you control: their scripts run with the same access as your own WordPress pages."
+msgstr "Nécessaire pour les pages interactives. N’activez cette option que pour les sites que vous contrôlez : leurs scripts s’exécutent avec les mêmes accès que vos propres pages WordPress."
+
+#: admin/class-igp-admin.php:260
+msgid "Your account can't publish unfiltered HTML, so it can't change this setting."
+msgstr "Votre compte ne peut pas publier de HTML non filtré, il ne peut donc pas modifier ce réglage."
+
+#: admin/class-igp-admin.php:266
+#: admin/class-igp-admin.php:723
+msgid "Refresh"
+msgstr "Actualisation"
+
+#: admin/class-igp-admin.php:268
+msgid "Every"
+msgstr "Toutes les"
+
+#: admin/class-igp-admin.php:268
+#: admin/class-igp-admin.php:626
+msgid "hours"
+msgstr "heures"
+
+#: admin/class-igp-admin.php:269
+msgid "Visitors always get the stored copy, so pages load fast and stay up if the original site is down. A background job refreshes it this often (a few pages per hourly run); a failed refresh keeps the last good copy. Saving this form refreshes it now."
+msgstr "Les visiteurs reçoivent toujours la copie enregistrée : les pages se chargent vite et restent disponibles si le site d’origine est hors ligne. Une tâche en arrière-plan l’actualise à cette fréquence (quelques pages à chaque passage horaire) ; une actualisation qui échoue conserve la dernière bonne copie. L’enregistrement de ce formulaire l’actualise immédiatement."
+
+#: admin/class-igp-admin.php:274
+msgid "Iframe options"
+msgstr "Options de l’iframe"
+
+#: admin/class-igp-admin.php:277
+msgid "Height"
+msgstr "Hauteur"
+
+#: admin/class-igp-admin.php:280
+msgid "Fit the frame to the page (auto-height)"
+msgstr "Ajuster le cadre à la page (hauteur automatique)"
+
+#: admin/class-igp-admin.php:282
+msgid "Auto-height needs one line in the embedded site, because browsers don't let WordPress measure another site's page. Until it is added, the height above is used:"
+msgstr "La hauteur automatique nécessite une ligne dans le site intégré, car les navigateurs ne laissent pas WordPress mesurer la page d’un autre site. Tant qu’elle n’est pas ajoutée, la hauteur ci-dessus est utilisée :"
+
+#: admin/class-igp-admin.php:298
+msgid "Publish this saved page to get its shortcode."
+msgstr "Publiez cette page enregistrée pour obtenir son shortcode."
+
+#: admin/class-igp-admin.php:303
+#: admin/class-igp-admin.php:459
+msgid "Shortcode"
+msgstr "Shortcode"
+
+#: admin/class-igp-admin.php:305
+msgid "Paste it into a page, a Divi Text or Code module, or any builder's shortcode element."
+msgstr "Collez-le dans une page, un module Texte ou Code de Divi, ou l’élément shortcode de n’importe quel constructeur."
+
+#: admin/class-igp-admin.php:307
+msgid "HTML (any builder, no shortcode needed)"
+msgstr "HTML (tout constructeur, sans shortcode)"
+
+#: admin/class-igp-admin.php:309
+msgid "For a builder's HTML or code element. Optional: data-mode=\"iframe\", data-menu=\"headings\"."
+msgstr "Pour l’élément HTML ou code d’un constructeur. Facultatif : data-mode=\"iframe\", data-menu=\"headings\"."
+
+#: admin/class-igp-admin.php:311
+msgid "Or add it with the \"GitHub Page\" module in Divi 4 and Divi 5, the \"GitHub Page\" block in the block editor, the Elementor widget, or the \"GitHub Page\" widget in a sidebar."
+msgstr "Ou ajoutez-la avec le module « Page GitHub » dans Divi 4 et Divi 5, le bloc « Page GitHub » dans l’éditeur de blocs, le widget Elementor ou le widget « Page GitHub » dans une barre latérale."
+
+#: admin/class-igp-admin.php:313
+msgid "PHP (theme templates)"
+msgstr "PHP (modèles du thème)"
+
+#: admin/class-igp-admin.php:316
+msgid "Full-width page (no builder)"
+msgstr "Page pleine largeur (sans constructeur)"
+
+#: admin/class-igp-admin.php:317
+msgid "Creates a draft WordPress page that shows this site across the whole browser width, between your theme's header and footer, as it looks on its own site."
+msgstr "Crée une page WordPress brouillon qui affiche ce site sur toute la largeur du navigateur, entre l’en-tête et le pied de page de votre thème, tel qu’il apparaît sur son propre site."
+
+#: admin/class-igp-admin.php:318
+msgid "Create page"
+msgstr "Créer la page"
+
+#: admin/class-igp-admin.php:325
+msgid "View"
+msgstr "Voir"
+
+#: admin/class-igp-admin.php:332
+#: admin/class-igp-admin.php:510
+msgid "Preview"
+msgstr "Aperçu"
+
+#: admin/class-igp-admin.php:333
+msgid "Compare side by side"
+msgstr "Comparer côte à côte"
+
+#: admin/class-igp-admin.php:334
+#: admin/class-igp-admin.php:511
+msgid "Sync now"
+msgstr "Synchroniser maintenant"
+
+#: admin/class-igp-admin.php:351
+msgid "Copy"
+msgstr "Copier"
+
+#: admin/class-igp-admin.php:373
+msgid "The last refresh failed; visitors get the last good copy."
+msgstr "La dernière actualisation a échoué ; les visiteurs reçoivent la dernière bonne copie."
+
+#: admin/class-igp-admin.php:374
+msgid "The page can't be loaded; visitors see it from the original site in an iframe."
+msgstr "La page ne peut pas être chargée ; les visiteurs la voient depuis le site d’origine dans une iframe."
+
+#. translators: %s: date and time.
+#: admin/class-igp-admin.php:378
+#, php-format
+msgid "Stored copy OK. Checked %s."
+msgstr "Copie enregistrée correcte. Vérifiée le %s."
+
+#: admin/class-igp-admin.php:380
+msgid "Not loaded yet. It loads in the background, when you save, or with Sync now."
+msgstr "Pas encore chargée. Elle se charge en arrière-plan, à l’enregistrement ou avec Synchroniser maintenant."
+
+#. translators: 1: error message, 2: date and time.
+#: admin/class-igp-admin.php:384
+#, php-format
+msgid "Last error: %1$s (%2$s)"
+msgstr "Dernière erreur : %1$s (%2$s)"
+
+#. translators: 1: number of files, 2: size, 3: date and time.
+#: admin/class-igp-admin.php:394
+#, php-format
+msgid "Mirror: %1$d files, %2$s, checked %3$s."
+msgstr "Miroir : %1$d fichiers, %2$s, vérifié le %3$s."
+
+#. translators: %d: number of files.
+#: admin/class-igp-admin.php:402
+#, php-format
+msgid "%d files were not copied (missing or over the limits); they load from the original site."
+msgstr "%d fichiers n’ont pas été copiés (manquants ou au-delà des limites) ; ils se chargent depuis le site d’origine."
+
+#. translators: 1: error message, 2: date and time.
+#: admin/class-igp-admin.php:407
+#, php-format
+msgid "Mirror error: %1$s (%2$s)"
+msgstr "Erreur du miroir : %1$s (%2$s)"
+
+#: admin/class-igp-admin.php:460
+msgid "URL"
+msgstr "URL"
+
+#: admin/class-igp-admin.php:461
+msgid "Mode"
+msgstr "Mode"
+
+#: admin/class-igp-admin.php:462
+msgid "Status"
+msgstr "État"
+
+#: admin/class-igp-admin.php:540
+#: includes/class-igp-page.php:123
+msgid "You are not allowed to do that."
+msgstr "Vous n’avez pas l’autorisation de faire cela."
+
+#: admin/class-igp-admin.php:573
+msgid "Synced. Visitors now get the fresh copy."
+msgstr "Synchronisé. Les visiteurs reçoivent maintenant la nouvelle copie."
+
+#: admin/class-igp-admin.php:575
+msgid "The sync failed, so visitors keep getting the last good copy. The reason is under \"Use it on a page\"."
+msgstr "La synchronisation a échoué, les visiteurs continuent donc de recevoir la dernière bonne copie. La raison figure sous « Utiliser sur une page »."
+
+#: admin/class-igp-admin.php:577
+msgid "All saved pages will be refreshed in the background, a few at a time."
+msgstr "Toutes les pages enregistrées seront actualisées en arrière-plan, quelques-unes à la fois."
+
+#: admin/class-igp-admin.php:587
+#: admin/class-igp-admin.php:619
+msgid "GitHub Pages settings"
+msgstr "Réglages de GitHub Pages"
+
+#: admin/class-igp-admin.php:588
+msgid "Settings"
+msgstr "Réglages"
+
+#: admin/class-igp-admin.php:622
+msgid "Defaults for new saved pages. Each saved page can change them."
+msgstr "Valeurs par défaut des nouvelles pages enregistrées. Chaque page enregistrée peut les modifier."
+
+#: admin/class-igp-admin.php:625
+msgid "Refresh every"
+msgstr "Actualiser toutes les"
+
+#: admin/class-igp-admin.php:629
+msgid "Iframe height"
+msgstr "Hauteur de l’iframe"
+
+#: admin/class-igp-admin.php:634
+msgid "How much of your theme the embedded pages take on, for every saved page set to \"Default\". Each saved page can choose a different level."
+msgstr "La part de votre thème que les pages intégrées adoptent, pour chaque page enregistrée réglée sur « Par défaut ». Chaque page enregistrée peut choisir un autre niveau."
+
+#: admin/class-igp-admin.php:637
+msgid "Default level"
+msgstr "Niveau par défaut"
+
+#: admin/class-igp-admin.php:648
+msgid "Body font"
+msgstr "Police du texte"
+
+#: admin/class-igp-admin.php:649
+msgid "Heading font"
+msgstr "Police des titres"
+
+#: admin/class-igp-admin.php:650
+msgid "Text colour"
+msgstr "Couleur du texte"
+
+#: admin/class-igp-admin.php:651
+msgid "Heading colour"
+msgstr "Couleur des titres"
+
+#: admin/class-igp-admin.php:652
+msgid "Link colour"
+msgstr "Couleur des liens"
+
+#: admin/class-igp-admin.php:665
+msgid "Leave these empty to use the values your theme shows on the page (read automatically). Fill one in to fix it, for example when the theme's own value doesn't suit the embedded pages."
+msgstr "Laissez ces champs vides pour utiliser les valeurs que votre thème affiche sur la page (lues automatiquement). Remplissez-en un pour le fixer, par exemple quand la valeur du thème ne convient pas aux pages intégrées."
+
+#: admin/class-igp-admin.php:668
+msgid "For every saved page set to \"Default\". Only sites that have both a light and a dark look can switch."
+msgstr "Pour chaque page enregistrée réglée sur « Par défaut ». Seuls les sites qui ont à la fois une apparence claire et une sombre peuvent basculer."
+
+#: admin/class-igp-admin.php:671
+msgid "Default"
+msgstr "Par défaut"
+
+#: admin/class-igp-admin.php:682
+msgid "Default section menu style"
+msgstr "Style par défaut du menu des sections"
+
+#: admin/class-igp-admin.php:683
+msgid "Used by every saved page set to \"Default\". Each saved page can choose a different style."
+msgstr "Utilisé par chaque page enregistrée réglée sur « Par défaut ». Chaque page enregistrée peut choisir un autre style."
+
+#: admin/class-igp-admin.php:686
+msgid "Style"
+msgstr "Style"
+
+#: admin/class-igp-admin.php:696
+msgid "Alignment"
+msgstr "Alignement"
+
+#: admin/class-igp-admin.php:706
+msgid "Accent colour"
+msgstr "Couleur d’accent"
+
+#: admin/class-igp-admin.php:709
+msgid "For the Pills and Tabs styles. Leave empty to use the theme's text colour."
+msgstr "Pour les styles Pilules et Onglets. Laissez vide pour utiliser la couleur du texte du thème."
+
+#: admin/class-igp-admin.php:713
+msgid "Background colour"
+msgstr "Couleur de fond"
+
+#: admin/class-igp-admin.php:716
+msgid "Behind a menu that stays visible while scrolling. Default white."
+msgstr "Derrière un menu qui reste visible pendant le défilement. Blanc par défaut."
+
+#: admin/class-igp-admin.php:724
+msgid "Refresh all saved pages in the background"
+msgstr "Actualiser toutes les pages enregistrées en arrière-plan"
+
+#: admin/class-igp-admin.php:751
+msgid "Copied"
+msgstr "Copié"
+
+#: admin/class-igp-admin.php:781
+msgid "The preview link has expired. Open it again from the admin."
+msgstr "Le lien d’aperçu a expiré. Ouvrez-le à nouveau depuis l’administration."
+
+#: admin/class-igp-admin.php:819
+msgid "Blend:"
+msgstr "Adaptation :"
+
+#: admin/class-igp-admin.php:820
+msgid "Engine:"
+msgstr "Moteur :"
+
+#: admin/class-igp-admin.php:821
+msgid "This only changes the preview. Save a choice on the saved page."
+msgstr "Ceci ne modifie que l’aperçu. Enregistrez votre choix dans la page enregistrée."
+
+#: admin/class-igp-admin.php:823
+msgid "On your WordPress page"
+msgstr "Sur votre page WordPress"
+
+#: admin/class-igp-admin.php:826
+msgid "Original site"
+msgstr "Site d’origine"
+
+#: admin/class-igp-admin.php:827
+msgid "Original"
+msgstr "Original"
+
+#. translators: %s: id given to the shortcode or module.
+#: includes/class-igp-embed.php:58
+#, php-format
+msgid "Saved page %s is in the Trash. Restore it, or change the id in the shortcode, block or module."
+msgstr "La page enregistrée %s est dans la corbeille. Restaurez-la ou changez l’identifiant dans le shortcode, le bloc ou le module."
+
+#. translators: %s: id or slug given to the shortcode or module.
+#: includes/class-igp-embed.php:64
+#, php-format
+msgid "No published saved page matches \"%s\". Check the id in the shortcode, block or module."
+msgstr "Aucune page enregistrée publiée ne correspond à « %s ». Vérifiez l’identifiant dans le shortcode, le bloc ou le module."
+
+#: includes/class-igp-embed.php:68
+msgid "This saved page has no URL yet."
+msgstr "Cette page enregistrée n’a pas encore d’URL."
+
+#. translators: 1: saved page title, 2: reason.
+#: includes/class-igp-embed.php:117
+#, php-format
+msgid "Loading \"%1$s\" into the page failed: %2$s It is shown with the iframe method instead."
+msgstr "Le chargement de « %1$s » dans la page a échoué : %2$s Elle est affichée avec la méthode iframe à la place."
+
+#: includes/class-igp-embed.php:139
+msgid "This page has scripts, which don't run in the Isolated engine. If something is missing or doesn't respond, choose Auto or Seamless iframe."
+msgstr "Cette page contient des scripts, qui ne s’exécutent pas avec le moteur Isolé. Si quelque chose manque ou ne réagit pas, choisissez Auto ou Iframe transparente."
+
+#: includes/class-igp-embed.php:169
+msgid "Switch between light and dark mode"
+msgstr "Basculer entre le mode clair et le mode sombre"
+
+#: includes/class-igp-embed.php:219
+msgid "A copy on this site needs \"Trust this site's scripts\" in the saved page's settings."
+msgstr "Une copie sur ce site nécessite « Faire confiance aux scripts de ce site » dans les réglages de la page enregistrée."
+
+#. translators: %s: reason.
+#: includes/class-igp-embed.php:226
+#, php-format
+msgid "Copying the site failed: %s"
+msgstr "La copie du site a échoué : %s"
+
+#: includes/class-igp-embed.php:229
+msgid "The site hasn't been copied yet; it is copied in the background."
+msgstr "Le site n’a pas encore été copié ; il est copié en arrière-plan."
+
+#: includes/class-igp-embed.php:231
+msgid "It is shown from the original site in an iframe meanwhile."
+msgstr "En attendant, il est affiché depuis le site d’origine dans une iframe."
+
+#: includes/class-igp-embed.php:283
+msgid "The page hasn't been loaded yet; it loads in the background."
+msgstr "La page n’a pas encore été chargée ; elle se charge en arrière-plan."
+
+#: includes/class-igp-embed.php:295
+msgid "The page could not be loaded."
+msgstr "La page n’a pas pu être chargée."
+
+#: includes/class-igp-embed.php:319
+msgid "The PHP DOM extension is not installed on this server."
+msgstr "L’extension PHP DOM n’est pas installée sur ce serveur."
+
+#. translators: %s: stylesheet URL.
+#: includes/class-igp-embed.php:361
+#, php-format
+msgid "The stylesheet %s could not be loaded."
+msgstr "La feuille de style %s n’a pas pu être chargée."
+
+#. translators: %s: saved page title.
+#: includes/class-igp-embed.php:671
+#, php-format
+msgid "%s sections"
+msgstr "Sections de %s"
+
+#: includes/class-igp-embed.php:746
+msgid "Open settings"
+msgstr "Ouvrir les réglages"
+
+#: includes/class-igp-embed.php:750
+msgid "Integrate GitHub Pages:"
+msgstr "Integrate GitHub Pages :"
+
+#: includes/class-igp-embed.php:752
+msgid "Only logged-in editors see this message."
+msgstr "Seuls les éditeurs connectés voient ce message."
+
+#: includes/class-igp-fetcher.php:32
+#: includes/class-igp-mirror.php:119
+msgid "The URL is not a valid http(s) address."
+msgstr "L’URL n’est pas une adresse http(s) valide."
+
+#. translators: %s: error message from the HTTP request.
+#: includes/class-igp-fetcher.php:50
+#: includes/class-igp-mirror.php:226
+#, php-format
+msgid "Could not connect: %s"
+msgstr "Connexion impossible : %s"
+
+#. translators: %d: HTTP status code.
+#: includes/class-igp-fetcher.php:59
+#: includes/class-igp-mirror.php:228
+#, php-format
+msgid "The site answered with HTTP status %d."
+msgstr "Le site a répondu avec le code HTTP %d."
+
+#. translators: %s: content type.
+#: includes/class-igp-fetcher.php:69
+#, php-format
+msgid "The URL is not an HTML page (%s)."
+msgstr "L’URL n’est pas une page HTML (%s)."
+
+#: includes/class-igp-fetcher.php:75
+msgid "The page is empty."
+msgstr "La page est vide."
+
+#: includes/class-igp-mirror.php:124
+msgid "The uploads folder is not writable, so the site can't be copied."
+msgstr "Le dossier uploads n’est pas accessible en écriture, le site ne peut donc pas être copié."
+
+#: includes/class-igp-mirror.php:130
+msgid "Could not create a folder in uploads for the copy."
+msgstr "Impossible de créer un dossier dans uploads pour la copie."
+
+#: includes/class-igp-mirror.php:154
+msgid "Could not move the new copy into place."
+msgstr "Impossible de mettre la nouvelle copie en place."
+
+#: includes/class-igp-mirror.php:200
+msgid "Copying the site took too long, so the last complete copy is kept."
+msgstr "La copie du site a pris trop de temps, la dernière copie complète est donc conservée."
+
+#: includes/class-igp-mirror.php:245
+msgid "The site redirects to another address. Save that address instead."
+msgstr "Le site redirige vers une autre adresse. Enregistrez plutôt cette adresse."
+
+#: includes/class-igp-mirror.php:258
+msgid "The start page can't be saved as a file."
+msgstr "La page d’accueil ne peut pas être enregistrée comme fichier."
+
+#: includes/class-igp-mirror.php:264
+msgid "The URL is not an HTML page."
+msgstr "L’URL n’est pas une page HTML."
+
+#: includes/class-igp-mirror.php:271
+msgid "The site is larger than the copy limit (100 MB), so the last complete copy is kept."
+msgstr "Le site dépasse la limite de copie (100 Mo), la dernière copie complète est donc conservée."
+
+#: includes/class-igp-mirror.php:276
+msgid "Could not write the copy to the uploads folder."
+msgstr "Impossible d’écrire la copie dans le dossier uploads."
+
+#: includes/class-igp-mirror.php:326
+msgid "The start page could not be copied."
+msgstr "La page d’accueil n’a pas pu être copiée."
+
+#: includes/class-igp-page.php:46
+msgid "GitHub Page: full width"
+msgstr "Page GitHub : pleine largeur"
+
+#: includes/class-igp-page.php:129
+msgid "Publish the saved page first."
+msgstr "Publiez d’abord la page enregistrée."
+
+#: includes/class-igp-settings.php:100
+msgid "Original: the site looks exactly as on its own site"
+msgstr "Original : le site apparaît exactement comme sur son propre site"
+
+#: includes/class-igp-settings.php:101
+msgid "Balanced: the site's layout and colours, with your theme's fonts"
+msgstr "Équilibré : la mise en page et les couleurs du site, avec les polices de votre thème"
+
+#: includes/class-igp-settings.php:102
+msgid "Theme: your theme's fonts, text, heading and link colours, and background"
+msgstr "Thème : les polices, les couleurs du texte, des titres et des liens, et le fond de votre thème"
+
+#: includes/class-igp-settings.php:113
+msgid "Theme: plain links, styled by your WordPress theme"
+msgstr "Thème : liens simples, mis en forme par votre thème WordPress"
+
+#: includes/class-igp-settings.php:114
+msgid "Pills: rounded buttons"
+msgstr "Pilules : boutons arrondis"
+
+#: includes/class-igp-settings.php:115
+msgid "Tabs: links with an underline on the current section"
+msgstr "Onglets : liens soulignés sur la section en cours"
+
+#: includes/class-igp-settings.php:116
+msgid "Underline: plain links, a thin accent line under the current one"
+msgstr "Souligné : liens simples, avec un fin trait d’accent sous le lien en cours"
+
+#: includes/class-igp-settings.php:117
+msgid "Outline: outlined buttons"
+msgstr "Contour : boutons avec bordure"
+
+#: includes/class-igp-settings.php:118
+msgid "Segmented: joined buttons, like a switch"
+msgstr "Segmenté : boutons accolés, comme un interrupteur"
+
+#: includes/class-igp-settings.php:119
+msgid "Bar: a solid bar in the accent colour with light links"
+msgstr "Barre : une barre pleine de la couleur d’accent avec des liens clairs"
+
+#: includes/class-igp-settings.php:130
+msgid "As the site designs it (no switching)"
+msgstr "Tel que le site le conçoit (pas de bascule)"
+
+#: includes/class-igp-settings.php:131
+msgid "Follow the visitor's device (light or dark)"
+msgstr "Suivre l’appareil du visiteur (clair ou sombre)"
+
+#: includes/class-igp-settings.php:132
+msgid "Follow the visitor's device, with a light/dark button on the page"
+msgstr "Suivre l’appareil du visiteur, avec un bouton clair/sombre sur la page"
+
+#: includes/class-igp-settings.php:133
+msgid "Always light"
+msgstr "Toujours clair"
+
+#: includes/class-igp-settings.php:134
+msgid "Always dark"
+msgstr "Toujours sombre"
+
+#: includes/class-igp-settings.php:145
+msgid "Left"
+msgstr "Gauche"
+
+#: includes/class-igp-settings.php:146
+msgid "Center"
+msgstr "Centre"
+
+#: includes/class-igp-settings.php:147
+msgid "Right"
+msgstr "Droite"
+
+#: includes/class-igp-shortcode.php:63
+msgid "The [ghpages] shortcode needs an id, for example [ghpages id=\"3\"]."
+msgstr "Le shortcode [ghpages] a besoin d’un identifiant, par exemple [ghpages id=\"3\"]."
+
+#: includes/class-igp-sources.php:64
+#: includes/class-igp-sources.php:66
+#: includes/divi/class-igp-divi4-module.php:59
+#: includes/divi/class-igp-divi5.php:131
+msgid "GitHub Pages"
+msgstr "GitHub Pages"
+
+#: includes/class-igp-sources.php:65
+#: includes/divi/class-igp-divi4-module.php:58
+#: includes/divi/class-igp-divi4-module.php:66
+#: includes/divi/class-igp-divi5.php:130
+#: includes/integrations/class-igp-block.php:42
+#: includes/integrations/class-igp-elementor-widget.php:24
+#: includes/integrations/class-igp-elementor-widget.php:51
+#: includes/integrations/class-igp-widget.php:23
+#: assets/js/igp-block.js:81
+#: assets/js/igp-block.js:94
+#: assets/js/igp-block.js:123
+msgid "GitHub Page"
+msgstr "Page GitHub"
+
+#: includes/class-igp-sources.php:67
+msgid "Saved pages"
+msgstr "Pages enregistrées"
+
+#: includes/class-igp-sources.php:68
+#: includes/class-igp-sources.php:69
+msgid "Add a website"
+msgstr "Ajouter un site web"
+
+#: includes/class-igp-sources.php:70
+msgid "Edit website"
+msgstr "Modifier le site web"
+
+#: includes/class-igp-sources.php:71
+msgid "New page"
+msgstr "Nouvelle page"
+
+#: includes/class-igp-sources.php:72
+msgid "Search saved pages"
+msgstr "Rechercher des pages enregistrées"
+
+#: includes/class-igp-sources.php:73
+msgid "No saved pages yet. Add a website to get a shortcode."
+msgstr "Aucune page enregistrée pour l’instant. Ajoutez un site web pour obtenir un shortcode."
+
+#: includes/class-igp-sources.php:74
+msgid "No saved pages in the trash."
+msgstr "Aucune page enregistrée dans la corbeille."
+
+#: includes/class-igp-sync.php:195
+msgid "A refresh of this page is already running."
+msgstr "Une actualisation de cette page est déjà en cours."
+
+#: includes/divi/class-igp-divi4-module.php:85
+#: includes/divi/class-igp-divi5.php:98
+#: includes/divi/class-igp-divi5.php:133
+#: assets/js/igp-block.js:58
+msgid "— Choose a saved page —"
+msgstr "— Choisissez une page enregistrée —"
+
+#: includes/divi/class-igp-divi4-module.php:92
+#: includes/divi/class-igp-divi5.php:132
+#: includes/integrations/class-igp-elementor-widget.php:55
+#: assets/js/igp-block.js:96
+msgid "Saved page"
+msgstr "Page enregistrée"
+
+#: includes/divi/class-igp-divi4-module.php:97
+#: includes/divi/class-igp-divi5.php:134
+msgid "Add pages under GitHub Pages in the WordPress admin."
+msgstr "Ajoutez des pages sous GitHub Pages dans l’administration de WordPress."
+
+#: includes/divi/class-igp-divi4-module.php:100
+#: includes/divi/class-igp-divi5.php:135
+#: includes/integrations/class-igp-elementor-widget.php:64
+#: assets/js/igp-block.js:102
+msgid "Display mode"
+msgstr "Mode d’affichage"
+
+#: includes/divi/class-igp-divi4-module.php:103
+#: includes/divi/class-igp-divi4-module.php:117
+#: includes/divi/class-igp-divi5.php:137
+#: includes/integrations/class-igp-elementor-widget.php:67
+#: includes/integrations/class-igp-elementor-widget.php:83
+#: includes/integrations/class-igp-widget.php:83
+#: includes/integrations/class-igp-widget.php:94
+#: assets/js/igp-block.js:64
+#: assets/js/igp-block.js:72
+msgid "As saved"
+msgstr "Comme enregistré"
+
+#: includes/divi/class-igp-divi4-module.php:119
+#: includes/divi/class-igp-divi5.php:146
+#: includes/integrations/class-igp-elementor-widget.php:85
+#: includes/integrations/class-igp-widget.php:96
+#: assets/js/igp-block.js:74
+msgid "Automatic"
+msgstr "Automatique"
+
+#: includes/divi/class-igp-divi4-module.php:120
+#: includes/divi/class-igp-divi5.php:147
+#: includes/integrations/class-igp-elementor-widget.php:86
+#: assets/js/igp-block.js:75
+msgid "Site menu links"
+msgstr "Liens du menu du site"
+
+#: includes/divi/class-igp-divi4-module.php:121
+#: includes/divi/class-igp-divi5.php:148
+#: includes/integrations/class-igp-elementor-widget.php:87
+#: includes/integrations/class-igp-widget.php:97
+#: assets/js/igp-block.js:76
+msgid "Headings"
+msgstr "Titres"
+
+#: includes/divi/class-igp-divi4-module.php:140
+#: includes/divi/class-igp-divi5-module.php:62
+msgid "Choose a saved GitHub page in the module settings."
+msgstr "Choisissez une page GitHub enregistrée dans les réglages du module."
+
+#: includes/divi/class-igp-divi5.php:136
+msgid "Inline blends with your theme; iframe shows the page exactly as on GitHub Pages."
+msgstr "En ligne se fond dans votre thème ; l’iframe affiche la page exactement comme sur GitHub Pages."
+
+#: includes/divi/class-igp-divi5.php:144
+msgid "A menu above the embed that scrolls to each section."
+msgstr "Un menu au-dessus de l’intégration qui fait défiler jusqu’à chaque section."
+
+#: includes/integrations/class-igp-block.php:43
+msgid "Show a saved website (GitHub Pages or any other site), inline or in an iframe."
+msgstr "Affichez un site web enregistré (GitHub Pages ou tout autre site), en ligne ou dans une iframe."
+
+#: includes/integrations/class-igp-block.php:115
+msgid "Choose a saved GitHub page in the block settings."
+msgstr "Choisissez une page GitHub enregistrée dans les réglages du bloc."
+
+#: includes/integrations/class-igp-elementor-widget.php:46
+#: includes/integrations/class-igp-widget.php:74
+msgid "— Choose —"
+msgstr "— Choisir —"
+
+#: includes/integrations/class-igp-elementor-widget.php:103
+msgid "Choose a saved GitHub page in the widget settings."
+msgstr "Choisissez une page GitHub enregistrée dans les réglages du widget."
+
+#: includes/integrations/class-igp-widget.php:24
+msgid "A saved website (GitHub Pages or any other site), inline or in an iframe."
+msgstr "Un site web enregistré (GitHub Pages ou tout autre site), en ligne ou dans une iframe."
+
+#: includes/integrations/class-igp-widget.php:68
+msgid "Title:"
+msgstr "Titre :"
+
+#: includes/integrations/class-igp-widget.php:72
+msgid "Saved page:"
+msgstr "Page enregistrée :"
+
+#: includes/integrations/class-igp-widget.php:81
+msgid "Display mode:"
+msgstr "Mode d’affichage :"
+
+#: includes/integrations/class-igp-widget.php:92
+msgid "Section menu:"
+msgstr "Menu des sections :"
+
+#. translators: %s: link to the GitHub issues page
+#: includes/license.php:80
+#, php-format
+msgid "A license is optional: Integrate GitHub Pages works the same with or without one, updates included. Questions or problems? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Report them on GitHub</a>, with or without a license."
+msgstr "La licence est facultative : Integrate GitHub Pages fonctionne de la même façon avec ou sans, mises à jour comprises. Des questions ou des problèmes ? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Signalez-les sur GitHub</a>, avec ou sans licence."
+
+#: includes/license.php:95
+msgid "Add license (optional)"
+msgstr "Ajouter une licence (facultatif)"
+
+#: assets/js/igp-block.js:129
+msgid "Add a website first"
+msgstr "Ajoutez d’abord un site web"
