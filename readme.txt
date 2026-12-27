@@ -45,6 +45,10 @@ Shortcode options: mode="auto|shadow|inline|iframe|mirror", blend="original|bala
 
 No. Any public website that can be fetched, or shown in a frame, works. GitHub Pages sites are the main use: the plugin was built to showcase projects on GitHub on a WordPress site.
 
+= Which languages does it come in? =
+
+English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese. The plugin's screens, the block, the widgets and the Divi and Elementor modules follow the site language (Settings > General) or each user's profile language. Other variants of these languages, such as Spanish (Argentina) or French (Canada), get the closest one. The translations were made with AI; corrections are welcome on GitHub. The websites you embed are not translated: they show in their own language.
+
 = Which engine should I choose? =
 
 Start with Auto. It shows pages without scripts with the Isolated engine (part of your page, counted by search engines) and pages with scripts as a Seamless iframe, or as a Mirrored app if you trust the site's scripts.

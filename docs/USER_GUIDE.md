@@ -30,6 +30,7 @@ The examples use `https://example.github.io/my-app/` for the embedded site and `
 
 - WordPress 6.4 or newer and PHP 7.4 or newer, with the PHP DOM extension (almost every host has it).
 - An administrator account.
+- Any language: the plugin's screens come in English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese, and follow your WordPress language (see [Translations](#translations)).
 - A site to embed that is public, such as a GitHub Pages site (`https://example.github.io/my-app/`) or the same site on its own domain (`https://my-app.example.org/`). Any public website works, as long as it allows being shown on other sites.
 
 ### Install
