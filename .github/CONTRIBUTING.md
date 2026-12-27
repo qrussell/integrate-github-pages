@@ -42,14 +42,27 @@ To try the plugin, copy or symlink the folder into a WordPress site's
 
 Wrap every string people see in `__()`, `esc_html__()` or a sibling with the
 `integrate-github-pages` text domain, and add a `/* translators: */` comment above any
-string with a placeholder. After changing strings, regenerate the template with
-[WP-CLI](https://wp-cli.org/):
+string with a placeholder. JavaScript uses `wp.i18n.__()`; register the script with
+`wp_set_script_translations()` so the block editor gets its texts.
+
+The plugin ships Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese in `languages/`: a `.po` file per language
+(the one to edit), and the `.mo` and `.json` files WordPress reads, built from it. After
+changing strings, run [WP-CLI](https://wp-cli.org/)'s i18n command through:
 
 ```sh
-wp i18n make-pot . languages/integrate-github-pages.pot \
-  --exclude=cielo-license,vendor,tests,docs,bin,dist \
-  --headers='{"Report-Msgid-Bugs-To":"https://github.com/qrussell/integrate-github-pages/issues"}'
+bin/update-translations.sh            # WP="php wp-cli.phar" to use a downloaded WP-CLI
 ```
+
+It regenerates `languages/integrate-github-pages.pot`, adds new texts to each `.po` file
+(untranslated) and rebuilds the `.mo` and `.json` files. Translate the new texts in each
+`.po` file (Poedit, or any text editor), run the script again and commit everything in
+`languages/`. `tests/Integration/TranslationsTest.php` fails while any text is missing a
+translation or a translation changes a placeholder such as `%s` or `%1$s`.
+
+To add a language, copy the template to `languages/integrate-github-pages-<locale>.po`,
+set its `Language` and `Plural-Forms` headers, translate it, run the script and add the
+locale to `TranslationsTest::locales()`. For a new language (not a variant of one already
+included), add it to `IGP_I18n::FALLBACKS` so the language's other variants use it too.
 
 ## Guidelines
 

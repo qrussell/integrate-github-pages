@@ -2,7 +2,7 @@
  * Integrate GitHub Pages: "GitHub Page" module for the Divi 5 Visual Builder.
  *
  * Plain JavaScript (no build step) using Divi 5's globals. The plugin serves
- * this file after `window.igpDivi5 = { metadata, sources, restRoot, nonce }`
+ * this file after `window.igpDivi5 = { metadata, choose, sources, restRoot, nonce }`
  * (see includes/divi/class-igp-divi5.php).
  */
 ( function () {
@@ -23,7 +23,7 @@
 
 	// "Saved page" options: the saved pages.
 	var metadata = JSON.parse( JSON.stringify( data.metadata ) );
-	var options = { '0': { label: '— Choose a saved page —' } };
+	var options = { '0': { label: data.choose || '— Choose a saved page —' } };
 	( data.sources || [] ).forEach( function ( s ) {
 		options[ String( s.id ) ] = { label: s.title };
 	} );

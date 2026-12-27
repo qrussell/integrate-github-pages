@@ -20,6 +20,7 @@ It is for developers and makers who document their projects on GitHub and want t
 - **Stored copies**: pages shown as part of yours come from a copy that refreshes in the background, so they stay up when the original is down.
 - **Compare side by side**: see the embedded page next to the original before you publish.
 - **Works in your builder**: Divi 4 and 5, the block editor, Elementor, a sidebar widget, plain HTML or a PHP line in your theme.
+- **In your language**: English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese. The plugin follows your WordPress language.
 
 ## Screenshots
 

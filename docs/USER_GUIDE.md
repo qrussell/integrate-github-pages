@@ -30,6 +30,7 @@ The examples use `https://example.github.io/my-app/` for the embedded site and `
 
 - WordPress 6.4 or newer and PHP 7.4 or newer, with the PHP DOM extension (almost every host has it).
 - An administrator account.
+- Any language: the plugin's screens come in English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese, and follow your WordPress language (see [Translations](#translations)).
 - A site to embed that is public, such as a GitHub Pages site (`https://example.github.io/my-app/`) or the same site on its own domain (`https://my-app.example.org/`). Any public website works, as long as it allows being shown on other sites.
 
 ### Install
@@ -598,7 +599,13 @@ On a multisite network each site keeps its own saved pages and settings. Deletin
 
 ### Translations
 
-All text uses the `integrate-github-pages` text domain. The template for translators is [`languages/integrate-github-pages.pot`](../languages/integrate-github-pages.pot); put `integrate-github-pages-<locale>.mo` files in `wp-content/languages/plugins/` (or the plugin's `languages/` folder). To update the template after changing strings, run [`wp i18n make-pot`](https://developer.wordpress.org/cli/commands/i18n/make-pot/) as shown in [CONTRIBUTING](../.github/CONTRIBUTING.md).
+The plugin's screens, the block, the widgets and the Divi and Elementor modules come in English, Spanish for Spain (`es_ES`), Spanish for Mexico and Latin America (`es_MX`), Brazilian Portuguese (`pt_BR`), French (`fr_FR`), German (`de_DE`), Italian (`it_IT`), Dutch (`nl_NL`) and Japanese (`ja`). They follow the site language under **Settings > General**, or each user's own **Language** in their profile. The translations were made with AI and have not yet been checked by native speakers; corrections are welcome as [issues on GitHub](https://github.com/qrussell/integrate-github-pages/issues).
+
+A site in another variant of one of these languages gets the closest one instead of English: every other Spanish (such as Argentina `es_AR` or Colombia `es_CO`) gets the Latin American Spanish, Portuguese (Portugal) gets Brazilian Portuguese, French (Canada, Belgium) gets French, German (formal, Switzerland, Austria) gets German, Dutch (formal, Belgium) gets Dutch. German and Dutch use the informal "du" and "je" everywhere.
+
+The websites you embed are not translated: they show in the language they were written in. A visitor's browser can still offer to translate the WordPress page as it would any page. That covers Isolated and Blended inline embeds, which are part of the page; Seamless iframe and Mirrored app embeds are separate frames, which browsers may leave in the original language.
+
+All text uses the `integrate-github-pages` text domain. The template for translators is [`languages/integrate-github-pages.pot`](../languages/integrate-github-pages.pot). To add a language, make `integrate-github-pages-<locale>.po` from the template in the plugin's `languages/` folder and run `bin/update-translations.sh`, as described in [CONTRIBUTING](../.github/CONTRIBUTING.md). Your own `.mo` files in `wp-content/languages/plugins/` take priority over the plugin's.
 
 ### Security
 

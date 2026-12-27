@@ -29,6 +29,7 @@ It was built for people who keep their apps and plugins on GitHub, each with its
 - **⚡ Fast and resilient:** visitors always get a stored copy that refreshes in the background, so pages load fast and stay up if the site is down.
 - **🛟 Never an error page:** if inline loading fails, the site is shown in an iframe instead, and only logged-in editors see why.
 - **🏗 Works in any builder:** Divi 4 and Divi 5 modules, a block, an Elementor widget, a sidebar widget, an HTML snippet and `igp_render()`.
+- **🌍 In eight languages:** English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese. The plugin follows your site's or your profile's language; the embedded sites keep their own. See [Translations](docs/USER_GUIDE.md#translations).
 
 ---
 

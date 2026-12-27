@@ -29,6 +29,7 @@ Your apps and docs live on GitHub Pages. Your audience lives on WordPress. Paste
 - **🧭 No double menus:** the site's own menu is hidden, or becomes a section menu that scrolls to each part.
 - **🌗 Light and dark mode** that follows the visitor's device, with an optional switch.
 - **⚡ Fast and resilient:** visitors get a stored copy, so the page stays up even if the site is down, and never shows an error page.
+- **🌍 In eight languages:** English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese, following your WordPress language ([details](../USER_GUIDE.md#translations)).
 
 ## 🚀 Up and running in five minutes
 

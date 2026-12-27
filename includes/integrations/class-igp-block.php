@@ -33,6 +33,7 @@ class IGP_Block {
 			IGP_VERSION,
 			true
 		);
+		wp_set_script_translations( 'igp-block-editor', 'integrate-github-pages', IGP_DIR . 'languages' );
 
 		register_block_type(
 			self::NAME,

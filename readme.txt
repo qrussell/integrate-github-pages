@@ -24,6 +24,7 @@ Save a GitHub Pages URL (or any public website), copy its shortcode, and place i
 * Side-by-side preview against the original site.
 * Full-width pages without a builder: your theme's header and footer, and the site across the whole width.
 * Works in any builder: Divi 4 and Divi 5 modules, a block, an Elementor widget, a sidebar widget, an HTML snippet and igp_render() for theme templates.
+* In English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese: the plugin's screens follow the site's or your profile's language. The embedded sites show in their own language.
 
 A full user guide, including hooks, the REST API and the data the plugin stores, is at https://github.com/qrussell/integrate-github-pages/blob/main/docs/USER_GUIDE.md. Website: https://ghpages.cielocloud.org/
 
@@ -43,6 +44,10 @@ Shortcode options: mode="auto|shadow|inline|iframe|mirror", blend="original|bala
 = Does it only work with GitHub Pages? =
 
 No. Any public website that can be fetched, or shown in a frame, works. GitHub Pages sites are the main use: the plugin was built to showcase projects on GitHub on a WordPress site.
+
+= Which languages does it come in? =
+
+English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese. The plugin's screens, the block, the widgets and the Divi and Elementor modules follow the site language (Settings > General) or each user's profile language. Other variants of these languages, such as Spanish (Argentina) or French (Canada), get the closest one. The translations were made with AI; corrections are welcome on GitHub. The websites you embed are not translated: they show in their own language.
 
 = Which engine should I choose? =
 
