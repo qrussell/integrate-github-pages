@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 (2026-12-27)
+
+The plugin now comes in eight languages.
 
 ### New
 
 - **The plugin speaks eight languages:** English, Spanish for Spain and for Mexico and Latin America, Brazilian Portuguese, French, German, Italian, Dutch and Japanese. Its screens, the block, the widgets and the Divi and Elementor modules follow the site language (**Settings > General**) or each user's profile language. Other variants of these languages, such as Spanish (Argentina), French (Canada) or Swiss German, get the closest one instead of English. The translations were made with AI; corrections are welcome at https://github.com/qrussell/integrate-github-pages/issues. The websites you embed are not translated.
 
-### Fixed
+### Fixes
 
 - **The block editor's labels can be translated.** The GitHub Page block never loaded its translations, and the Divi 5 module's labels were always in English.
 

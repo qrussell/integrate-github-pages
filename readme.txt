@@ -4,7 +4,7 @@ Tags: github pages, embed, iframe, shortcode, divi
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,6 +122,10 @@ Deleting the plugin removes all of this, on every site of a multisite network. D
 
 The full changelog, with every change explained, is at https://github.com/qrussell/integrate-github-pages/blob/main/CHANGELOG.md.
 
+= 0.3.2 =
+* Feature: translations in Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese. Regional variants such as Spanish (Argentina) or French (Canada) get the closest language.
+* Fix: the block editor and the Divi 5 module labels can be translated.
+
 = 0.3.1 =
 * Fix: Seamless iframe and Mirrored app frames no longer flicker between two heights on sites whose content starts or ends with a margin.
 * Change: labels say "website" where any website works (Website URL, Add a website, Original site). The GitHub Pages menu stays.
@@ -169,6 +173,9 @@ The full changelog, with every change explained, is at https://github.com/qrusse
 * First public test release.
 
 == Upgrade Notice ==
+
+= 0.3.2 =
+The plugin now comes in English, Spanish (Spain and Latin America), Brazilian Portuguese, French, German, Italian, Dutch and Japanese, following your WordPress language.
 
 = 0.3.1 =
 Stops auto-height frames flickering on sites whose content starts or ends with a margin, and labels say "website" where any website works.
